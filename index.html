@@ -555,14 +555,15 @@ body.nav-open .nav-overlay{opacity:1}
 }
 body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
-/* --- Tab Bar (нижняя навигация) --- */
-.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;align-items:stretch;background:rgba(11,15,25,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08);padding:4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);gap:2px}
-.tb-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 4px;border:none;background:transparent;color:#64748b;font-family:inherit;cursor:pointer;transition:.2s;border-radius:10px;position:relative}
-.tb-btn:hover{color:#94a3b8;background:rgba(255,255,255,.03)}
+/* --- Tab Bar (нижняя навигация) — исправлено: активная вкладка синхронизируется с верхним меню --- */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;align-items:stretch;background:rgba(11,15,25,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.08);padding:4px env(safe-area-inset-right) calc(6px + env(safe-area-inset-bottom)) env(safe-area-inset-left);gap:1px;box-shadow:0 -4px 24px rgba(0,0,0,.35)}
+.tb-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 3px;border:none;background:transparent;color:#64748b;font-family:inherit;cursor:pointer;transition:.2s;border-radius:10px;position:relative;-webkit-tap-highlight-color:transparent}
+.tb-btn:active{transform:scale(.92)}
 .tb-btn.active{color:#5eead4}
-.tb-btn.active::after{content:'';position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:2px;background:#5eead4}
-.tb-ico{font-size:20px;line-height:1}
-.tb-lbl{font-size:9px;font-weight:700;letter-spacing:.2px;text-transform:uppercase}
+.tb-btn.active .tb-ico{filter:drop-shadow(0 0 8px rgba(94,234,212,.35))}
+.tb-ico{font-size:22px;line-height:1;transition:.2s}
+.tb-lbl{font-size:9px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;opacity:.8}
+.tb-btn.active .tb-lbl{opacity:1}
 @media(min-width:820px){.tab-bar{display:none}}
 </style>
 </head>
