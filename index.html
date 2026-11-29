@@ -553,7 +553,17 @@ body.nav-open .nav-overlay{opacity:1}
 @supports(-webkit-touch-callout:none){
   input,select,textarea{font-size:16px}
 }
-body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+
+/* --- Tab Bar (нижняя навигация) --- */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;align-items:stretch;background:rgba(11,15,25,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08);padding:4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);gap:2px}
+.tb-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 4px;border:none;background:transparent;color:#64748b;font-family:inherit;cursor:pointer;transition:.2s;border-radius:10px;position:relative}
+.tb-btn:hover{color:#94a3b8;background:rgba(255,255,255,.03)}
+.tb-btn.active{color:#5eead4}
+.tb-btn.active::after{content:'';position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:2px;background:#5eead4}
+.tb-ico{font-size:20px;line-height:1}
+.tb-lbl{font-size:9px;font-weight:700;letter-spacing:.2px;text-transform:uppercase}
+@media(min-width:820px){.tab-bar{display:none}}
 </style>
 </head>
 <body>
@@ -580,13 +590,12 @@ body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 <div class="nav-overlay" id="navOverlay" onclick="closeNav()"></div>
 <nav class="tabs" id="navDrawer">
   <div class="tabs-in" id="tabs">
-    <button class="tab active" data-view="overview">Обзор</button>
-    <button class="tab" data-view="food">Питание и вода</button>
-    <button class="tab" data-view="workout">Тренировки</button>
-    <button class="tab" data-view="calendar">Календарь</button>
-
-    <button class="tab" data-view="video">Видео-уроки</button>
-    <button class="tab" data-view="ach">Достижения</button>
+    <button class="tab active" data-view="overview">🏠 Обзор</button>
+    <button class="tab" data-view="workout">🏋️ Тренировки</button>
+    <button class="tab" data-view="food">🥗 Питание</button>
+    <button class="tab" data-view="calendar">📅 Календарь</button>
+    <button class="tab" data-view="video">🎬 Видео</button>
+    <button class="tab" data-view="ach">🏆 Достижения</button>
   </div>
 </nav>
 
@@ -1083,6 +1092,15 @@ body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
   <div class="modal-box" id="modalBox"></div>
 </div>
 
+<!-- Нижняя навигация (Tab Bar) как в нативных приложениях -->
+<nav class="tab-bar" id="tabBar">
+  <button class="tb-btn active" data-view="overview"><span class="tb-ico">🏠</span><span class="tb-lbl">Обзор</span></button>
+  <button class="tb-btn" data-view="workout"><span class="tb-ico">🏋️</span><span class="tb-lbl">Тренировки</span></button>
+  <button class="tb-btn" data-view="food"><span class="tb-ico">🥗</span><span class="tb-lbl">Питание</span></button>
+  <button class="tb-btn" data-view="calendar"><span class="tb-ico">📅</span><span class="tb-lbl">Календарь</span></button>
+  <button class="tb-btn" data-view="ach"><span class="tb-ico">🏆</span><span class="tb-lbl">Достижения</span></button>
+</nav>
+
 <script>
 (function () {
 'use strict';
@@ -1323,6 +1341,19 @@ function renderWater() {
     var hint = $('#waterHint' + suffix);
     if (hint) hint.textContent = hintText;
   });
+  /* если нет элементов с суффиксом — рендерим в обзорную карточку воды */
+  if (!$('#waterKpi')) {
+    var ov = $('#overviewGrid');
+    if (ov && !ov.querySelector('.water-card')) {
+      var wc = document.createElement('div');
+      wc.className = 'card water-card';
+      wc.innerHTML = '<h3><span class="ico">💧</span> Вода</h3>' +
+        '<div class="kpi-row"><span class="kpi" id="waterKpi">' + fmt(v) + '</span><span class="unit" id="waterUnit">/ ' + fmt(g) + ' мл</span></div>' +
+        '<div class="bar teal"><i id="waterBar" style="width:' + pct + '%"></i></div>' +
+        '<p class="kpi-sub" id="waterHint">' + hintText + '</p>';
+      ov.appendChild(wc);
+    }
+  }
 
   var days = [];
   for (var i = 6; i >= 0; i--) {
@@ -2627,10 +2658,12 @@ window.openSuppInfo = function (id) {
 
 function renderSupps() {
   var arr = S.supps[iso()] || [];
-  $('#suppChips').innerHTML = SUPPS.map(function (s) {
+  var chips = $('#suppChips');
+  if (chips) chips.innerHTML = SUPPS.map(function (s) {
     return '<button class="gchip' + (arr.indexOf(s.id) >= 0 ? ' on' : '') + '" onclick="toggleSupp(\'' + s.id + '\')">' + s.ico + ' ' + s.n + '</button>';
   }).join('');
-  $('#suppHint').textContent = 'Принято сегодня: ' + arr.length + ' из ' + SUPPS.length + '.';
+  var hint = $('#suppHint');
+  if (hint) hint.textContent = 'Принято сегодня: ' + arr.length + ' из ' + SUPPS.length + '.';
 
   var days = [];
   for (var i = 6; i >= 0; i--) {
@@ -2639,12 +2672,13 @@ function renderSupps() {
     days.push({ v: (S.supps[k] || []).length, lbl: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][d.getDay()] });
   }
   var max = Math.max(1, SUPPS.length);
-  $('#suppChart').innerHTML = days.map(function (x) {
+  var chart = $('#suppChart');
+  if (chart) chart.innerHTML = days.map(function (x) {
     return '<div class="c"><i style="height:' + Math.max(3, Math.round(x.v / max * 100)) + '%"></i><span>' + x.lbl + '</span></div>';
   }).join('');
 
-  renderSuppPersonal();
-  renderSuppTiming();
+  if (typeof renderSuppPersonal === 'function') renderSuppPersonal();
+  if (typeof renderSuppTiming === 'function') renderSuppTiming();
 }
 
 /* персональные дозы по весу/росту/возрасту и текущему режиму питания */
