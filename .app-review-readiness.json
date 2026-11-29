@@ -1,0 +1,9 @@
+{
+  "schema": "app-store-compliance-readiness-v1",
+  "source": "https://github.com/mjmirza/app-store-compliance",
+  "updated_at": "2026-11-30T02:15:31",
+  "items": {
+    "top_demo_account": true,
+    "top_privacy_match": false
+  }
+}
