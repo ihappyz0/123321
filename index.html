@@ -1278,7 +1278,7 @@ function toast(msg) {
 window.switchView = function (name) {
   if (name === 'water') name = 'food';
   $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + name); });
-  $$('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.view === name); });
+  $$('.tab, .tb-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.view === name); });
   closeNav();
   try { localStorage.setItem('gm_view', name); } catch (e) {}
   window.scrollTo({ top: 0, behavior: 'smooth' });
