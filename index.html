@@ -17,6 +17,16 @@
 <script src="collections.js" defer></script>
 <link rel="apple-touch-icon" href="icons/icon-192.png" />
 <link rel="stylesheet" href="recovery-map.css" />
+<style id="gymmind-mobile-navigation-fixes">
+#appShell{--bg:#0b0f19;--tile:#141b2d;--tile2:#1a2236;--line:rgba(255,255,255,.08);--text:#e8eefc;--muted:#8b9ab5;--teal:#2dd4bf;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;width:100%;overflow-x:hidden;background:#0b0f19}
+#appShell .topbar-in{max-width:1120px;margin:auto}#appShell main.wrap{flex:1 1 auto;width:min(100%,1120px);margin:0 auto;padding:18px}#appShell .view{min-width:0}#appShell .view.active{display:block}#appShell .view:not(.active){display:none}#appShell .view.active>*,#appShell .bento>*{min-width:0}#appShell .bento{grid-template-columns:repeat(2,minmax(0,1fr))}#appShell .page-heading h2{font-size:25px}#appShell .quick-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}#appShell .template-grid,#appShell .exercise-library-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}#appShell .exercise-tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px}#appShell .exercise-tools .field{flex:1 1 180px;margin:0}#appShell .timer-widget{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;padding:12px;border:1px solid rgba(45,212,191,.25);border-radius:14px;background:rgba(45,212,191,.07)}#appShell .timer-time{font-variant-numeric:tabular-nums;font-size:23px}#appShell [hidden]{display:none!important}#appShell .tab-bar{display:none}
+#appShell .mobile-more-menu{display:none}#appShell .mobile-more-menu[hidden]{display:none!important}#appShell .rec-summary{display:flex;flex-wrap:wrap;gap:6px}#appShell .rec-body{min-width:0;max-width:100%;overflow-x:auto}#appShell .rec-body .muscle-map{display:block;width:100%;height:auto;max-width:440px;margin:auto}#appShell .rec-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#appShell .rec-item{min-width:0}#appShell .rec-legend{display:flex;flex-wrap:wrap;gap:8px}#appShell .toast{z-index:250}#appShell .modal{z-index:200}#appShell .view.active>.bento .card[style*="grid-column:1 / -1"]{grid-column:1 / -1}
+@media(min-width:821px){#appShell main.wrap{max-width:880px}#appShell .tabs-in{max-width:880px}#appShell .tab-bar{display:none!important}}
+@media(max-width:820px){#appShell{height:100vh;height:100dvh;min-height:0;overflow:hidden}#appShell .topbar-in{padding:8px 12px}#appShell .top-actions .chip:first-child{display:none}#appShell .hamburger,#appShell .nav-overlay{display:none!important}#appShell .tabs{display:none!important}#appShell main.wrap{flex:1 1 auto;width:100%;height:auto;min-height:0;max-width:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:13px 14px calc(20px + env(safe-area-inset-bottom))}#appShell .bento{grid-template-columns:minmax(0,1fr);gap:11px}#appShell .card{padding:14px}#appShell .page-heading h2{font-size:22px}#appShell .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#appShell .grid2,#appShell .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}#appShell .rec-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}#appShell .tab-bar{position:fixed;inset:auto 0 0;z-index:90;display:flex;align-items:stretch;justify-content:space-around;gap:0;padding:5px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border-top:1px solid var(--line);background:rgba(11,15,25,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}#appShell .tb-btn{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border:0;border-radius:10px;background:transparent;color:#8290a8;font:inherit;touch-action:manipulation}#appShell .tb-btn.active{color:#5eead4}#appShell .tb-ico{font-size:20px;line-height:1}#appShell .tb-lbl{max-width:100%;overflow:hidden;font-size:8.5px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}#appShell .tb-more-wrap{position:relative;display:flex;flex:1 1 0;min-width:0}#appShell .mobile-more-menu{position:absolute;right:0;bottom:calc(100% + 10px);z-index:95;width:min(220px,70vw);padding:7px;border:1px solid var(--line);border-radius:15px;background:#101828;box-shadow:0 14px 40px #0008}#appShell .mobile-more-menu:not([hidden]){display:block}#appShell .mobile-more-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px;border:0;border-radius:9px;background:transparent;color:var(--text);font:inherit;font-size:13px;text-align:left}#appShell .mobile-more-menu button.active{background:rgba(45,212,191,.12);color:#5eead4}#appShell .mobile-more-menu button span{width:22px;text-align:center;font-size:17px}#appShell .modal{align-items:flex-end;padding:0}#appShell .modal-box{width:100%;max-width:none;max-height:88dvh;padding:18px 16px calc(20px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}#appShell .toast{bottom:calc(74px + env(safe-area-inset-bottom))}}
+@media(max-width:380px){#appShell main.wrap{padding-right:10px;padding-left:10px}#appShell .quick-action{gap:7px;padding:10px 8px}#appShell .quick-action .qa-ico{width:32px;height:32px;font-size:16px}#appShell .quick-action b{font-size:10.5px}#appShell .quick-action small{font-size:9px}#appShell .tb-lbl{font-size:7.5px}#appShell .grid2,#appShell .grid3{grid-template-columns:minmax(0,1fr)}#appShell .exf{grid-template-columns:minmax(0,1fr) repeat(3,minmax(42px,.55fr)) 32px;gap:4px}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:1000px){#appShell .topbar-in{padding-top:4px;padding-bottom:4px}#appShell main.wrap{padding-top:8px}#appShell .tb-btn{min-height:40px;flex-direction:row;gap:6px}#appShell .tab-bar{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#appShell *,#appShell *::before,#appShell *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
 <title>GymMind — ИИ-тренер и дневник зала</title>
 <script>
@@ -32,8 +42,70 @@
   });
 })();
 </script>
-<style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{min-width:320px;min-height:100%;scroll-padding-top:calc(76px + env(safe-area-inset-top))}
+body{width:100%;min-width:320px;overflow-x:hidden;min-height:100vh;min-height:100dvh}
+button,a,input,select,textarea,[role="button"]{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role="button"]:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+[hidden]{display:none!important}
+@media(min-width:821px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.card.col-2{grid-column:span 2}.topbar{padding-top:env(safe-area-inset-top)}.tabs-in{max-width:880px}.tabs-in::before{content:'Разделы';align-self:center;padding:0 14px 0 4px;color:var(--muted);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;white-space:nowrap}.tab{padding:10px 13px}.desktop-head{display:block;margin:0 0 16px}.wrap{max-width:880px}}
+.page-heading{margin:4px 0 16px}.page-heading h2{font-size:25px;letter-spacing:-.7px}.page-heading p{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.6}.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:16px}.quick-action{display:flex;align-items:center;gap:11px;min-width:0;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(145deg,var(--tile),#101728);color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,transform .2s}.quick-action:hover{transform:translateY(-2px);border-color:rgba(94,234,212,.35)}.quick-action .qa-ico{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;border-radius:13px;background:rgba(139,92,246,.15);font-size:20px}.quick-action b,.quick-action small{display:block}.quick-action b{font-size:12.5px}.quick-action small{margin-top:3px;color:var(--muted);font-size:11px}.template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.template-card{min-width:0;padding:15px;background:#0f1728;border:1px solid var(--line);border-radius:16px}.template-card h4{font-size:13px}.template-card p{margin:6px 0 12px;color:var(--muted);font-size:11.5px;line-height:1.55}.template-card .btn-row{margin-top:10px}.exercise-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.exercise-tools .field{flex:1 1 180px;margin:0}.timer-widget{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border:1px solid rgba(45,212,191,.25);border-radius:15px;background:linear-gradient(130deg,rgba(45,212,191,.08),rgba(139,92,246,.08));margin-bottom:13px}.timer-widget .timer-time{font-variant-numeric:tabular-nums;font-size:26px;font-weight:800;letter-spacing:1px}.exercise-library-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}.exercise-library-list .ex-s-item{min-width:0;border:1px solid var(--line);border-radius:13px;background:#0f1728}.nav-divider{flex:0 0 auto;width:1px;height:25px;align-self:center;background:var(--line);margin:0 2px}.rest-control{display:flex;align-items:center;gap:6px}.timer-presets{display:flex;gap:6px}.timer-preset{padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#0f1728;color:var(--muted);font:inherit;font-size:11px;cursor:pointer}.timer-preset:hover{color:var(--text)}
+@media(max-width:820px){.tabs{display:none!important}html,body{height:100%;height:100dvh;overflow:hidden}.topbar{padding-top:env(safe-area-inset-top);flex:0 0 auto;position:relative}.topbar-in{padding-top:8px;padding-bottom:8px}.top-actions .chip:first-child{display:none}.hamburger{display:none!important}body.nav-open{overflow:hidden}.nav-overlay{display:none!important}main.wrap{width:100%;height:calc(100dvh - 64px - 68px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:13px 14px calc(24px + env(safe-area-inset-bottom))}.tab-bar{position:fixed;left:0;right:0;bottom:0;width:100%;min-height:62px;padding:5px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border-top:1px solid rgba(255,255,255,.09)}.tb-btn{min-width:0;min-height:48px;justify-content:center;gap:4px;border-radius:12px}.tb-ico{font-size:21px}.tb-lbl{font-size:9px;letter-spacing:0;text-transform:none}.view{animation:none}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.page-heading h2{font-size:22px}.card:hover{transform:none}.toast{bottom:calc(75px + env(safe-area-inset-bottom))}.modal{padding:0!important;align-items:flex-end!important}.modal-box{width:100%!important;max-width:none!important;max-height:88dvh!important;overflow-y:auto;padding:18px 16px calc(20px + env(safe-area-inset-bottom))!important;border-radius:20px 20px 0 0!important}.view{scroll-margin-top:8px}.main-secondary{display:none}}
+@media(max-width:380px){main.wrap{padding-left:10px;padding-right:10px}.quick-grid{gap:8px}.quick-action{padding:10px 9px;gap:8px}.quick-action .qa-ico{width:34px;height:34px;font-size:17px}.quick-action b{font-size:11px}.quick-action small{font-size:10px}.tb-lbl{font-size:8px}.ex-s-item .es-meta{font-size:9.5px}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:1000px){main.wrap{height:calc(100dvh - 54px - 54px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}.topbar-in{padding-top:4px;padding-bottom:4px}.tab-bar{min-height:48px}.tb-btn{min-height:38px;flex-direction:row;gap:6px}.tb-lbl{text-transform:none;font-size:10px}.tb-ico{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.quick-action:hover{transform:none}}
+@media(max-width:820px){#appShell .tb-more-wrap>.tb-btn{width:100%}.mobile-more-menu{position:absolute;right:0;bottom:calc(100% + 12px);width:min(220px,70vw);padding:7px;border:1px solid var(--line);border-radius:16px;background:#101828;box-shadow:0 18px 48px rgba(0,0,0,.55)}.mobile-more-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:13px;text-align:left}.mobile-more-menu button.active{background:rgba(45,212,191,.12);color:#5eead4}.mobile-more-menu button span{width:23px;text-align:center;font-size:17px}#appShell .page-heading h2{font-size:22px}#appShell .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#appShell .bento{grid-template-columns:1fr;gap:11px}#appShell .card{padding:14px}#appShell .grid2,#appShell .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}#appShell .modal{align-items:flex-end;padding:0}#appShell .modal-box{width:100%;max-height:88dvh;padding:18px 16px calc(20px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}#appShell .toast{bottom:calc(74px + env(safe-area-inset-bottom))}}
+@media(max-width:380px){#appShell .brand h1{font-size:16px}#appShell .quick-action{gap:8px;padding:10px 9px}#appShell .quick-action .qa-ico{width:34px;height:34px;font-size:17px}#appShell .quick-action b{font-size:11px}#appShell .quick-action small{font-size:9px}#appShell .tb-lbl{font-size:7.5px}#appShell .grid2,#appShell .grid3{grid-template-columns:1fr}#appShell .exf{grid-template-columns:minmax(0,1fr) repeat(3,minmax(44px,.55fr)) 32px;gap:4px}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:1000px){#appShell .topbar-in{padding-top:4px;padding-bottom:4px}#appShell main.wrap{padding-top:8px}#appShell .tb-btn{min-height:40px;flex-direction:row;gap:6px}#appShell .tab-bar{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#appShell *,#appShell *::before,#appShell *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>
+#appShell .plan-split{display:flex;align-items:center;gap:16px}#appShell .plan-ring-wrap{flex:0 0 auto}#appShell .plan-row{margin:8px 0}#appShell .plan-row-top{display:flex;justify-content:space-between;gap:8px;font-size:11px}
+#appShell .toast{position:fixed;z-index:250;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));max-width:min(90vw,440px);transform:translateX(-50%);padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:#161f32;color:var(--text);font-size:12px;opacity:0;pointer-events:none;transition:opacity .16s}#appShell .toast.show{opacity:1}#appShell .modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,14,.8)}#appShell .modal.open{display:flex}#appShell .modal-box{width:min(600px,100%);max-height:min(88dvh,800px);overflow:auto;padding:20px;border:1px solid var(--line);border-radius:18px;background:#141b2d;color:var(--text)}#appShell .upload{display:grid;justify-items:center;gap:8px;padding:16px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}#appShell .tab-bar{display:none}#appShell [hidden]{display:none!important}#appShell button:focus-visible,#appShell a:focus-visible,#appShell input:focus-visible,#appShell select:focus-visible,#appShell textarea:focus-visible{outline:2px solid var(--teal);outline-offset:2px}#appShell .gm-privacy-link{display:inline-flex;align-items:center;min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--tile2);color:var(--muted);font-size:11px;text-decoration:none}
+@media(min-width:821px){#appShell .tab-bar{display:none!important}}
+@media(max-width:820px){#appShell{height:100vh;height:100dvh;min-height:0;overflow:hidden}#appShell .topbar-in{padding:8px 12px}#appShell .top-actions .chip:first-child{display:none}#appShell .hamburger{display:none!important}#appShell .nav-overlay{display:none!important}#appShell .tabs{display:none!important}#appShell main.wrap{flex:1 1 auto;width:100%;height:auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:13px 14px calc(20px + env(safe-area-inset-bottom))}#appShell .tab-bar{position:fixed;inset:auto 0 0;z-index:90;display:flex;align-items:stretch;justify-content:space-around;gap:0;padding:5px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border-top:1px solid rgba(255,255,255,.09);background:rgba(11,15,25,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 -4px 25px rgba(0,0,0,.3)}#appShell .tb-btn{display:flex;flex:1 1 0;min-width:0;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border:0;border-radius:10px;background:transparent;color:#8290a8;font:inherit;cursor:pointer;touch-action:manipulation}#appShell .tb-btn.active{color:#5eead4}#appShell .tb-ico{font-size:20px;line-height:1}#appShell .tb-lbl{overflow:hidden;max-width:100%;font-size:8.5px;font-weight:700;letter-spacing:0;text-overflow:ellipsis;white-space:nowrap}#appShell .tb-more-wrap{position:relative;display:flex;flex:1 1 0;min-width:0}
+#appShell .workout-split{display:block}#appShell .ws-main{min-width:0}#appShell .exf{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(56px,1fr)) 36px;gap:6px;margin:7px 0}#appShell .exf input{min-width:0;padding:9px 7px;font-size:12px}#appShell .exf .e-name{grid-column:auto}#appShell .exf .del,#appShell .del{min-height:36px;border:1px solid var(--line);border-radius:9px;background:transparent;color:#f87171;cursor:pointer}#appShell .gchip{border:1px solid var(--line);border-radius:999px;padding:7px 10px;background:transparent;color:var(--muted);font:inherit;font-size:11px;cursor:pointer}#appShell .gchip.on{border-color:rgba(45,212,191,.35);background:rgba(45,212,191,.12);color:#5eead4}#appShell .chips-row{display:flex;flex-wrap:wrap;gap:6px}#appShell .ex-suggest{position:absolute;top:100%;left:0;right:0;z-index:35;max-height:45dvh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#101828}#appShell .ex-s-empty{padding:12px;color:var(--muted);font-size:11px}#appShell .timer-widget{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;padding:12px;border:1px solid rgba(45,212,191,.25);border-radius:14px;background:rgba(45,212,191,.07)}#appShell .timer-time{font-variant-numeric:tabular-nums;font-size:23px}
+#appShell .cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}#appShell .cal-week,#appShell .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#appShell .cal-week{text-align:center;color:var(--muted);font-size:10px}#appShell .cal-cell{position:relative;display:flex;min-height:38px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:12px;cursor:pointer}#appShell .cal-cell.done{background:rgba(52,211,153,.1);color:#6ee7b7}#appShell .cal-cell.planned{background:rgba(139,92,246,.1);color:#c4b5fd}#appShell .cal-cell.today{outline:1px solid var(--teal);color:var(--text)}
+#appShell .rec-body{position:relative;min-width:0;overflow:auto}#appShell .muscle-map{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}.rec-legend{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0;color:var(--muted);font-size:10px}.rec-legend span{display:flex;align-items:center;gap:5px}.rec-dot{width:8px;height:8px;border-radius:50%}.rec-tooltip{position:absolute;z-index:2;display:none;padding:8px;border-radius:8px;background:#0b1220;color:var(--text);font-size:10px;pointer-events:none}.rec-tooltip.show{display:block}#appShell .rec-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#appShell .rec-item{padding:9px;border:1px solid var(--line);border-radius:10px}#appShell .rec-item-top{display:flex;justify-content:space-between;gap:5px;font-size:10px}#appShell .rec-track,#appShell .bar{height:5px;overflow:hidden;margin-top:6px;border-radius:9px;background:#26324a}#appShell .rec-track .fill,#appShell .bar i{display:block;height:100%;border-radius:inherit;background:#2dd4bf}
+#appShell .rec-item.st-trained .fill{background:#ef4444}#appShell .rec-item.st-recovering .fill{background:#f59e0b}#appShell .rec-item.st-ready .fill{background:#10b981}.body-part{fill:#334155;stroke:#0f172a;stroke-width:1}.body-part.st-trained{fill:#ef4444;stroke:#fca5a5}.body-part.st-recovering{fill:#f59e0b;stroke:#fcd34d}.body-part.st-ready{fill:#10b981;stroke:#6ee7b7}.body-part.st-new{fill:#334155;stroke:#0f172a}.body-base{fill:#1e293b;stroke:#475569;stroke-width:1.5;stroke-linejoin:round}.label{fill:#64748b;font:11px system-ui,sans-serif;text-anchor:middle}
+</style>
+<style>
+#appShell .quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:0 0 16px}#appShell .quick-action{display:flex;align-items:center;gap:11px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--tile),#101728);color:var(--text);text-align:left;font:inherit;cursor:pointer}#appShell .quick-action .qa-ico{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;border-radius:13px;background:rgba(139,92,246,.15);font-size:20px}#appShell .quick-action b,#appShell .quick-action small{display:block}#appShell .quick-action b{font-size:12px}#appShell .quick-action small,#appShell .kpi-sub{margin-top:4px;color:var(--muted);font-size:11px;line-height:1.5}#appShell .template-grid,#appShell .exercise-library-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}#appShell .template-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:15px;background:#0f1728}#appShell .template-card h4{font-size:13px}#appShell .template-card p{margin:7px 0;color:var(--muted);font-size:11px;line-height:1.6}
+</style>
+<style>
+#appShell .banner{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px;border:1px solid rgba(139,92,246,.2);border-radius:16px;background:linear-gradient(115deg,rgba(139,92,246,.11),rgba(45,212,191,.07))}#appShell .banner .b-ico{font-size:22px}#appShell .banner b,#appShell .banner span{display:block}#appShell .banner span{margin-top:2px;color:var(--muted);font-size:11px}#appShell .divider{height:1px;margin:14px 0;background:var(--line)}#appShell .empty{padding:16px;color:var(--muted);text-align:center;font-size:12px}#appShell .list{max-height:320px;overflow:auto}#appShell .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}#appShell .row b{font-size:12px}#appShell .muted{color:var(--muted)}#appShell .small,#appShell .tiny{font-size:11px}#appShell .tag{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px}#appShell .tag.teal{color:#5eead4}#appShell .advice{padding:13px;border:1px solid var(--line);border-radius:13px;background:rgba(15,23,40,.65)}#appShell .advice h4{margin-bottom:8px;color:#5eead4;font-size:12px}#appShell .advice ul,#appShell .advice-list{display:grid;gap:7px;padding-left:18px;color:#dbe4f5;font-size:11px;line-height:1.55}
+#appShell .ex-s-item{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:#0b1220}#appShell .es-ico{flex:0 0 auto}#appShell .es-body{flex:1;min-width:0}#appShell .es-body b{font-size:12px}#appShell .es-meta{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px;color:var(--muted);font-size:10px}#appShell .ex-tag{color:#5eead4}#appShell .exercise-tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-bottom:12px}#appShell .exercise-tools .field{flex:1 1 180px;margin:0}#appShell .exercise-tools>select{flex:0 1 190px}
+</style>
+<style>
+#appShell{--bg:#0b0f19;--tile:#141b2d;--tile2:#1a2236;--line:rgba(255,255,255,.07);--text:#e8eefc;--muted:#8b9ab5;--purple:#8b5cf6;--indigo:#6366f1;--teal:#2dd4bf;--amber:#fbbf24;--pink:#f472b6;--red:#f87171;--green:#34d399;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;width:100%;overflow-x:hidden;background:radial-gradient(1200px 600px at 8% -12%,rgba(139,92,246,.2),transparent 60%),radial-gradient(900px 520px at 102% -5%,rgba(45,212,191,.13),transparent 58%),var(--bg)}
+#appShell .topbar{position:sticky;top:0;z-index:40;flex:0 0 auto;padding-top:env(safe-area-inset-top);background:rgba(11,15,25,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}#appShell .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1120px;margin:auto;padding:12px 18px}#appShell .brand{display:flex;align-items:center;gap:10px;min-width:0}#appShell .brand h1{font-size:19px;font-weight:850;line-height:1.15}#appShell .brand p{font-size:11px;color:var(--muted)}#appShell .logo{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#2dd4bf);color:#fff;font-size:20px}#appShell .top-actions{display:flex;align-items:center;gap:8px}#appShell .chip{padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--tile);color:var(--muted);font-size:11px;font-weight:750;white-space:nowrap}#appShell .chip.grad{color:#fff;background:linear-gradient(120deg,#8b5cf6,#6366f1)}
+#appShell .tabs{position:relative;z-index:30;display:block;overflow-x:auto;border-bottom:1px solid var(--line);background:rgba(11,15,25,.7)}#appShell .tabs-in{display:flex;align-items:center;gap:5px;max-width:1120px;min-height:52px;margin:auto;padding:5px 16px}#appShell .tab{flex:0 0 auto;border:0;border-radius:11px;padding:9px 11px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}#appShell .tab.active,#appShell .tab:hover{background:rgba(45,212,191,.11);color:#5eead4}#appShell .nav-divider{width:1px;height:22px;flex:0 0 auto;background:var(--line)}
+#appShell main.wrap{flex:1 1 auto;width:min(100%,1120px);margin:0 auto;padding:20px 18px 30px}#appShell .view{display:none}#appShell .view.active{display:block;animation:gm-view-in .18s ease}@keyframes gm-view-in{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}#appShell .view.active>*,#appShell .bento>*{min-width:0}#appShell .page-heading{margin:4px 0 16px}#appShell .page-heading h2{font-size:25px;letter-spacing:-.7px}#appShell .page-heading p{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.6}
+#appShell .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#appShell .card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(20,27,45,.98),rgba(15,23,40,.98));box-shadow:0 9px 28px rgba(0,0,0,.13)}#appShell .card h3{display:flex;align-items:center;gap:8px;margin:0 0 13px;font-size:14px;font-weight:800}#appShell .ico{flex:0 0 auto}#appShell .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#appShell .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#appShell .field{min-width:0;margin:0 0 13px}#appShell .field label{display:block;margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:700}#appShell input,#appShell select,#appShell textarea{width:100%;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#0b1220;color:var(--text);font:inherit;font-size:13px}#appShell textarea{resize:vertical}#appShell input::placeholder,#appShell textarea::placeholder{color:#64748b}
+#appShell .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:9px 14px;border:1px solid transparent;border-radius:11px;background:#29354b;color:var(--text);font:inherit;font-size:12px;font-weight:750;cursor:pointer}#appShell .btn.primary{background:linear-gradient(120deg,#8b5cf6,#6366f1);color:#fff}#appShell .btn.teal{background:linear-gradient(120deg,#0f766e,#0e7490);color:#fff}#appShell .btn.ghost{border-color:var(--line);background:transparent;color:var(--muted)}#appShell .btn.sm{min-height:34px;padding:7px 10px}#appShell .btn.full{width:100%}#appShell button,#appShell [role=button]{touch-action:manipulation}#appShell .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#appShell .btn-row .btn{flex:0 1 auto}
+</style>
+<style id="gymmind-app-shell-base">
+#appShell{--bg:#0b0f19;--tile:#141b2d;--tile2:#1a2236;--line:rgba(255,255,255,.07);--text:#e8eefc;--muted:#8b9ab5;--purple:#8b5cf6;--indigo:#6366f1;--teal:#2dd4bf;--amber:#fbbf24;--pink:#f472b6;--red:#f87171;--green:#34d399;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;width:100%;overflow-x:hidden;background:radial-gradient(1200px 600px at 8% -12%,rgba(139,92,246,.2),transparent 60%),radial-gradient(900px 520px at 102% -5%,rgba(45,212,191,.13),transparent 58%),var(--bg)}
+#appShell .topbar{position:sticky;top:0;z-index:40;flex:0 0 auto;padding-top:env(safe-area-inset-top);background:rgba(11,15,25,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}#appShell .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1120px;margin:auto;padding:12px 18px}#appShell .brand{display:flex;align-items:center;gap:10px;min-width:0}#appShell .brand h1{font-size:19px;font-weight:850;line-height:1.15}#appShell .brand p{font-size:11px;color:var(--muted)}#appShell .logo{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#2dd4bf);color:#fff;font-size:20px}#appShell .top-actions{display:flex;align-items:center;gap:8px}#appShell .chip{padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--tile);color:var(--muted);font-size:11px;font-weight:750;white-space:nowrap}#appShell .chip.grad{color:#fff;background:linear-gradient(120deg,#8b5cf6,#6366f1)}
+#appShell .tabs{position:relative;z-index:30;display:block;overflow-x:auto;border-bottom:1px solid var(--line);background:rgba(11,15,25,.7)}#appShell .tabs-in{display:flex;align-items:center;gap:5px;max-width:1120px;min-height:52px;margin:auto;padding:5px 16px}#appShell .tab{flex:0 0 auto;border:0;border-radius:11px;padding:9px 11px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}#appShell .tab.active,#appShell .tab:hover{background:rgba(45,212,191,.11);color:#5eead4}#appShell .nav-divider{width:1px;height:22px;flex:0 0 auto;background:var(--line)}
+#appShell main.wrap{flex:1 1 auto;width:min(100%,1120px);margin:0 auto;padding:20px 18px 30px}#appShell .view{display:none}#appShell .view.active{display:block;animation:gm-view-in .18s ease}@keyframes gm-view-in{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}#appShell .view.active>*,#appShell .bento>*{min-width:0}#appShell .page-heading{margin:4px 0 16px}#appShell .page-heading h2{font-size:25px;letter-spacing:-.7px}#appShell .page-heading p{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.6}
+#appShell .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#appShell .card{min-width:0;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(20,27,45,.98),rgba(15,23,40,.98));box-shadow:0 9px 28px rgba(0,0,0,.13)}#appShell .card h3{display:flex;align-items:center;gap:8px;margin:0 0 13px;font-size:14px;font-weight:800}#appShell .ico{flex:0 0 auto}#appShell .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#appShell .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#appShell .field{min-width:0;margin:0 0 13px}#appShell .field label{display:block;margin:0 0 6px;color:var(--muted);font-size:11px;font-weight:700}#appShell input,#appShell select,#appShell textarea{width:100%;min-width:0;min-height:42px;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#0b1220;color:var(--text);font:inherit;font-size:13px}#appShell textarea{resize:vertical}#appShell input::placeholder,#appShell textarea::placeholder{color:#64748b}
+#appShell .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:9px 14px;border:1px solid transparent;border-radius:11px;background:#29354b;color:var(--text);font:inherit;font-size:12px;font-weight:750;cursor:pointer}#appShell .btn.primary{background:linear-gradient(120deg,#8b5cf6,#6366f1);color:#fff}#appShell .btn.teal{background:linear-gradient(120deg,#0f766e,#0e7490);color:#fff}#appShell .btn.ghost{border-color:var(--line);background:transparent;color:var(--muted)}#appShell .btn.sm{min-height:34px;padding:7px 10px}#appShell .btn.full{width:100%}#appShell button,#appShell [role=button]{touch-action:manipulation}#appShell .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#appShell .btn-row .btn{flex:0 1 auto}#appShell .quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:0 0 16px}#appShell .quick-action{display:flex;align-items:center;gap:11px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--tile),#101728);color:var(--text);text-align:left;font:inherit;cursor:pointer}#appShell .quick-action .qa-ico{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;border-radius:13px;background:rgba(139,92,246,.15);font-size:20px}#appShell .quick-action b,#appShell .quick-action small{display:block}#appShell .quick-action b{font-size:12px}#appShell .quick-action small,#appShell .kpi-sub{margin-top:4px;color:var(--muted);font-size:11px;line-height:1.5}#appShell .template-grid,#appShell .exercise-library-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}#appShell .template-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:15px;background:#0f1728}#appShell .template-card h4{font-size:13px}#appShell .template-card p{margin:7px 0;color:var(--muted);font-size:11px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="appShell" class="app-shell">
+<style id="gymmind-app-layout">
+#appShell,.gm-privacy-modal,.gm-privacy-box{color:var(--text,#e8eefc)}#appShell .view,#appShell .view p,#appShell .view label,#appShell .view small,#appShell .view span,#appShell .view li,#appShell .view h1,#appShell .view h2,#appShell .view h3,#appShell .view h4,#appShell .view strong,#appShell .view b{color:inherit}#appShell .view .muted,#appShell .view .kpi-sub,#appShell .view .field label{color:#a5b3cb}#appShell .view .card{border-color:var(--line);background:linear-gradient(145deg,#141b2d,#0f1728)}#appShell .view .card *,#appShell .view .ex-row *,#appShell .view .ach *,#appShell .view .vbody *,#appShell .view .gmd-card *{color:inherit}#appShell .view .ico{color:initial}#appShell .view .tag.teal,#appShell .view .gchip.on{color:#5eead4}#appShell .view .muted,#appShell .view .kpi-sub,#appShell .view .field label,#appShell .view .tiny,#appShell .view .d{color:#a5b3cb}#appShell input,#appShell select,#appShell textarea{color:var(--text);background:#0b1220;border:1px solid var(--line)}#appShell .plan-ring-wrap{color:var(--text)}
+#appShell{--bg:#0b0f19;--tile:#141b2d;--tile2:#1a2236;--line:rgba(255,255,255,.08);--text:#e8eefc;--muted:#8b9ab5;--teal:#2dd4bf;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;width:100%;overflow-x:hidden;background:#0b0f19}
+#appShell .topbar-in{max-width:1120px;margin:auto}#appShell main.wrap{flex:1 1 auto;width:min(100%,1120px);margin:0 auto;padding:18px}#appShell .view.active{display:block}#appShell .view:not(.active){display:none}#appShell .view.active>*,#appShell .bento>*{min-width:0}#appShell .bento{grid-template-columns:repeat(2,minmax(0,1fr))}#appShell .page-heading h2{font-size:25px}#appShell .quick-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}#appShell .template-grid,#appShell .exercise-library-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}#appShell .exercise-tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px}#appShell .exercise-tools .field{flex:1 1 180px;margin:0}#appShell .timer-widget{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;padding:12px;border:1px solid rgba(45,212,191,.25);border-radius:14px;background:rgba(45,212,191,.07)}#appShell .timer-time{font-variant-numeric:tabular-nums;font-size:23px}#appShell [hidden]{display:none!important}#appShell .tab-bar{display:none}#appShell .rec-summary{display:flex;flex-wrap:wrap;gap:6px}#appShell .rec-body{min-width:0;max-width:100%;overflow-x:auto}#appShell .rec-body .muscle-map{display:block;width:100%;height:auto;max-width:440px;margin:auto}#appShell .rec-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#appShell .rec-item{min-width:0}#appShell .rec-legend{display:flex;flex-wrap:wrap;gap:8px}#appShell .toast{z-index:250}#appShell .modal{z-index:200}
+@media(min-width:821px){#appShell main.wrap{max-width:880px}#appShell .tabs-in{max-width:880px}#appShell .tab-bar{display:none!important}}
+@media(max-width:820px){#appShell{height:100vh;height:100dvh;min-height:0;overflow:hidden}#appShell .topbar-in{padding:8px 12px}#appShell .top-actions .chip:first-child{display:none}#appShell .hamburger,#appShell .nav-overlay{display:none!important}#appShell .tabs{display:none!important}#appShell main.wrap{flex:1 1 auto;width:100%;height:auto;min-height:0;max-width:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:13px 14px calc(20px + env(safe-area-inset-bottom))}#appShell .bento{grid-template-columns:minmax(0,1fr);gap:11px}#appShell .card{padding:14px}#appShell .page-heading h2{font-size:22px}#appShell .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#appShell .grid2,#appShell .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}#appShell .rec-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}#appShell .tab-bar{position:fixed;inset:auto 0 0;z-index:90;display:flex;align-items:stretch;justify-content:space-around;gap:0;padding:5px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border-top:1px solid var(--line);background:rgba(11,15,25,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}#appShell .tb-btn{flex:1 1 0;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;border:0;border-radius:10px;background:transparent;color:#8290a8;font:inherit;touch-action:manipulation}#appShell .tb-btn.active{color:#5eead4}#appShell .tb-ico{font-size:20px;line-height:1}#appShell .tb-lbl{max-width:100%;overflow:hidden;font-size:8.5px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}#appShell .tb-more-wrap{position:relative;display:flex;flex:1 1 0;min-width:0}#appShell .mobile-more-menu{position:absolute;right:0;bottom:calc(100% + 10px);z-index:95;width:min(220px,70vw);padding:7px;border:1px solid var(--line);border-radius:15px;background:#101828;box-shadow:0 14px 40px #0008}#appShell .mobile-more-menu:not([hidden]){display:block}#appShell .mobile-more-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px;border:0;border-radius:9px;background:transparent;color:var(--text);font:inherit;font-size:13px;text-align:left}#appShell .mobile-more-menu button.active{background:rgba(45,212,191,.12);color:#5eead4}#appShell .mobile-more-menu button span{width:22px;text-align:center;font-size:17px}#appShell .modal{align-items:flex-end;padding:0}#appShell .modal-box{width:100%;max-width:none;max-height:88dvh;padding:18px 16px calc(20px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}#appShell .toast{bottom:calc(74px + env(safe-area-inset-bottom))}}
+@media(max-width:380px){#appShell main.wrap{padding-right:10px;padding-left:10px}#appShell .quick-action{gap:7px;padding:10px 8px}#appShell .quick-action .qa-ico{width:32px;height:32px;font-size:16px}#appShell .quick-action b{font-size:10.5px}#appShell .quick-action small{font-size:9px}#appShell .tb-lbl{font-size:7.5px}#appShell .grid2,#appShell .grid3{grid-template-columns:minmax(0,1fr)}#appShell .exf{grid-template-columns:minmax(0,1fr) repeat(3,minmax(42px,.55fr)) 32px;gap:4px}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:1000px){#appShell .topbar-in{padding-top:4px;padding-bottom:4px}#appShell main.wrap{padding-top:8px}#appShell .tb-btn{min-height:40px;flex-direction:row;gap:6px}#appShell .tab-bar{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#appShell *,#appShell *::before,#appShell *::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>
 :root{
   --bg:#0b0f19; --tile:#141b2d; --tile2:#1a2236; --line:rgba(255,255,255,.07);
   --text:#e8eefc; --muted:#8b9ab5;
@@ -596,51 +668,6 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .gm-privacy-box ul{padding-left:18px;margin:0}
 .gm-privacy-close{position:absolute;right:16px;top:16px;width:32px;height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#e8eefc;font-size:14px;cursor:pointer;font-family:inherit}
 </style>
-</head>
-<body>
-<script>
-(function () {
-  'use strict';
-  var targets = {
-    overview: 'Обзор',
-    workout: 'Тренировки',
-    food: 'Питание',
-    calendar: 'Календарь',
-    progress: 'Прогресс',
-    video: 'Видео',
-    ach: 'Достижения'
-  };
-
-  function switchView(name) {
-    if (!targets[name]) return;
-    document.querySelectorAll('.view').forEach(function (view) {
-      view.classList.toggle('active', view.id === 'view-' + name);
-    });
-    document.querySelectorAll('.tab,.tb-btn').forEach(function (button) {
-      button.classList.toggle('active', button.dataset.view === name);
-    });
-    document.body.classList.remove('nav-open');
-    try { localStorage.setItem('gm_view', name); } catch (e) {}
-    var main = document.querySelector('main');
-    if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
-    if (name === 'calendar' && typeof window.renderCalendar === 'function') window.renderCalendar();
-  }
-
-  document.addEventListener('click', function (event) {
-    var button = event.target.closest('.tab,.tb-btn');
-    if (button && targets[button.dataset.view]) switchView(button.dataset.view);
-  });
-
-  window.switchView = switchView;
-  document.addEventListener('DOMContentLoaded', function () {
-    var saved = '';
-    try { saved = localStorage.getItem('gm_view') || ''; } catch (e) {}
-    if (targets[saved]) switchView(saved);
-  });
-})();
-</script>
-</body>
-
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
@@ -663,18 +690,31 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 <div class="nav-overlay" id="navOverlay" onclick="closeNav()"></div>
 <nav class="tabs" id="navDrawer">
   <div class="tabs-in" id="tabs">
-    <button class="tab active" data-view="overview">🏠 Обзор</button>
-    <button class="tab" data-view="workout">🏋️ Тренировки</button>
-    <button class="tab" data-view="food">🥗 Питание</button>
-    <button class="tab" data-view="calendar">📅 Календарь</button>
-    <button class="tab" data-view="video">🎬 Видео</button>
-    <button class="tab" data-view="ach">🏆 Достижения</button>
+    <button type="button" class="tab active" data-view="overview">🏠 Обзор</button>
+    <span class="nav-divider" aria-hidden="true"></span>
+    <button type="button" class="tab" data-view="workout">🏋️ Тренировки</button>
+    <button type="button" class="tab" data-view="programs">📋 Программы</button>
+    <button type="button" class="tab" data-view="exercises">🔎 Упражнения</button>
+    <button type="button" class="tab" data-view="recovery">💪 Восстановление</button>
+    <span class="nav-divider" aria-hidden="true"></span>
+    <button type="button" class="tab" data-view="food">🥗 Питание</button>
+    <button type="button" class="tab" data-view="calendar">📅 Календарь</button>
+    <button type="button" class="tab" data-view="progress">📈 Прогресс</button>
+    <button type="button" class="tab" data-view="video">🎬 Видео</button>
+    <button type="button" class="tab" data-view="ach">🏆 Достижения</button>
   </div>
 </nav>
 
 <main class="wrap">
 
   <section class="view active" id="view-overview">
+    <div class="page-heading"><h2>Сегодня</h2><p id="overviewSubtitle">Твоя тренировка, самочувствие и прогресс — в одном месте.</p></div>
+    <div class="quick-grid" aria-label="Быстрые действия">
+      <button type="button" class="quick-action" onclick="window.startWorkout()"><span class="qa-ico">🏋️</span><span><b>Начать тренировку</b><small>Записать подходы и вес</small></span></button>
+      <button type="button" class="quick-action" onclick="switchView('programs')"><span class="qa-ico">📋</span><span><b>Мой план</b><small>Выбрать программу на неделю</small></span></button>
+      <button type="button" class="quick-action" onclick="switchView('exercises')"><span class="qa-ico">🔎</span><span><b>Упражнения</b><small>Поиск по каталогу</small></span></button>
+      <button type="button" class="quick-action" onclick="switchView('recovery')"><span class="qa-ico">💪</span><span><b>Восстановление</b><small>Карта нагрузки и мышц</small></span></button>
+    </div>
     <div class="banner">
       <div class="b-ico">⚡</div>
       <div>
@@ -707,6 +747,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   </section>
 
   <section class="view" id="view-food">
+    <div class="page-heading"><h2>Питание и вода</h2><p>Дневник питания, макронутриенты и водный баланс.</p></div>
     <div class="bento" id="foodHost"></div>
 
     <div class="bento" style="margin-top:16px">
@@ -729,6 +770,13 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   </section>
 
   <section class="view" id="view-workout">
+    <div class="page-heading"><h2>Тренировка</h2><p>Записывай подходы, повторения и рабочий вес. Последние результаты подставляются автоматически.</p></div>
+    <div class="quick-grid" aria-label="Действия с тренировкой">
+      <button type="button" class="quick-action" onclick="window.startWorkout()"><span class="qa-ico">▶️</span><span><b>Начать заново</b><small>Очистить черновик</small></span></button>
+      <button type="button" class="quick-action" onclick="switchView('programs')"><span class="qa-ico">📋</span><span><b>Готовая программа</b><small>Выбрать шаблон</small></span></button>
+      <button type="button" class="quick-action" onclick="switchView('exercises')"><span class="qa-ico">🔎</span><span><b>Найти упражнение</b><small>Просмотр библиотеки</small></span></button>
+      <button type="button" class="quick-action" onclick="switchView('recovery')"><span class="qa-ico">💪</span><span><b>Восстановление</b><small>Смотреть нагрузку мышц</small></span></button>
+    </div>
     <div class="bento">
       <div class="card col-2" style="grid-column:1 / -1">
         <h3><span class="ico">📈</span> Статистика тренировок</h3>
@@ -981,7 +1029,39 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
     </div>
   </section>
 
+  <section class="view" id="view-programs">
+    <div class="page-heading"><h2>Программы тренировок</h2><p>Выбери готовый недельный план. Любую программу можно изменить и сохранить под своим названием.</p></div>
+    <div class="grid2" style="margin-bottom:14px"><div class="field"><label for="customProgramName">Название своей программы</label><input id="customProgramName" maxlength="48" placeholder="Например: Верх / низ · апрель"></div><div class="field"><label for="programSplit">Распределение нагрузки</label><select id="programSplit"><option value="upperlower">Верх / низ</option><option value="ppl">Push / Pull / Legs</option><option value="fullbody">Всё тело</option></select></div></div>
+    <div class="btn-row" style="margin-top:0;margin-bottom:14px"><button type="button" class="btn primary" onclick="window.saveCustomProgram()">＋ Создать свою программу</button></div>
+    <div id="programGrid" class="template-grid" aria-live="polite"></div>
+    <div class="card" style="margin-top:14px"><h3><span class="ico">🗓</span> Тренировки по программе</h3><div id="programWeek" class="grid2"></div><p class="kpi-sub">Можно пропускать тренировки и переносить их — расписание не привязано к календарной неделе.</p></div>
+  </section>
+
+  <section class="view" id="view-exercises">
+    <div class="page-heading"><h2>Библиотека упражнений</h2><p>Найди упражнение, проверь рабочие веса по предыдущим занятиям и сразу добавь его в текущую тренировку.</p></div>
+    <div class="card"><div class="exercise-tools"><div class="field"><label for="exerciseLibrarySearch">Поиск по названию и мышечным группам</label><input id="exerciseLibrarySearch" type="search" autocomplete="off" placeholder="Жим, спина, присед…" oninput="window.renderExerciseLibrary(this.value)"></div><select id="exerciseLibraryGroup" aria-label="Группа мышц" onchange="window.renderExerciseLibrary()"><option value="">Все группы мышц</option></select></div><div id="exerciseLibraryCount" class="kpi-sub" style="margin:0 0 10px"></div><div id="exerciseLibraryResults" class="exercise-library-list" aria-live="polite"></div></div>
+  </section>
+
+  <section class="view" id="view-recovery">
+    <div class="page-heading"><h2>Восстановление</h2><p>История тренировок, примерная нагрузка и работа мышц за семь дней.</p></div>
+    <div class="bento">
+      <div class="card"><h3><span class="ico">🧠</span> Готовность к тренировке</h3><div id="recoverySummary" aria-live="polite"></div></div>
+      <div class="card"><h3><span class="ico">✅</span> Следующие шаги</h3><ul id="recoveryRecommendations" class="advice-list"></ul></div>
+      <div class="card col-2" style="grid-column:1 / -1">
+        <h3><span class="ico">🗺️</span> Нагрузка на мышцы</h3>
+        <p class="kpi-sub" style="margin:0 0 12px">Нагрузка — ориентир по тренировочному дневнику, а не медицинская оценка восстановления.</p>
+        <div class="rec-body" id="recoveryRecBody"><div class="rec-tooltip" id="recoveryRecTooltip"></div><svg viewBox="0 0 440 420" xmlns="http://www.w3.org/2000/svg" class="muscle-map" aria-label="Схема передней и задней поверхности тела"></svg></div>
+        <div class="rec-legend"><span><i class="rec-dot" style="background:#ef4444"></i> Нагрузка сегодня</span><span><i class="rec-dot" style="background:#f59e0b"></i> Восстановление</span><span><i class="rec-dot" style="background:#10b981"></i> Готова</span><span><i class="rec-dot" style="background:#334155"></i> Нет данных</span></div>
+        <div id="recoveryRecSummary" class="rec-summary"></div><div id="recWeekLabel" hidden></div>
+        <div id="recoveryRecList" class="rec-list" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+        <div class="divider"></div><div class="advice"><h4>Что тренировать дальше</h4><ul id="recoveryMuscleTips"></ul></div>
+      </div>
+      <div class="card"><h3><span class="ico">📊</span> Объём за неделю</h3><div id="recoveryVolume"></div></div>
+    </div>
+  </section>
+
   <section class="view" id="view-calendar">
+    <div class="page-heading"><h2>Календарь тренировок</h2><p>Фактически выполненные тренировки и твои планы на будущее.</p></div>
     <div class="bento">
       <div class="card col-2">
         <div class="cal-head">
@@ -1085,6 +1165,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
 
   <section class="view" id="view-video">
+    <div class="page-heading"><h2>Уроки по технике</h2><p>Разбирай движение и отмечай просмотренные материалы.</p></div>
     <div class="banner">
       <div class="b-ico">🎬</div>
       <div>
@@ -1118,6 +1199,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   </section>
 
   <section class="view" id="view-progress">
+    <div class="page-heading"><h2>Мой прогресс</h2><p>Записи веса и персональная статистика тренировок, питания и режима.</p></div>
     <div class="bento">
       <div class="card">
         <h3><span class="ico">⚖️</span> Вес</h3>
@@ -1155,12 +1237,13 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   </section>
 
   <section class="view" id="view-ach">
+    <div class="page-heading"><h2>Достижения</h2><p>Вехи тренировок, объёма, питания и постоянства.</p></div>
     <div class="bento" id="achGrid"></div>
   </section>
 
 </main>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
   <div class="modal-box" id="modalBox"></div>
 </div>
@@ -1169,9 +1252,10 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 <nav class="tab-bar" id="tabBar">
   <button class="tb-btn active" type="button" data-view="overview" aria-label="Обзор"><span class="tb-ico">⌂</span><span class="tb-lbl">Обзор</span></button>
   <button class="tb-btn" type="button" data-view="workout" aria-label="Тренировки"><span class="tb-ico">＋</span><span class="tb-lbl">Тренировка</span></button>
-  <button class="tb-btn" type="button" data-view="food" aria-label="Питание"><span class="tb-ico">◉</span><span class="tb-lbl">Питание</span></button>
-  <button class="tb-btn" type="button" data-view="calendar" aria-label="Календарь"><span class="tb-ico">▦</span><span class="tb-lbl">Календарь</span></button>
-  <button class="tb-btn" type="button" data-view="progress" aria-label="Прогресс"><span class="tb-ico">↗</span><span class="tb-lbl">Прогресс</span></button>
+  <button class="tb-btn" type="button" data-view="programs" aria-label="Программы"><span class="tb-ico">▤</span><span class="tb-lbl">Планы</span></button>
+  <button class="tb-btn" type="button" data-view="exercises" aria-label="Упражнения"><span class="tb-ico">⌕</span><span class="tb-lbl">Упражнения</span></button>
+  <button class="tb-btn" type="button" data-view="recovery" aria-label="Восстановление"><span class="tb-ico">◉</span><span class="tb-lbl">Мышцы</span></button>
+  <div class="tb-more-wrap" id="mobileMoreWrap"><button class="tb-btn" id="mobileMoreButton" type="button" aria-label="Все остальные разделы" aria-haspopup="true" aria-expanded="false" onclick="window.toggleMobileMore()"><span class="tb-ico">•••</span><span class="tb-lbl">Ещё</span></button><div class="mobile-more-menu" id="mobileMoreMenu" hidden><button type="button" data-view="food"><span>🥗</span>Питание</button><button type="button" data-view="calendar"><span>📅</span>Календарь</button><button type="button" data-view="progress"><span>📈</span>Прогресс</button><button type="button" data-view="video"><span>🎬</span>Видео</button><button type="button" data-view="ach"><span>🏆</span>Достижения</button></div></div>
 </nav>
 
 <script>
@@ -1209,7 +1293,35 @@ function load() {
     return base;
   } catch (e) { return clone(DEFAULT); }
 }
-function save() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
+function save() {
+  try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {}
+  saveWorkoutDraft();
+}
+
+function saveWorkoutDraft() {
+  try {
+    var rows = document.getElementById('exRows');
+    if (!rows) return;
+    var draft = {
+      rows: $$('#exRows .exf').map(function (row) {
+        return { name: row.querySelector('.e-name').value, sets: row.querySelector('.e-sets').value, reps: row.querySelector('.e-reps').value, weight: row.querySelector('.e-w').value };
+      }),
+      groups: typeof pickedGroups === 'undefined' ? [] : Object.keys(pickedGroups).filter(function (key) { return pickedGroups[key]; })
+    };
+    if (draft.rows.some(function (row) { return row.name.trim() || row.sets || row.reps || row.weight; }) || draft.groups.length) sessionStorage.setItem('gymmind_workout_draft', JSON.stringify(draft));
+    else sessionStorage.removeItem('gymmind_workout_draft');
+  } catch (e) {}
+}
+
+function loadWorkoutDraft() {
+  try {
+    var raw = sessionStorage.getItem('gymmind_workout_draft');
+    if (!raw) return null;
+    var draft = JSON.parse(raw);
+    if (!draft || !Array.isArray(draft.rows) || !Array.isArray(draft.groups)) return null;
+    return draft;
+  } catch (e) { return null; }
+}
 
 /* ---------- расчёты ---------- */
 /* Единый источник истины для режима питания — localStorage['gm_diet_mode'].
@@ -1316,12 +1428,23 @@ window.togglePlanCard = function () {
 };
 
 window.toggleNav = function () {
+  var menuButton = $('#menuBtn');
+  if (!menuButton) return;
   var open = document.body.classList.toggle('nav-open');
-  $('#menuBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
 };
 window.closeNav = function () {
   document.body.classList.remove('nav-open');
-  $('#menuBtn').setAttribute('aria-expanded', 'false');
+  var menuButton = $('#menuBtn');
+  if (menuButton) menuButton.setAttribute('aria-expanded', 'false');
+};
+
+window.toggleMobileMore = function () {
+  var menu = $('#mobileMoreMenu');
+  var button = $('#mobileMoreButton');
+  if (!menu || !button) return;
+  menu.hidden = !menu.hidden;
+  button.setAttribute('aria-expanded', menu.hidden ? 'false' : 'true');
 };
 
 var toastTimer;
@@ -1335,11 +1458,21 @@ function toast(msg) {
 
 window.switchView = function (name) {
   if (name === 'water') name = 'food';
+  if (!document.getElementById('view-' + name)) return;
   $$('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + name); });
-  $$('.tab, .tb-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.view === name); });
+  $$('.tab, .tb-btn').forEach(function (b) {
+    var selected = b.dataset.view === name;
+    b.classList.toggle('active', selected);
+    b.setAttribute('aria-current', selected ? 'page' : 'false');
+  });
+  var menu = $('#mobileMoreMenu');
+  var moreButton = $('#mobileMoreButton');
+  if (menu) menu.hidden = true;
+  if (moreButton) moreButton.setAttribute('aria-expanded', 'false');
   closeNav();
   try { localStorage.setItem('gm_view', name); } catch (e) {}
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  var main = $('main.wrap');
+  if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
   if (name === 'calendar') renderCalendar();
 }
 
@@ -1351,7 +1484,11 @@ function restoreView() {
   var el = document.getElementById('view-' + v);
   if (!el) return;
   $$('.view').forEach(function (x) { x.classList.toggle('active', x.id === 'view-' + v); });
-  $$('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.view === v); });
+  $$('.tab, .tb-btn').forEach(function (b) {
+    var selected = b.dataset.view === v;
+    b.classList.toggle('active', selected);
+    b.setAttribute('aria-current', selected ? 'page' : 'false');
+  });
   if (v === 'calendar') renderCalendar();
 }
 
@@ -1559,10 +1696,12 @@ window.toggleGroup = function (k) {
   pickedGroups[k] = !pickedGroups[k];
   var el = $('.gchip[data-m="' + k + '"]');
   if (el) el.classList.toggle('on', !!pickedGroups[k]);
+  saveWorkoutDraft();
 };
 
 window.addExRow = function (prefill) {
   var wrap = $('#exRows');
+  if (!wrap) return null;
   var row = document.createElement('div');
   row.className = 'exf';
   row.innerHTML =
@@ -1571,7 +1710,8 @@ window.addExRow = function (prefill) {
     '<input class="e-reps" type="number" inputmode="numeric" placeholder="8" />' +
     '<input class="e-w" type="number" inputmode="decimal" placeholder="кг" />' +
     '<button class="del" type="button">×</button>';
-  row.querySelector('.del').addEventListener('click', function () { row.remove(); });
+  row.querySelector('.del').addEventListener('click', function () { row.remove(); saveWorkoutDraft(); });
+  row.addEventListener('input', saveWorkoutDraft);
   if (prefill) {
     row.querySelector('.e-name').value = prefill.name || '';
     row.querySelector('.e-sets').value = prefill.sets || '';
@@ -1579,6 +1719,7 @@ window.addExRow = function (prefill) {
     row.querySelector('.e-w').value = prefill.weight || '';
   }
   wrap.appendChild(row);
+  saveWorkoutDraft();
   return row;
 };
 
@@ -2114,6 +2255,7 @@ window.exPick = function (idx) {
   ex.g.forEach(function (g) {
     if (!pickedGroups[g]) { pickedGroups[g] = true; var el = $('.gchip[data-m="' + g + '"]'); if (el) el.classList.add('on'); }
   });
+  saveWorkoutDraft();
   var box = $('#exSuggest');
   if (box) { box.hidden = true; box.innerHTML = ''; }
   var inp = $('#exSearch');
@@ -2146,11 +2288,24 @@ function autoWorkoutTitle(exs, groups) {
 
 window.finishWorkout = function () { return window.saveWorkout(); };
 
+window.startWorkout = function () {
+  pickedGroups = {};
+  var rows = $('#exRows');
+  if (rows) rows.innerHTML = '';
+  $$('.gchip[data-m]').forEach(function (el) { el.classList.remove('on'); });
+  try { sessionStorage.removeItem('gymmind_workout_draft'); } catch (e) {}
+  addExRow();
+  switchView('workout');
+  var field = $('#exSearch');
+  if (field) field.focus({ preventScroll: true });
+};
+
 window.cancelWorkout = function () {
   var rows = $('#exRows');
   if (rows) rows.innerHTML = '';
   pickedGroups = {};
   $$('.gchip[data-m]').forEach(function (el) { el.classList.remove('on'); });
+  try { sessionStorage.removeItem('gymmind_workout_draft'); } catch (e) {}
   addExRow();
   toast('Тренировка отменена');
 };
@@ -2174,6 +2329,7 @@ window.saveWorkout = function () {
   var title = (titleEl && titleEl.value.trim()) || autoWorkoutTitle(exs, groups);
 
   S.workouts.push({ id: uid(), date: iso(), title: title, duration: dur, groups: groups, exercises: exs });
+  try { sessionStorage.removeItem('gymmind_workout_draft'); } catch (e) {}
   save();
 
   $('#exRows').innerHTML = '';
@@ -2198,7 +2354,20 @@ function renderWorkout() {
     }).join('');
     chips.dataset.built = '1';
   }
-  if (!$('#exRows').children.length) addExRow();
+  var rows = $('#exRows');
+  if (rows && !rows.children.length) {
+    var draft = loadWorkoutDraft();
+    if (draft && draft.rows.length) draft.rows.forEach(function (r) { addExRow(r); });
+    else addExRow();
+    if (draft) {
+      pickedGroups = {};
+      draft.groups.forEach(function (key) {
+        pickedGroups[key] = true;
+        var chip = $('.gchip[data-m="' + key + '"]');
+        if (chip) chip.classList.add('on');
+      });
+    }
+  }
 
   var week = 0;
   for (var i = 0; i < 7; i++) {
@@ -2423,7 +2592,7 @@ function recStatus(key) {
 window.shiftRecWeek = function (n) { recWeekOffset += n; renderRecovery(); };
 
 function renderRecovery() {
-  var list = document.getElementById('recList');
+  var list = document.getElementById('recoveryRecList');
   if (!list) return;
 
   var r = recWeekRange();
@@ -2451,7 +2620,7 @@ function renderRecovery() {
 
 
   /* раскраска SVG-карты */
-  $$('#recBody .body-part').forEach(function (el) {
+  $$('#recoveryRecBody .body-part').forEach(function (el) {
     var k = el.dataset.m;
     el.classList.remove('st-trained', 'st-recovering', 'st-ready', 'st-new');
     el.classList.add(recStatus(k).cls);
@@ -2466,8 +2635,8 @@ function recMuscleName(k) {
   return g ? g.n : k;
 }
 function recShowTip(k, evt) {
-  var tip = document.getElementById('recTooltip');
-  var body = document.getElementById('recBody');
+  var tip = document.getElementById('recoveryRecTooltip');
+  var body = document.getElementById('recoveryRecBody');
   if (!tip || !body) return;
   var st = recStatus(k);
   var sets = recSetsFor(k);
@@ -2489,23 +2658,23 @@ function recShowTip(k, evt) {
   }
 }
 function recHideTip() {
-  var tip = document.getElementById('recTooltip');
+  var tip = document.getElementById('recoveryRecTooltip');
   if (tip) { tip.classList.remove('show'); tip.style.transform = ''; }
 }
 function recSetActive(k) {
   recActiveMuscle = k;
-  $$('#recBody .body-part').forEach(function (el) {
+  $$('#recoveryRecBody .body-part').forEach(function (el) {
     el.classList.toggle('active', el.dataset.m === k);
   });
-  $$('#recList .rec-item').forEach(function (el) {
+  $$('#recoveryRecList .rec-item').forEach(function (el) {
     el.style.borderColor = el.dataset.m === k ? 'rgba(244,114,182,.6)' : '';
   });
 }
 function bindMuscleHover() {
-  var body = document.getElementById('recBody');
+  var body = document.getElementById('recoveryRecBody');
   if (!body || body.dataset.hoverBound) return;
   body.dataset.hoverBound = '1';
-  $$('#recBody .body-part').forEach(function (el) {
+  $$('#recoveryRecBody .body-part').forEach(function (el) {
     var k = el.dataset.m;
     el.addEventListener('mouseenter', function (e) { recSetActive(k); recShowTip(k, e); });
     el.addEventListener('mousemove', function (e) { recShowTip(k, e); });
@@ -2520,7 +2689,7 @@ function bindMuscleHover() {
       recShowTip(k, { clientX: t.clientX, clientY: t.clientY });
     }, { passive: true });
   });
-  $$('#recList .rec-item').forEach(function (el) {
+  $$('#recoveryRecList .rec-item').forEach(function (el) {
     var k = el.dataset.m;
     el.addEventListener('mouseenter', function () { recSetActive(k); });
     el.addEventListener('mouseleave', function () { recSetActive(null); });
@@ -2615,8 +2784,10 @@ function renderMuscles() {
   if (tired.length) tips.push('Восстанавливаются: ' + tired.join(', ') + '. Дайте им 24–48 часов.');
   if (ready.length) tips.push('Готовы к нагрузке: ' + ready.join(', ') + '.');
   if (!tips.length) tips.push('Отметьте тренировку — карта восстановления заполнится автоматически.');
-  var mt = $('#muscleTipsMain');
-  if (mt) mt.innerHTML = tips.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+  ['muscleTipsMain', 'recoveryMuscleTips'].forEach(function (id) {
+    var mt = document.getElementById(id);
+    if (mt) mt.innerHTML = tips.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+  });
 }
 
 /* ---------- Добавки ---------- */
@@ -3192,8 +3363,10 @@ function renderOverview() {
   $('#greeting').textContent = (S.profile.name || 'Атлет') + ' · ' + S.profile.goal;
 
   var weekPct = Math.min(100, Math.round(week / plan * 100));
+  var overviewGrid = $('#overviewGrid');
+  var waterCard = overviewGrid && overviewGrid.querySelector('.water-card');
 
-  $('#overviewGrid').innerHTML =
+  overviewGrid.innerHTML =
     '<div class="card">' +
       '<h3><span class="ico">🏋️</span> Тренировки</h3>' +
       '<div class="kpi-row"><span class="kpi">' + week + '</span><span class="unit">/ ' + plan + ' за неделю</span></div>' +
@@ -3210,6 +3383,7 @@ function renderOverview() {
       '<h3><span class="ico">📅</span> Калории за 7 дней</h3>' + weekFoodChart() +
     '</div>' +
     '';
+  if (waterCard) overviewGrid.appendChild(waterCard);
 
   var b = $('#bannerTitle'), bt = $('#bannerText');
   if (!S.workouts.length) { b.textContent = 'Стартуем!'; bt.textContent = 'Запишите первую тренировку и заполните питание — дальше приложение подстроится.'; }
