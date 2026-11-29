@@ -582,6 +582,48 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
+<script>
+(function () {
+  'use strict';
+  var targets = {
+    overview: 'Обзор',
+    workout: 'Тренировки',
+    food: 'Питание',
+    calendar: 'Календарь',
+    progress: 'Прогресс',
+    video: 'Видео',
+    ach: 'Достижения'
+  };
+
+  function switchView(name) {
+    if (!targets[name]) return;
+    document.querySelectorAll('.view').forEach(function (view) {
+      view.classList.toggle('active', view.id === 'view-' + name);
+    });
+    document.querySelectorAll('.tab,.tb-btn').forEach(function (button) {
+      button.classList.toggle('active', button.dataset.view === name);
+    });
+    document.body.classList.remove('nav-open');
+    try { localStorage.setItem('gm_view', name); } catch (e) {}
+    var main = document.querySelector('main');
+    if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
+    if (name === 'calendar' && typeof window.renderCalendar === 'function') window.renderCalendar();
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('.tab,.tb-btn');
+    if (button && targets[button.dataset.view]) switchView(button.dataset.view);
+  });
+
+  window.switchView = switchView;
+  document.addEventListener('DOMContentLoaded', function () {
+    var saved = '';
+    try { saved = localStorage.getItem('gm_view') || ''; } catch (e) {}
+    if (targets[saved]) switchView(saved);
+  });
+})();
+</script>
+</body>
 
 <header class="topbar">
   <div class="topbar-in">
