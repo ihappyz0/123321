@@ -1109,11 +1109,11 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
 <!-- Нижняя навигация (Tab Bar) как в нативных приложениях -->
 <nav class="tab-bar" id="tabBar">
-  <button class="tb-btn active" data-view="overview"><span class="tb-ico">🏠</span><span class="tb-lbl">Обзор</span></button>
-  <button class="tb-btn" data-view="workout"><span class="tb-ico">🏋️</span><span class="tb-lbl">Тренировки</span></button>
-  <button class="tb-btn" data-view="food"><span class="tb-ico">🥗</span><span class="tb-lbl">Питание</span></button>
-  <button class="tb-btn" data-view="calendar"><span class="tb-ico">📅</span><span class="tb-lbl">Календарь</span></button>
-  <button class="tb-btn" data-view="ach"><span class="tb-ico">🏆</span><span class="tb-lbl">Достижения</span></button>
+  <button class="tb-btn active" type="button" data-view="overview" aria-label="Обзор"><span class="tb-ico">⌂</span><span class="tb-lbl">Обзор</span></button>
+  <button class="tb-btn" type="button" data-view="workout" aria-label="Тренировки"><span class="tb-ico">＋</span><span class="tb-lbl">Тренировка</span></button>
+  <button class="tb-btn" type="button" data-view="food" aria-label="Питание"><span class="tb-ico">◉</span><span class="tb-lbl">Питание</span></button>
+  <button class="tb-btn" type="button" data-view="calendar" aria-label="Календарь"><span class="tb-ico">▦</span><span class="tb-lbl">Календарь</span></button>
+  <button class="tb-btn" type="button" data-view="progress" aria-label="Прогресс"><span class="tb-ico">↗</span><span class="tb-lbl">Прогресс</span></button>
 </nav>
 
 <script>
