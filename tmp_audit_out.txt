@@ -1,0 +1,133 @@
+======================================================================
+1. ДУБЛИ id в index.html
+======================================================================
+Всего id: 164 | уникальных: 164
+Дубли: нет
+
+======================================================================
+2. getElementById / querySelector('#id') -> есть ли в HTML или создаётся в JS
+======================================================================
+  Битых ссылок на id нет
+
+======================================================================
+3. window.X / global.X вызовы -> объявлены ли
+======================================================================
+  window.BarcodeDetector() <- ['diet-modes.js']  [НЕ ОБЪЯВЛЕН]
+  window.addEventListener() <- ['index.html', 'video-library.js']  [НЕ ОБЪЯВЛЕН]
+  window.confirm() <- ['diet-modes.js']  [НЕ ОБЪЯВЛЕН]
+  window.scrollTo() <- ['index.html']  [НЕ ОБЪЯВЛЕН]
+
+======================================================================
+4. GM.* вызовы -> есть ли определение
+======================================================================
+  GM.closeModal() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.openModal() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.settings.closePass() <- ['gym-settings.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.settings.exportCSV() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.settings.exportJSON() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.settings.openPass() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.timers.adjustRest() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.timers.closeFull() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.timers.stopRest() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.timers.toggleFull() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.addExerciseToActive() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.addPhoto() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.addSet() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.addWeightPrompt() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.applySwap() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.cancelActive() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.confirmReset() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.cycleSetType() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.decorateCalendar() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.deleteCustomProgram() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.deletePhoto() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.editCheckin() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.filterAddEx() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.finishActive() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.importFile() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.moveCompare() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.openCompare() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.openCustomProgramForm() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.openMeasureForm() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.openPlates() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.openTimer() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.openWorkoutTab() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.pickAddEx() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.renderActive() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.renderCheckin() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.renderProgramsPane() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.renderProgressPane() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.renderSettingsPane() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.renderTimersPane() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.renderTodayCard() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.saveCheckin() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.saveCustomProgram() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.saveMeasure() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.savePassForm() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.saveProfileForm() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.selectExercise() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.setActiveProgram() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.setBarWeight() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.setBarWeightTo() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.setCheckin() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.setDefaultRest() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.setDefaultRestTo() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.setGymType() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.setPassImage() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.setRPE() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.setSet() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.setTheme() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.showProgressTab() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.showSubtab() <- ['index.html']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.startCustomProgram() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.startProgram() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.startToday() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.stepSet() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.swapExercise() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.toggleModule() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+  GM.ui.toggleSet() <- ['gym-ui.js']  [НЕ НАЙДЕНО ОПРЕДЕЛЕНИЕ]
+
+======================================================================
+5. Баланс скобок
+======================================================================
+  collections.js: {}=0  ()=0  []=1
+  diet-mode-sync.js: {}=0  ()=0  []=0
+  diet-modes.js: {}=1  ()=1  []=0
+  gym-analytics.js: {}=2  ()=2  []=1
+  gym-programs.js: {}=0  ()=0  []=0
+  gym-settings.js: {}=2  ()=3  []=0
+  gym-timers.js: {}=0  ()=0  []=0
+  gym-ui.js: {}=0  ()=1  []=0
+  video-library.js: {}=0  ()=1  []=1
+  sw.js: {}=0  ()=0  []=0
+  index.html(JS-часть, грубо): {}=0
+
+======================================================================
+6. CSS баланс
+======================================================================
+  style.css: {}=0
+  mobile-ui.css: {}=0
+  recovery-map.css: {}=0
+
+======================================================================
+7. Локальные src/href -> существуют ли файлы
+======================================================================
+
+======================================================================
+8. http:// (небезопасные)
+======================================================================
+  index.html: http://www.w3.org/2000/svg
+  index.html: http://www.w3.org/2000/svg
+  index.html: http://www.w3.org/2000/svg
+  style.css: http://www.w3.org/2000/svg
+
+======================================================================
+9. data-view -> есть ли view-*
+======================================================================
+  data-view: ['ach', 'calendar', 'exercises', 'food', 'overview', 'programs', 'progress', 'recovery', 'settings', 'video', 'workout']
+
+======================================================================
+10. on* инлайн-обработчики -> функции объявлены?
+======================================================================
+  if() [НЕ НАЙДЕНО]
+  Всего инлайн-обработчиков: 53
