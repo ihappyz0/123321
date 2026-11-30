@@ -178,6 +178,28 @@
       st: ['Морковь нарежь палочками.', 'Выложи хумус в мисочку, посыпь паприкой.', 'Макай морковь в хумус.'] }
   ];
 
+  /* ---------- ПОДКЛЮЧЕНИЕ ШИРОКОЙ БАЗЫ ПРОДУКТОВ (food-db.js) ----------
+     Рецепты выше — это блюда с пошаговым приготовлением. Для поиска в
+     «Что ты съел?» нужен ещё и обычный продуктовый каталог: супы, каши,
+     гарниры, выпечка, десерты, фастфуд, напитки, фрукты, орехи и т. д.
+     Он лежит в отдельном файле food-db.js и подмешивается в конец R.
+     Записи без ing/st в рецепты не попадают — их видит только поиск. */
+  (function mergeFoodDB() {
+    var extra = (typeof window !== 'undefined' && window.GM && window.GM.foodDB) || null;
+    if (!extra || !extra.length) return;
+    var seen = {}, i, key;
+    for (i = 0; i < R.length; i++) seen[normKey(R[i].n)] = true;
+    for (i = 0; i < extra.length; i++) {
+      key = normKey(extra[i].n);
+      if (!key || seen[key]) continue;
+      seen[key] = true;
+      R.push(extra[i]);
+    }
+    function normKey(s) {
+      return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^0-9a-zа-я]+/g, '');
+    }
+  })();
+
   /* ==================== СОВЕТЫ ПО ЕДЕ И ВОДЕ ==================== */
   var FOOD_TIPS = {
     bulk: [
@@ -1021,7 +1043,9 @@
   var APPROX_W = { b: 350, l: 550, d: 500, s: 200 };
   var manMode = 'portion';
 
-  function portionWeight(r) { return APPROX_W[r.m] || 400; }
+  /* Вес типовой порции. У продуктов из food-db.js он свой (r.g): яблоко — 180 г,
+     а не 200 г «перекуса», иначе пересчёт на 100 г давал бы искажённые цифры. */
+  function portionWeight(r) { return (+r.g) || APPROX_W[r.m] || 400; }
 
   function per100(r) {
     var w = portionWeight(r);
@@ -1089,6 +1113,11 @@
       n = normSearch(r.n);
       if (!n) continue;
       hay = n + ' ' + normSearch(r.md) + ' ' + normSearch(r.e);
+      /* Синонимы (r.al): «пирог» находит «Шарлотку», «картошка» — «Картофель
+         отварной». Без них поиск по бытовым словам давал пустой список. */
+      if (r.al && r.al.length) {
+        for (w = 0; w < r.al.length; w++) hay += ' ' + normSearch(r.al[w]);
+      }
       if (n.indexOf(phrase) === 0) score = 0;
       else if (n.indexOf(phrase) >= 0) score = 1;
       else {
@@ -1148,7 +1177,9 @@
       return;
     }
     var idx = dishList(q), h = '';
-    for (var i = 0; i < idx.length && i < 14; i++) {
+    /* Показываем до 40 совпадений: база широкая, и при запросе «суп» или
+       «каша» пользователю нужен выбор, а не первые 14 строк. */
+    for (var i = 0; i < idx.length && i < 40; i++) {
       var r = R[idx[i]];
       var w = portionWeight(r);
       var p100 = per100(r);
