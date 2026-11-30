@@ -36,6 +36,9 @@
   var restLeft = 0;
   var restTotal = 0;
   var restExName = '';
+  var restEndsAt = 0;          /* абсолютная метка окончания отдыха (ms) */
+  var LS_KEY = 'gm_active_session_v1';
+  var collapsed = false;       /* окно свёрнуто, но тренировка идёт */
 
   /* ---------- утилиты ---------- */
 
@@ -76,6 +79,45 @@
   function activeWorkout() {
     var S = state();
     return S && S.activeWorkout ? S.activeWorkout : null;
+  }
+
+  /* ---------- персист состояния сессии ----------
+     Тренировка должна переживать закрытие окна, перезагрузку страницы
+     и уход приложения в фон. Храним метки времени, а не счётчики. */
+
+  function persist() {
+    try {
+      var aw = activeWorkout();
+      if (!aw) { global.localStorage.removeItem(LS_KEY); return; }
+      global.localStorage.setItem(LS_KEY, JSON.stringify({
+        v: 1,
+        collapsed: collapsed,
+        restEndsAt: restEndsAt,
+        restTotal: restTotal,
+        restExName: restExName,
+        savedAt: Date.now()
+      }));
+    } catch (e) { /* приватный режим / квота — молча */ }
+  }
+
+  function readPersist() {
+    try {
+      var raw = global.localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      return (o && o.v === 1) ? o : null;
+    } catch (e) { return null; }
+  }
+
+  function clearPersist() {
+    try { global.localStorage.removeItem(LS_KEY); } catch (e) { /* ignore */ }
+  }
+
+  /* Остаток отдыха считаем от абсолютной метки, а не декрементом —
+     поэтому таймер не «замирает» при сворачивании вкладки. */
+  function restRemaining() {
+    if (!restEndsAt) return 0;
+    return Math.max(0, Math.ceil((restEndsAt - Date.now()) / 1000));
   }
 
   function totals() {
@@ -279,7 +321,10 @@
 
   function paintHead() {
     var aw = activeWorkout();
-    if (!aw || !root || root.hidden) return;
+    if (!aw) { syncPill(); return; }
+    /* Пилюля должна тикать и при свёрнутом окне — обновляем её всегда. */
+    syncPill();
+    if (!root || root.hidden) return;
     var clock = root.querySelector('[data-gmas="clock"]');
     if (clock) clock.textContent = mmss(elapsed(aw.startedAt));
     var t = totals();
@@ -289,7 +334,6 @@
     if (vol) vol.textContent = Math.round(t.volume) + ' кг';
     var bar = root.querySelector('.gmas-progress i');
     if (bar) bar.style.width = (t.totalSets ? Math.round(t.doneSets / t.totalSets * 100) : 0) + '%';
-    syncPill();
   }
 
   function startClock() {
@@ -309,6 +353,7 @@
     var num = root.querySelector('[data-gmas="restnum"]');
     var prog = root.querySelector('.gmas-rest-ring .prog');
     if (!box || !num) return;
+    restLeft = restRemaining();
     if (restLeft <= 0) { box.hidden = true; return; }
     box.hidden = false;
     num.textContent = mmss(restLeft);
@@ -321,30 +366,37 @@
 
   function startRest(seconds, exName) {
     restTotal = Math.max(1, Number(seconds) || 90);
+    restEndsAt = Date.now() + restTotal * 1000;
     restLeft = restTotal;
     restExName = exName || '';
     var lbl = root && root.querySelector('.gmas-rest-lbl');
     if (lbl) lbl.textContent = 'Отдых' + (restExName ? ' · ' + restExName : '');
     paintRest();
+    persist();
     if (restId) clearInterval(restId);
     restId = setInterval(function () {
-      restLeft -= 1;
-      if (restLeft <= 0) {
+      var left = restRemaining();
+      if (left <= 0) {
+        restEndsAt = 0;
         restLeft = 0;
         clearInterval(restId);
         restId = null;
         paintRest();
+        persist();
         beep();
         return;
       }
+      restLeft = left;
       paintRest();
-    }, 1000);
+    }, 500);
   }
 
   function stopRest() {
     if (restId) { clearInterval(restId); restId = null; }
     restLeft = 0;
+    restEndsAt = 0;
     restExName = '';
+    persist();
     paintRest();
   }
 
@@ -490,6 +542,8 @@
 
     stopRest();
     stopClock();
+    clearPersist();
+    collapsed = false;
     close();
     toast('Тренировка сохранена: ' + t.doneSets + ' подходов, ' + Math.round(t.volume) + ' кг');
     try {
@@ -500,21 +554,22 @@
 
   /* Свернуть окно — тренировка продолжается, вернуться можно пилюлей. */
   function minimize() {
-    stopClock();
+    collapsed = true;
     if (root) root.hidden = true;
+    /* Тикер НЕ останавливаем: он продолжает обновлять пилюлю и таймер. */
     syncPill();
+    persist();
     toast('Тренировка идёт — вернуться можно кнопкой «К тренировке»');
   }
 
   function close() {
-    stopRest();
-    stopClock();
-    if (root) root.hidden = true;
-    syncPill();
+    /* Закрытие окна = сворачивание. Тренировка не теряется. */
+    minimize();
   }
 
   function open() {
     var el = ensureRoot();
+    collapsed = false;
     render();
     el.hidden = false;
     startClock();
@@ -522,10 +577,61 @@
     var body = el.querySelector('.gmas-body');
     if (body) { try { body.scrollTop = 0; } catch (e) { /* ignore */ } }
     syncPill();
+    persist();
   }
 
   function isOpen() {
     return !!(root && !root.hidden);
+  }
+
+  /* ---------- восстановление сессии ----------
+     Вызывается при загрузке страницы. Если тренировка была активна —
+     поднимаем окно (или пилюлю, если оно было свёрнуто) и продолжаем
+     таймеры от сохранённых меток времени. */
+  function restore() {
+    var aw = activeWorkout();
+    if (!aw) { clearPersist(); return false; }
+
+    var saved = readPersist();
+    if (saved) {
+      collapsed = !!saved.collapsed;
+      if (saved.restEndsAt && saved.restEndsAt > Date.now()) {
+        restEndsAt = saved.restEndsAt;
+        restTotal = Number(saved.restTotal) || 90;
+        restExName = saved.restExName || '';
+        restLeft = restRemaining();
+        /* Перезапускаем интервал отдыха, чтобы он досчитал до нуля. */
+        if (restId) { clearInterval(restId); restId = null; }
+        restId = setInterval(function () {
+          var left = restRemaining();
+          if (left <= 0) {
+            restEndsAt = 0; restLeft = 0;
+            clearInterval(restId); restId = null;
+            paintRest(); persist(); beep();
+            return;
+          }
+          restLeft = left;
+          paintRest();
+        }, 500);
+      } else {
+        restEndsAt = 0; restLeft = 0;
+      }
+    }
+
+    ensureRoot();
+    ensurePill();
+    render();
+
+    if (collapsed) {
+      if (root) root.hidden = true;
+      syncPill();
+    } else {
+      if (root) root.hidden = false;
+    }
+    /* Тикер длительности работает всегда, пока есть активная тренировка. */
+    startClock();
+    syncPill();
+    return true;
   }
 
   /* ---------- события ---------- */
@@ -546,8 +652,15 @@
     if (act === 'delset') { delSet(ei, si); return; }
     if (act === 'addex') { addExercise(); return; }
     if (act === 'finish') { finish(); return; }
-    if (act === 'rest+15') { restLeft += 15; restTotal = Math.max(restTotal, restLeft); paintRest(); return; }
-    if (act === 'rest-15') { restLeft = Math.max(0, restLeft - 15); paintRest(); return; }
+    if (act === 'rest+15') {
+      if (restEndsAt) restEndsAt += 15000;
+      restTotal = Math.max(restTotal, restRemaining());
+      paintRest(); persist(); return;
+    }
+    if (act === 'rest-15') {
+      if (restEndsAt) restEndsAt = Math.max(Date.now(), restEndsAt - 15000);
+      paintRest(); persist(); return;
+    }
     if (act === 'rest-skip') { stopRest(); return; }
   }
 
@@ -569,6 +682,15 @@
     global.addEventListener('gm:themechange', function () {
       if (isOpen()) render();
     });
+    /* Вернулись во вкладку из фона — пересчитываем таймеры от меток. */
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible') return;
+      if (!activeWorkout()) return;
+      if (isOpen()) { paintHead(); paintRest(); }
+      syncPill();
+    });
+    /* Поднимаем сохранённую сессию, если тренировка была активна. */
+    restore();
   }
 
   /* ---------- публичный API ---------- */
@@ -577,6 +699,7 @@
     open: open,
     close: close,
     minimize: minimize,
+    restore: restore,
     isOpen: isOpen,
     render: render,
     syncPill: syncPill,
