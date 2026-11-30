@@ -1,0 +1,138 @@
+=== БИТЫЕ ССЫЛКИ НА id (нет в HTML) ===
+  #gmOfflineBadge               <- tmp_inline_1.js:5, index.html#inline1:5
+  #gmcWorkoutModal              <- collections.js:851
+  #gmdA                         <- diet-modes.js:2094, diet-modes.js:2105
+  #gmdAct                       <- diet-modes.js:2098, diet-modes.js:2107
+  #gmdBar                       <- diet-modes.js:648
+  #gmdBcCode                    <- diet-modes.js:1459, diet-modes.js:1955, diet-modes.js:2241
+  #gmdBcG                       <- diet-modes.js:1976, diet-modes.js:2009, diet-modes.js:2256
+  #gmdBcHint                    <- diet-modes.js:1908, diet-modes.js:2236
+  #gmdBcLive                    <- diet-modes.js:1866, diet-modes.js:2247
+  #gmdBcN                       <- diet-modes.js:2264
+  #gmdBcOut                     <- diet-modes.js:2010
+  #gmdBcPickList                <- diet-modes.js:1473
+  #gmdBcPickQ                   <- diet-modes.js:2002
+  #gmdBcResult                  <- diet-modes.js:1954
+  #gmdBcVideo                   <- diet-modes.js:1909
+  #gmdCb                        <- diet-modes.js:654
+  #gmdCv                        <- diet-modes.js:651
+  #gmdDesc                      <- diet-modes.js:612
+  #gmdEaten                     <- diet-modes.js:647
+  #gmdFb                        <- diet-modes.js:653
+  #gmdFoodTip                   <- diet-modes.js:621
+  #gmdFv                        <- diet-modes.js:650
+  #gmdGrid                      <- diet-modes.js:689
+  #gmdH                         <- diet-modes.js:2093, diet-modes.js:2104
+  #gmdLeft                      <- diet-modes.js:646
+  #gmdLeftHint                  <- diet-modes.js:666
+  #gmdLogList                   <- diet-modes.js:670
+  #gmdMOut                      <- diet-modes.js:2056
+  #gmdManualMode                <- diet-modes.js:2281
+  #gmdMealSeg                   <- diet-modes.js:2145
+  #gmdMn                        <- diet-modes.js:2287
+  #gmdModes                     <- diet-modes.js:599, diet-modes.js:2123, diet-modes.js:2133
+  #gmdMore                      <- diet-modes.js:707
+  #gmdOverlay                   <- diet-modes.js:729
+  #gmdPb                        <- diet-modes.js:652
+  #gmdPhotoCalc                 <- diet-modes.js:916
+  #gmdPhotoG                    <- diet-modes.js:925, diet-modes.js:932, diet-modes.js:2224
+  #gmdPhotoIn                   <- diet-modes.js:884
+  #gmdPhotoOut                  <- diet-modes.js:933
+  #gmdPhotoPrev                 <- diet-modes.js:894
+  #gmdPhotoRes                  <- diet-modes.js:903
+  #gmdProfileForm               <- diet-modes.js:2189
+  #gmdPv                        <- diet-modes.js:649
+  #gmdQuickBody                 <- diet-modes.js:835, diet-modes.js:873, diet-modes.js:1439, diet-modes.js:2019
+  #gmdQuickCard                 <- diet-modes.js:776
+  #gmdQuickTabs                 <- diet-modes.js:784
+  #gmdRecDesc                   <- diet-modes.js:714
+  #gmdS                         <- diet-modes.js:2096, diet-modes.js:2106
+  #gmdSearch                    <- diet-modes.js:843
+  #gmdSearchList                <- diet-modes.js:851, diet-modes.js:2210
+  #gmdTarget                    <- diet-modes.js:645
+  #gmdTips                      <- diet-modes.js:615
+  #gmdToast                     <- diet-modes.js:333
+  #gmdW                         <- diet-modes.js:2090, diet-modes.js:2103
+  #gmdWaterTip                  <- diet-modes.js:628
+  #gmv-add                      <- video-library.js:315
+  #gmv-chips                    <- video-library.js:267
+  #gmv-close                    <- video-library.js:313
+  #gmv-close2                   <- video-library.js:314
+  #gmv-grid                     <- video-library.js:228
+  #gmv-less-btn                 <- video-library.js:260
+  #gmv-modal                    <- video-library.js:278
+  #gmv-more                     <- video-library.js:241, video-library.js:248
+  #gmv-more-btn                 <- video-library.js:252
+  #gmv-panel                    <- video-library.js:397
+  #gmv-q                        <- video-library.js:364
+  #gmv-style                    <- video-library.js:136
+  #gmv-yt                       <- video-library.js:385
+  #restPillLabel                <- rest-timer.js:92
+  #restPillSub                  <- rest-timer.js:138
+  #restPillTime                 <- rest-timer.js:91
+  #sheetList                    <- bottom-nav.js:125
+  #view-                        <- diet-modes.js:552, tmp_inline_2.js:248, tmp_inline_2.js:284, video-library.js:189
+  итого: 73
+
+=== id в HTML, которые никто не читает (кандидаты в мёртвую разметку) ===
+   131 из 164
+   - achGrid
+   - activeWorkoutHint
+   - back-view
+   - bannerText
+   - bannerTitle
+   - calGrid
+   - calTitle
+   - coachAdviceHost
+   - customProgramName
+   - dayInfo
+   - exSearch
+   - exSuggest
+   - exerciseLibraryCount
+   - exerciseLibraryGroup
+   - exerciseLibraryResults
+   - exerciseLibrarySearch
+   - foodLegend
+   - foodRing
+   - foodRingPct
+   - front-view
+   - gm-privacy-css
+   - gmActivePane
+   - gmCheckin
+   - gmPane-active
+   - gmPane-analytics
+   - gmPane-body
+   - gmPane-history
+   - gmPane-programs
+   - gmPane-recovery
+   - gmPane-timers
+   - gmPrToast
+   - gmPrivacyTitle
+   - gmProgramsPane
+   - gmProgressPane
+   - gmRecoveryHost
+   - gmSettingsPane
+   - gmTimersPane
+   - gmTodayCard
+   - goalChip
+   - greeting
+   - groupChips
+   - gymmind-app-layout
+   - gymmind-app-shell-base
+   - gymmind-global-base
+   - gymmind-mobile-navigation-fixes
+   - lessonBar
+   - lessonCount
+   - lessonGrid
+   - lessonKpi
+   - lessonLink
+   - lessonUnit
+   - mWeight
+   - menuBtn
+   - mobileMoreButton
+   - mobileMoreMenu
+   - mobileMoreWrap
+   - modal
+   - modalBox
+   - muscleTipsMain
+   - myVideoList
