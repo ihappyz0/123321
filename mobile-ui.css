@@ -383,14 +383,14 @@ html[data-theme="light"] #appShell .gm-subtabs {
   background: rgba(2, 132, 199, 0.05);
 }
 
-/* Карточка «Сегодняшняя тренировка» — вертикальная, без схемы тела */
+/* Карточка «Сегодняшняя тренировка» — компактная, без схемы тела */
 #appShell .gm-today-card {
   display: block;
-  padding: 16px;
+  padding: 12px 14px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--surface-2);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 /* Шапка: статус слева, кольцо недели справа */
@@ -398,20 +398,20 @@ html[data-theme="light"] #appShell .gm-subtabs {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 #appShell .gm-today-card .gtc-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
+  gap: 4px;
+  padding: 3px 8px;
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -422,8 +422,8 @@ html[data-theme="light"] #appShell .gm-subtabs {
 /* Кольцо недели */
 #appShell .gm-today-card .gtc-ring {
   position: relative;
-  width: 52px;
-  height: 52px;
+  width: 38px;
+  height: 38px;
   flex: 0 0 auto;
 }
 #appShell .gm-today-card .gtc-ring svg { width: 100%; height: 100%; display: block; }
@@ -433,54 +433,71 @@ html[data-theme="light"] #appShell .gm-subtabs {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 10.5px;
   font-weight: 800;
   color: var(--text);
-  letter-spacing: -0.2px;
+  letter-spacing: -0.3px;
 }
 #appShell .gm-today-card .gtc-ring b i {
   font-style: normal;
   font-weight: 600;
-  font-size: 10px;
+  font-size: 8.5px;
   color: var(--text-muted);
 }
 
-#appShell .gm-today-card h3 {
-  margin: 10px 0 6px;
-  font-size: 17px;
-  line-height: 1.25;
+/* Название дня — одна строка, без «жирной» плашки */
+#appShell .gm-today-card .gtc-title {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
+
+/* Метрики и группы мышц — в один поток, чтобы не тратить вертикаль */
 #appShell .gm-today-card .gtc-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 5px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11.5px;
+  line-height: 1.5;
 }
-
-/* Группы мышц — читаемые чипы вместо человечка */
 #appShell .gm-today-card .gtc-focus {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 5px;
+  margin-top: 6px;
 }
 #appShell .gm-today-card .gtc-focus-chip {
-  padding: 4px 9px;
+  padding: 2px 7px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-3);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
+  line-height: 1.5;
 }
 
 #appShell .gm-today-card .gtc-actions {
   display: flex;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 10px;
 }
-#appShell .gm-today-card .gtc-actions .btn { flex: 1 1 0; min-width: 0; }
+#appShell .gm-today-card .gtc-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 13px;
+}
 @media (max-width: 380px) {
   #appShell .gm-today-card .gtc-actions { flex-direction: column; }
 }
