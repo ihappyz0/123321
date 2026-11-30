@@ -1,0 +1,46 @@
+======================================================================
+1. GM.state / GM.save / GM.toast / GM.switchView / GM.openModal / GM.closeModal
+   / GM.replaceState / GM.waterGoal — где определяются?
+======================================================================
+  GM.state: ['gym-analytics.js', 'gym-settings.js', 'gym-ui.js']
+  GM.save: ['gym-settings.js', 'gym-ui.js', 'index.html (core)']
+  GM.toast: ['collections.js (core)', 'gym-settings.js', 'gym-ui.js', 'video-library.js (core)', 'index.html (core)']
+  GM.switchView: ['gym-ui.js', 'index.html (core)']
+  GM.openModal: НЕ ОПРЕДЕЛЁН
+  GM.closeModal: НЕ ОПРЕДЕЛЁН
+  GM.replaceState: ['gym-settings.js', 'gym-ui.js']
+  GM.waterGoal: ['gym-analytics.js', 'gym-ui.js']
+
+======================================================================
+2. GM.core.* — что публикует index.html
+======================================================================
+  GM.core.renderWorkout = renderWorkout
+  GM.core.renderAll = renderAll
+  GM.core.renderRecovery = renderRecovery
+  GM.core.renderCalendar = renderCalendar
+  GM.core.toast = toast
+  GM.core.save = save
+  GM.core.switchView = window
+
+======================================================================
+3. GM.settings.* — что публикует gym-settings.js
+======================================================================
+  Ключи: ['MODULES', 'THEMES', 'applyModules', 'applyTheme', 'closePass', 'download', 'exportCSV', 'exportJSON', 'importCSV', 'importJSON', 'openPass', 'parseCSV', 'resetAll', 'savePass', 'toggleModule']
+
+======================================================================
+4. GM.timers.* — что публикует gym-timers.js
+======================================================================
+  Ключи: ['MODES', 'adjustRest', 'beep', 'closeFull', 'fullState', 'mmss', 'openFull', 'paintFull', 'restState', 'soundFinish', 'soundGo', 'soundRestEnd', 'soundTick', 'speak', 'startRest', 'stopRest', 'toggleFull', 'vibrate']
+
+======================================================================
+5. GM.ui.init — вызывается ли?
+======================================================================
+  определение в gym-ui.js
+
+======================================================================
+6. GM.ui._selExercise / _checkinDraft — объявлены?
+======================================================================
+  GM.ui._selExercise = ... в gym-ui.js
+  GM.ui._checkinDraft = ... в gym-ui.js
+  GM.ui._checkinDraft = ... в gym-ui.js
+  GM.ui._checkinDraft = ... в gym-ui.js
