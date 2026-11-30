@@ -64,6 +64,7 @@
 <script src="gym-analytics.js" defer></script>
 <script src="gym-settings.js" defer></script>
 <script src="gym-ui.js" defer></script>
+<script src="gym-active-session.js" defer></script>
 <script src="gym-workout.js" defer></script>
 <script src="rest-timer.js" defer></script>
 <script src="bottom-nav.js" defer></script>
@@ -949,6 +950,14 @@ html:not([data-theme="light"]) .plan-water-line{--water-grad:linear-gradient(90d
 .plan-chip:active{transform:scale(.96)}
 .plan-chip.ghost{background:transparent;color:var(--text-muted)}
 .plan-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* На узких экранах четыре чипа в один ряд не влезают: последний («Другое»)
+   уходил под плавающую кнопку нижней навигации. Делим на 3 + 1.
+   Правило идёт ПОСЛЕ базовых — иначе flex-раскладка перебивала grid. */
+@media (max-width:430px){
+  .plan-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .plan-chip{padding:0 8px;font-size:12.5px}
+  .plan-chip.ghost{grid-column:1 / -1}
+}
 /* Кнопка «Записать еду» — под быстрыми кнопками воды.
    Полностью на токенах темы: в светлой теме — белая карточка,
    в тёмной/OLED — поверхность --surface-2. Никаких хардкод-цветов,
@@ -1595,12 +1604,21 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
           <div class="plan-macros" id="planMacros" role="group" aria-label="Белки, жиры и углеводы за сегодня"></div>
         </div>
       </div>
-      <div class="plan-quick" role="group" aria-label="Быстрое добавление воды">
+      <!-- На узких экранах (iPhone SE 375px) четыре чипа в один ряд не влезают
+           и последний уходит под плавающую кнопку нижней навигации.
+           Поэтому чипы переносятся: 3 в первом ряду, «Другое» — во втором.
+           Инлайновый grid — страховка от порядка загрузки CSS: правило
+           в <style> могло быть перебито более поздним flex-объявлением.
+           margin-bottom 56px — запас под «выступ» FAB (nav-fab, -22px),
+           иначе второй ряд всё равно попадал под кнопку. -->
+      <div class="plan-quick" role="group" aria-label="Быстрое добавление воды"
+           style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:56px;position:relative;z-index:2">
         <button type="button" class="plan-chip" onclick="addWater(200)" aria-label="Добавить 200 миллилитров воды">💧 +200</button>
         <button type="button" class="plan-chip" onclick="addWater(250)" aria-label="Добавить 250 миллилитров воды">💧 +250</button>
         <button type="button" class="plan-chip" onclick="addWater(500)" aria-label="Добавить 500 миллилитров воды">💧 +500</button>
-        <button type="button" class="plan-chip ghost" onclick="openWaterSheet()">Другое</button>
+        <button type="button" class="plan-chip ghost" onclick="openWaterSheet()" style="grid-column:1 / -1">Другое</button>
       </div>
+
       <!-- Главное действие карточки: записать еду. Ведёт к встроенному блоку
            «Что съел» (поиск / фото / штрихкод / вручную) в разделе «Питание».
            Если модуль ещё не загрузился — мягкий фолбэк на раздел «Питание». -->
