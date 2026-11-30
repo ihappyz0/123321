@@ -261,10 +261,12 @@
     var summary = el('gmCheckinSummary');
     var openBtn = el('gmCheckinOpenBtn');
     if (summary) {
+      var num = function (v) { return '<b class="num">' + esc(String(v == null || v === '' ? '—' : v)) + '</b>'; };
       if (c) {
-        summary.textContent = 'Сон ' + (c.sleep || '—') + ' ч · энергия ' + (c.energy || '—') + '/5 · восстановление ' + (c.recovery || '—') + '/5';
+        summary.innerHTML =
+          'Сон ' + num(c.sleep) + ' ч · энергия ' + num(c.energy) + '/5 · восстановление ' + num(c.recovery) + '/5';
       } else {
-        summary.textContent = 'Сон, энергия, восстановление — 10 секунд';
+        summary.innerHTML = 'Сон, энергия, восстановление — ' + num(10) + ' секунд';
       }
     }
     if (openBtn) openBtn.textContent = c ? 'Изменить' : 'Заполнить';
