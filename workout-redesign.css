@@ -1,0 +1,450 @@
+/* ==========================================================================
+   GymMind · workout-redesign.css
+   Стили переработанного раздела «Тренировка» (gym-workout.js).
+   Подключается после mobile-ui.css, только аддитивные правила.
+   ========================================================================== */
+
+/* ---------- Карточка «Что делать сегодня?» ---------- */
+.gm-today-card {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(16, 185, 129, 0.08));
+  border: 1px solid rgba(2, 132, 199, 0.18);
+}
+.gm-today-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.gm-today-ico {
+  font-size: 28px;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.gm-today-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.gm-today-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.gm-today-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gm-today-btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  background: var(--card, #fff);
+  color: var(--accent, #0284c7);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.gm-today-btn:hover { background: rgba(2, 132, 199, 0.08); }
+.gm-today-btn:active { transform: scale(0.98); }
+
+/* ---------- Быстрый старт ---------- */
+.gm-start-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.gm-start-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--card, #fff);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.gm-start-btn:hover {
+  border-color: var(--accent, #0284c7);
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.12);
+}
+.gm-start-btn:active { transform: scale(0.985); }
+.gm-start-primary {
+  background: linear-gradient(135deg, #0284c7, #10b981);
+  border-color: transparent;
+  color: #fff;
+}
+.gm-start-primary .gm-start-txt small { color: rgba(255, 255, 255, 0.85); }
+.gm-start-ico {
+  font-size: 22px;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+.gm-start-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.gm-start-txt b {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.gm-start-txt small {
+  font-size: 11.5px;
+  color: var(--text-muted, #64748b);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Пресеты ---------- */
+.gm-preset-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  /* запас под нижнюю навигацию и FAB, чтобы последняя карточка не уходила под панель */
+  padding-right: 8px;
+  scroll-padding-right: 8px;
+}
+.gm-preset-row::-webkit-scrollbar { height: 0; }
+.gm-preset {
+  flex: 0 0 auto;
+  min-width: 128px;
+  min-height: 88px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--card, #fff);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.gm-preset:hover { border-color: var(--accent, #0284c7); }
+.gm-preset:active { transform: scale(0.97); }
+.gm-preset-ico { font-size: 20px; }
+.gm-preset-name { font-size: 13.5px; font-weight: 700; }
+.gm-preset-desc { font-size: 11px; color: var(--text-muted, #64748b); }
+
+/* ---------- Библиотека упражнений ---------- */
+.gm-lib-search-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 4px 0 8px;
+  background: var(--card, #fff);
+}
+.gm-lib-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--bg-soft, #f8fafc);
+  font-size: 16px; /* 16px — чтобы iOS не зумил */
+  color: inherit;
+}
+.gm-lib-search:focus {
+  outline: 2px solid var(--accent, #0284c7);
+  outline-offset: 1px;
+}
+.gm-chip-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+.gm-chip-group {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  align-items: center;
+  -webkit-overflow-scrolling: touch;
+}
+.gm-chip-group::-webkit-scrollbar { height: 0; }
+.gm-chip-label {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted, #64748b);
+  padding-right: 4px;
+}
+.gm-chip {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--card, #fff);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.gm-chip:hover { border-color: var(--accent, #0284c7); }
+.gm-chip.active {
+  background: var(--accent, #0284c7);
+  border-color: var(--accent, #0284c7);
+  color: #fff;
+  font-weight: 600;
+}
+.gm-lib-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.gm-lib-reset {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--text-muted, #64748b);
+  cursor: pointer;
+}
+.gm-lib-reset:hover { color: var(--accent, #0284c7); border-color: var(--accent, #0284c7); }
+.gm-lib-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gm-ex-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--card, #fff);
+  flex-wrap: wrap;
+}
+.gm-ex-main { min-width: 0; flex: 1 1 160px; }
+.gm-ex-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+}
+.gm-ex-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.gm-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-soft, #f1f5f9);
+  font-size: 10.5px;
+  color: var(--text-muted, #64748b);
+  white-space: nowrap;
+}
+.gm-badge-lvl { background: rgba(16, 185, 129, 0.14); color: #047857; }
+.gm-ex-actions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.gm-ex-btn {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--accent, #0284c7);
+  background: var(--accent, #0284c7);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.gm-ex-btn-ghost {
+  background: transparent;
+  color: var(--accent, #0284c7);
+}
+.gm-ex-btn:active { transform: scale(0.97); }
+.gm-lib-more-wrap { margin-top: 12px; text-align: center; }
+.gm-empty {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--text-muted, #64748b);
+}
+.gm-empty-ico { font-size: 32px; margin-bottom: 8px; }
+.gm-empty p { margin: 0 0 12px; font-size: 13.5px; }
+
+/* ---------- Прогресс ---------- */
+.gm-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.gm-progress-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-soft, #f8fafc);
+  border: 1px solid var(--border, #e2e8f0);
+}
+.gm-progress-ico { font-size: 18px; }
+.gm-progress-val { font-size: 20px; font-weight: 700; line-height: 1.1; }
+.gm-progress-lbl { font-size: 11.5px; color: var(--text-muted, #64748b); }
+.gm-progress-link { width: 100%; min-height: 44px; }
+
+/* ---------- Модалка записи тренировки ---------- */
+.gm-modal-body { padding: 4px 0; }
+.gm-modal-foot {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--border, #e2e8f0);
+  flex-wrap: wrap;
+}
+.gm-ql-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.gm-ql-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 64px 64px 36px;
+  gap: 6px;
+  align-items: center;
+}
+.gm-ql-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gm-ql-row input {
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--bg-soft, #f8fafc);
+  font-size: 16px;
+  width: 100%;
+  color: inherit;
+}
+.gm-ql-del {
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: transparent;
+  color: var(--danger, #dc2626);
+  cursor: pointer;
+  font-size: 14px;
+}
+.gm-detail-desc { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; }
+.gm-detail-h {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent, #0284c7);
+}
+.gm-detail-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.gm-detail-list li { margin-bottom: 4px; }
+.gm-detail-warn li::marker { color: var(--danger, #dc2626); }
+.gm-detail-alts { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- Адаптив ---------- */
+@media (max-width: 430px) {
+  .gm-start-grid { grid-template-columns: 1fr; }
+  .gm-start-btn { min-height: 58px; }
+  .gm-ex-card { flex-direction: column; align-items: stretch; }
+  .gm-ex-actions { width: 100%; }
+  .gm-ex-btn { flex: 1 1 auto; }
+  .gm-ql-row { grid-template-columns: minmax(0, 1fr) 48px 56px 56px 34px; }
+  /* Пресеты на узких экранах — сетка 2×N вместо горизонтальной карусели:
+     так ни одна карточка не попадает под нижнюю панель и FAB. */
+  .gm-preset-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+  .gm-preset { min-width: 0; }
+}
+
+/* Запас снизу под фиксированную панель + FAB: последний блок раздела
+   не должен уходить под навигацию при прокрутке в самый низ.
+   Применяем на всех мобильных/планшетах, где панель видима (<=820px). */
+@media (max-width: 820px) {
+  #view-workout { padding-bottom: calc(var(--nav-h, 64px) + 96px); }
+}
+
+/* На низких экранах (iPhone SE 667px) карточки верхних блоков попадают
+   в зону FAB. Даём дополнительный запас именно для первых двух карточек. */
+@media (max-width: 820px) and (max-height: 720px) {
+  #view-workout .gm-today-card,
+  #view-workout .gm-start-grid { margin-bottom: 8px; }
+  #view-workout .gm-start-btn { min-height: 56px; }
+}
+
+@media (min-width: 768px) {
+  .gm-start-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gm-progress-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gm-lib-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gm-ex-card { flex-direction: column; align-items: stretch; }
+  .gm-ex-actions { width: 100%; }
+  .gm-ex-btn { flex: 1 1 auto; }
+}
+
+@media (min-width: 1024px) {
+  .gm-lib-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gm-start-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gm-preset-row { flex-wrap: wrap; overflow-x: visible; }
+  .gm-preset { flex: 1 1 160px; }
+}
+
+/* ---------- Тёмная тема ---------- */
+html[data-theme="dark"] .gm-today-card {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.16), rgba(16, 185, 129, 0.14));
+  border-color: rgba(2, 132, 199, 0.3);
+}
+html[data-theme="dark"] .gm-badge-lvl {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+html[data-theme="dark"] .gm-lib-search,
+html[data-theme="dark"] .gm-ql-row input {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Доступность ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .gm-today-btn,
+  .gm-start-btn,
+  .gm-preset,
+  .gm-ex-btn,
+  .gm-chip { transition: none; }
+}
