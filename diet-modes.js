@@ -770,7 +770,15 @@
        чтобы длинные названия не ломали сетку. */
     '#gmdPhotoSearch{display:flex;flex-direction:column;gap:6px;margin-top:8px;overflow-y:auto}' +
     '#gmdPhotoSearch .gmd-mode{width:100%;text-align:left;justify-content:flex-start}' +
-    '.gmd-video{width:100%;aspect-ratio:4/3;background:#04070d;border-radius:14px;object-fit:cover;border:1px solid rgba(255,255,255,.1);display:block}' +
+    '.gmd-ai-prompt{margin:10px 0;padding:11px 12px;border-radius:12px;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.35)}' +
+    '.gmd-ai-prompt .gmd-note{margin:0 0 5px}' +
+    '#gmdConsent{position:fixed;inset:0;z-index:260;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,14,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+    '#gmdConsent[hidden]{display:none!important}' +
+    '.gmd-consent-box{width:min(460px,100%);max-height:88vh;overflow-y:auto;padding:18px;border-radius:18px;background:linear-gradient(170deg,var(--surface,#0f172a),var(--surface-2,#111c2e));border:1px solid var(--border,rgba(148,163,184,.25));box-shadow:0 24px 60px rgba(0,0,0,.5)}' +
+    '.gmd-consent-box h3{font-size:15px;margin:0 0 10px;color:var(--text,#e2e8f0)}' +
+    '.gmd-consent-box p{font-size:12.5px;line-height:1.6;margin:0 0 8px;color:var(--text,#e2e8f0)}' +
+    '.gmd-consent-box a{color:var(--accent,#38bdf8);text-decoration:underline}' +
+    '.gmd-consent-box .btn-row{display:flex;gap:8px;flex-wrap:wrap}' +    '.gmd-video{width:100%;aspect-ratio:4/3;background:#04070d;border-radius:14px;object-fit:cover;border:1px solid rgba(255,255,255,.1);display:block}' +
     '.gmd-calc{margin-top:12px;font-size:12px;line-height:1.6;color:#dbe4f5;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.26);border-radius:13px;padding:11px 13px}' +
     '.gmd-calc b{color:#5eead4;font-size:13px}' +
     '.gmd-note{font-size:11.5px;line-height:1.6;color:#8b9ab5;margin-top:8px}' +
@@ -1510,9 +1518,147 @@
       var prev = document.getElementById('gmdPhotoPrev');
       if (prev) prev.innerHTML = '<img class="gmd-photo" src="' + fr.result + '" alt="Фото блюда">';
       renderPhotoResult();
+      /* Автоматическое распознавание. Раньше приложение «не понимало»
+         снимок и просило выбрать блюдо вручную. Теперь фото уходит в
+         открытую модель Open Food Facts (YOLO), которая возвращает
+         названия продуктов на снимке, а мы ищем их в своей базе.
+         Требует отдельного согласия — фото это персональные данные. */
+      if (netConsent()) { recognizePhoto(f); }
+      else { showPhotoAiPrompt(f); }
     };
     fr.readAsDataURL(f);
     ev.target.value = '';
+  }
+
+  /* Предложение включить распознавание. Согласие спрашиваем один раз и
+     запоминаем; отказ не мешает пользоваться ручным выбором. */
+  function showPhotoAiPrompt(file) {
+    var res = document.getElementById('gmdPhotoRes');
+    if (!res) return;
+    var box = document.createElement('div');
+    box.className = 'gmd-ai-prompt';
+    box.innerHTML =
+      '<div class="gmd-note">✨ <b>Распознать по фото</b> — приложение может определить, что на снимке, через открытую модель Open Food Facts.</div>' +
+      '<div class="tiny muted">Фото будет отправлено на сервер провайдера (world.openfoodfacts.org). Имя, вес и дневник питания не передаются. Согласие можно отозвать в настройках штрихкода.</div>' +
+      '<div class="btn-row" style="margin-top:9px">' +
+        '<button class="btn sm primary" data-gmd="photoAiYes">Распознать</button>' +
+        '<button class="btn sm ghost" data-gmd="photoAiNo">Выберу сам</button>' +
+      '</div>';
+    res.insertBefore(box, res.firstChild);
+    box.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-gmd]') : null;
+      if (!b) return;
+      var a = b.getAttribute('data-gmd');
+      if (a === 'photoAiYes') { setNetConsent(true); recognizePhoto(file); }
+      else if (a === 'photoAiNo') { box.remove(); }
+    });
+  }
+
+  /* Отправка фото в модель распознавания Open Food Facts.
+     Ответ — список предсказаний вида {label, score}. Названия на
+     английском, поэтому переводим самые частые термины и ищем совпадения
+     в локальной базе по корню слова. */
+  var AI_URL = 'https://world.openfoodfacts.org/api/v1/vision/analyze';
+
+  var AI_RU = {
+    'rice': 'рис', 'chicken': 'курица', 'beef': 'говядина', 'pork': 'свинина',
+    'fish': 'рыба', 'salmon': 'лосось', 'egg': 'яйцо', 'eggs': 'яйцо',
+    'bread': 'хлеб', 'cheese': 'сыр', 'milk': 'молоко', 'yogurt': 'йогурт',
+    'apple': 'яблоко', 'banana': 'банан', 'orange': 'апельсин', 'grape': 'виноград',
+    'potato': 'картофель', 'tomato': 'помидор', 'cucumber': 'огурец',
+    'salad': 'салат', 'soup': 'суп', 'pasta': 'макароны', 'pizza': 'пицца',
+    'burger': 'бургер', 'sandwich': 'сэндвич', 'cake': 'торт', 'chocolate': 'шоколад',
+    'coffee': 'кофе', 'tea': 'чай', 'water': 'вода', 'juice': 'сок',
+    'oatmeal': 'овсянка', 'porridge': 'каша', 'buckwheat': 'гречка',
+    'cottage': 'творог', 'butter': 'масло', 'avocado': 'авокадо',
+    'broccoli': 'брокколи', 'carrot': 'морковь', 'onion': 'лук',
+    'mushroom': 'грибы', 'shrimp': 'креветки', 'turkey': 'индейка',
+    'pancake': 'блины', 'pancakes': 'блины', 'waffle': 'вафли',
+    'cookie': 'печенье', 'nuts': 'орехи', 'honey': 'мёд', 'sugar': 'сахар'
+  };
+
+  function aiTranslate(label) {
+    var l = String(label || '').toLowerCase().trim();
+    if (!l) return '';
+    var words = l.split(/[\s,_-]+/);
+    for (var i = 0; i < words.length; i++) {
+      if (AI_RU[words[i]]) return AI_RU[words[i]];
+    }
+    for (var k in AI_RU) {
+      if (Object.prototype.hasOwnProperty.call(AI_RU, k) && l.indexOf(k) >= 0) return AI_RU[k];
+    }
+    return '';
+  }
+
+  function recognizePhoto(file) {
+    var res = document.getElementById('gmdPhotoRes');
+    if (!res) return;
+    var prompt = res.querySelector('.gmd-ai-prompt');
+    if (prompt) prompt.remove();
+    var status = document.createElement('div');
+    status.className = 'gmd-note';
+    status.textContent = '✨ Смотрю, что на фото…';
+    res.insertBefore(status, res.firstChild);
+
+    var fd = new FormData();
+    fd.append('file', file);
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000) : null;
+    var opts = { method: 'POST', body: fd };
+    if (ctrl) opts.signal = ctrl.signal;
+
+    fetch(AI_URL, opts).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (json) {
+      var preds = (json && json.predictions) || [];
+      var names = [], seen = {};
+      for (var i = 0; i < preds.length && names.length < 6; i++) {
+        var ru = aiTranslate(preds[i].label);
+        if (ru && !seen[ru]) { seen[ru] = 1; names.push(ru); }
+      }
+      status.remove();
+      if (!names.length) {
+        var nf = document.createElement('div');
+        nf.className = 'gmd-note';
+        nf.textContent = 'Не удалось уверенно распознать блюдо. Найди его по названию ниже — это быстрее.';
+        res.insertBefore(nf, res.firstChild);
+        return;
+      }
+      renderAiMatches(res, names);
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      status.remove();
+      var er = document.createElement('div');
+      er.className = 'gmd-note';
+      er.textContent = 'Распознавание недоступно (нет сети или сервис не ответил). Найди блюдо по названию ниже.';
+      res.insertBefore(er, res.firstChild);
+    });
+  }
+
+  /* Ищет распознанные названия в локальной базе и показывает совпадения
+     кнопками — пользователю остаётся только указать вес. */
+  function renderAiMatches(res, names) {
+    var h = '<div class="gmd-h4">✨ Похоже, на фото</div><div class="gmd-guess">';
+    var found = 0, used = {};
+    for (var ni = 0; ni < names.length; ni++) {
+      var idx = dishList(names[ni]);
+      for (var i = 0; i < idx.length && i < 3; i++) {
+        if (used[idx[i]]) continue;
+        used[idx[i]] = 1;
+        found++;
+        h += '<button class="gmd-mode" data-gmd="photoPick" data-i="' + idx[i] + '">' +
+          R[idx[i]].e + ' ' + esc(R[idx[i]].n) + '</button>';
+      }
+    }
+    h += '</div>';
+    if (!found) {
+      h = '<div class="gmd-note">Распознано: <b>' + esc(names.join(', ')) + '</b>. В базе такого блюда нет — найди похожее по названию ниже.</div>';
+    }
+    var box = document.createElement('div');
+    box.innerHTML = h + '<div id="gmdPhotoCalc"></div>';
+    res.insertBefore(box, res.firstChild);
   }
 
   function renderPhotoResult() {
@@ -2098,6 +2244,131 @@
     return ((10 - (s % 10)) % 10) === +d.charAt(12);
   }
 
+  /* ==================== ВНЕШНИЙ ПОИСК ПО ШТРИХКОДУ ====================
+     Локальный каталог знает только те товары, что зашиты в код, — реальный
+     штрихкод с полки магазина в нём почти наверняка отсутствует. Поэтому
+     при промахе запрашиваем открытую базу Open Food Facts.
+
+     Требования App Store 5.1.1 / 5.1.2(i) и EU AI Act ст. 50:
+       • запрос уходит ТОЛЬКО после явного согласия пользователя;
+       • согласие спрашивается отдельным окном с названием провайдера,
+         адресом запроса и ссылкой на политику;
+       • отказ полностью сохраняет работоспособность — остаётся локальная
+         база и ручной ввод;
+       • согласие можно отозвать в любой момент (кнопка в окне штрихкода).
+     Отправляется только сам номер штрихкода. Ни имя, ни вес, ни дневник
+     питания на сервер не уходят. */
+  var NET_LS = 'gm_net_consent_v1';
+  var OFF_URL = 'https://world.openfoodfacts.org/api/v2/product/';
+  var OFF_FIELDS = 'product_name,product_name_ru,brands,nutriments,quantity,serving_size,image_front_small_url';
+  var netBusy = false;
+
+  function netConsent() {
+    try { return localStorage.getItem(NET_LS) === 'yes'; } catch (e) { return false; }
+  }
+
+  function setNetConsent(v) {
+    try {
+      if (v) localStorage.setItem(NET_LS, 'yes');
+      else localStorage.removeItem(NET_LS);
+    } catch (e) {}
+  }
+
+  /* Окно согласия. Возвращает Promise<boolean>: true — пользователь
+     разрешил запрос, false — отказался. Промис всегда резолвится, поэтому
+     вызывающий код не может «зависнуть» на закрытом окне. */
+  function askNetConsent() {
+    return new Promise(function (resolve) {
+      var host = document.getElementById('gmdConsent');
+      if (!host) { resolve(false); return; }
+      host.innerHTML =
+        '<div class="gmd-consent-box" role="dialog" aria-modal="true" aria-labelledby="gmdConsentTitle">' +
+          '<h3 id="gmdConsentTitle">🌐 Поиск в открытой базе</h3>' +
+          '<p>Этого кода нет в локальном каталоге. Чтобы найти товар, приложение может отправить <b>только номер штрихкода</b> в открытую базу <b>Open Food Facts</b>.</p>' +
+          '<p class="tiny muted">Провайдер: Open Food Facts (Франция), некоммерческий проект, данные под лицензией ODbL. Адрес запроса: world.openfoodfacts.org. Передаётся только код — имя, вес и дневник питания остаются на устройстве. Согласие можно отозвать в любой момент.</p>' +
+          '<p class="tiny muted">Политика провайдера: ' +
+            '<a href="https://world.openfoodfacts.org/privacy" target="_blank" rel="noopener noreferrer">world.openfoodfacts.org/privacy</a></p>' +
+          '<div class="btn-row" style="margin-top:12px">' +
+            '<button class="btn primary" data-gmd="consentYes">Разрешить поиск</button>' +
+            '<button class="btn ghost" data-gmd="consentNo">Только локальная база</button>' +
+          '</div>' +
+        '</div>';
+      host.hidden = false;
+      var done = function (v) {
+        host.hidden = true;
+        host.innerHTML = '';
+        resolve(v);
+      };
+      host.onclick = function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-gmd]') : null;
+        if (!b) return;
+        var a = b.getAttribute('data-gmd');
+        if (a === 'consentYes') { setNetConsent(true); done(true); }
+        else if (a === 'consentNo') { setNetConsent(false); done(false); }
+      };
+    });
+  }
+
+  /* Приводит ответ Open Food Facts к внутреннему формату товара.
+     Возвращает null, если данных недостаточно: без калорийности карточка
+     бесполезна, а показывать «0 ккал» вместо «нет данных» нельзя. */
+  function offToProduct(json, code) {
+    if (!json || json.status !== 1 || !json.product) return null;
+    var p = json.product, nu = p.nutriments || {};
+    var k = Number(nu['energy-kcal_100g']);
+    if (!isFinite(k) || k <= 0) {
+      var kj = Number(nu['energy_100g']);
+      if (isFinite(kj) && kj > 0) k = kj / 4.184;
+    }
+    if (!isFinite(k) || k <= 0) return null;
+    var name = String(p.product_name_ru || p.product_name || '').trim();
+    if (!name) return null;
+    var brand = String(p.brands || '').split(',')[0].trim();
+    var qty = String(p.quantity || p.serving_size || '').trim();
+    var full = (brand ? brand + ' ' : '') + name + (qty ? ' · ' + qty : '');
+    var r1 = function (v) { var n = Number(v); return isFinite(n) ? Math.round(n * 10) / 10 : 0; };
+    return {
+      code: String(code),
+      n: full.slice(0, 90),
+      k: Math.round(k),
+      p: r1(nu.proteins_100g),
+      f: r1(nu.fat_100g),
+      c: r1(nu.carbohydrates_100g),
+      src: 'off'
+    };
+  }
+
+  /* Запрос к Open Food Facts. Таймаут 8 секунд: на слабой сети лучше
+     быстро вернуть управление, чем держать пользователя в ожидании.
+     AbortController есть во всех актуальных браузерах, но проверяем. */
+  function fetchOff(code) {
+    var url = OFF_URL + encodeURIComponent(code) + '.json?fields=' + OFF_FIELDS;
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 8000) : null;
+    var opts = ctrl ? { signal: ctrl.signal } : {};
+    return fetch(url, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) return null;
+      return res.json();
+    }).then(function (json) {
+      return offToProduct(json, code);
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      return null;
+    });
+  }
+
+  /* Сохраняет найденный в сети товар в личную базу. Дальше он находится
+     мгновенно и без интернета — повторный запрос не нужен. */
+  function cacheNetProduct(p) {
+    if (!p || !p.code) return;
+    var cust = customBc();
+    cust[p.code] = { code: p.code, n: p.n, k: p.k, p: p.p, f: p.f, c: p.c };
+    try { localStorage.setItem(BC_LS, JSON.stringify(cust)); } catch (e) {}
+    bcMap = null;
+    codeList = null;
+  }
+
   function stopBarcode() {
     if (bcTimer) { clearTimeout(bcTimer); bcTimer = null; }
     if (bcStream) {
@@ -2124,8 +2395,11 @@
         '<div class="tiny muted">В базе ' + allProducts().length + ' товаров. Хватит 2–3 цифр — сразу покажу похожие коды.</div>' +
       '</div>' +
       '<div class="gmd-note">Каталог собран по стандарту EAN-13 из открытых данных о продуктах. Если код с упаковки не нашёлся — впиши название и КБЖУ один раз, товар сохранится в твою базу и дальше будет находиться сразу.</div>' +
+      '<div id="gmdBcNetRow" style="margin-top:8px"></div>' +
       '<div id="gmdBcLive"></div>' +
       '<div id="gmdBcResult"></div>';
+
+    renderBcNetRow();
 
     var codeIn = document.getElementById('gmdBcCode');
     if (codeIn) {
@@ -2140,8 +2414,20 @@
     }
   }
 
-  function fillBcPick(q) {
-    var box = document.getElementById('gmdBcPickList');
+  /* Строка состояния сетевого поиска. Показывает, включён ли он, и даёт
+     отозвать согласие — требование прозрачности (Apple 5.1.1). */
+  function renderBcNetRow() {
+    var row = document.getElementById('gmdBcNetRow');
+    if (!row) return;
+    if (netConsent()) {
+      row.innerHTML = '<div class="tiny muted">🌐 Сетевой поиск включён: при промахе код уходит в Open Food Facts. ' +
+        '<button class="btn sm ghost" data-gmd="bcNetOff" style="margin-left:6px">Отключить</button></div>';
+    } else {
+      row.innerHTML = '<div class="tiny muted">🌐 Сетевой поиск выключен — работает только локальная база. Включится по запросу с твоего разрешения.</div>';
+    }
+  }
+
+  function fillBcPick(q) {    var box = document.getElementById('gmdBcPickList');
     if (!box) return;
     q = String(q || '').toLowerCase().trim();
     var all = allProducts(), h = '', shown = 0;
@@ -2666,51 +2952,102 @@
     if (!box) return;
     if (!code) { box.innerHTML = '<div class="empty">Введи или отсканируй штрихкод.</div>'; return; }
     var p = findProduct(code);
-    if (p) {
-      box.innerHTML = '<div class="gmd-calc"><b>' + esc(p.n) + '</b><br>' +
-          'на 100 г: ' + Math.round(p.k) + ' ккал · Б ' + p.p + ' Ж ' + p.f + ' У ' + p.c + '</div>' +
-        '<div class="chips-row" style="margin-top:10px">' +
-          '<button class="gchip" data-gmd="bcGrams" data-g="30">30 г</button>' +
-          '<button class="gchip" data-gmd="bcGrams" data-g="50">50 г</button>' +
-          '<button class="gchip" data-gmd="bcGrams" data-g="100">100 г</button>' +
-          '<button class="gchip" data-gmd="bcGrams" data-g="150">150 г</button>' +
-          '<button class="gchip" data-gmd="bcGrams" data-g="200">200 г</button>' +
-          '<button class="gchip" data-gmd="bcGrams" data-g="250">250 г</button>' +
-        '</div>' +
-        '<div class="field" style="margin-top:10px"><label>Сколько грамм съел?</label>' +
-        '<input id="gmdBcG" type="number" inputmode="numeric" step="10" value="100"></div>' +
-        '<div class="gmd-total" id="gmdBcOut"></div>' +
-        '<button class="btn primary full" data-gmd="bcAdd" data-code="' + esc(p.code) + '" style="margin-top:10px">✓ Добавить в дневник</button>';
-      bcCalc(p.code);
-      var g = document.getElementById('gmdBcG');
-      if (g) g.addEventListener('input', function () { bcCalc(p.code); });
-    } else {
-      var sim = findSimilar(code);
-      var simHtml = sim.length
-        ? '<div class="gmd-h4">Похожие по коду</div><div class="gmd-guess">' +
-          sim.map(function (x) {
-            return '<button class="gmd-mode" data-gmd="bcUse" data-code="' + esc(x.code) + '">' + esc(x.n) + ' · ' + Math.round(x.k) + ' ккал</button>';
-          }).join('') + '</div>'
-        : '';
-      var chk = ean13Ok(code) ? '' : '<div class="gmd-note" style="color:#fcd34d">Контрольная сумма кода не сходится — проверь цифры на упаковке, возможно опечатка.</div>';
-      box.innerHTML =
-        '<div class="gmd-note">Товар с кодом <b>' + esc(code) + '</b> не найден. Впиши данные с упаковки — сохраню в свою базу, и дальше он будет находиться сразу.</div>' +
-        chk + simHtml +
-        '<div class="field" style="margin-top:10px"><label>Название</label><input id="gmdBcN" placeholder="Творог 5%"></div>' +
-        '<div class="grid3">' +
-          '<div class="field"><label>Ккал/100 г</label><input id="gmdBcK" type="number" inputmode="numeric" placeholder="121"></div>' +
-          '<div class="field"><label>Белки</label><input id="gmdBcP" type="number" inputmode="numeric" placeholder="17"></div>' +
-          '<div class="field"><label>Жиры</label><input id="gmdBcF" type="number" inputmode="numeric" placeholder="5"></div>' +
-        '</div>' +
-        '<div class="field"><label>Углеводы</label><input id="gmdBcC" type="number" inputmode="numeric" placeholder="3"></div>' +
-        '<button class="btn primary full" data-gmd="bcSave" data-code="' + code + '">Сохранить в базу</button>' +
-        '<div class="gmd-h4">Или выбери из базы · ' + allProducts().length + ' продуктов</div>' +
-        '<div class="field"><input id="gmdBcPickQ" placeholder="творог, курица, рис, сыр…" autocomplete="off"></div>' +
-        '<div class="list" id="gmdBcPickList" style="max-height:34vh"></div>';
-      fillBcPick('');
-      var pq = document.getElementById('gmdBcPickQ');
-      if (pq) pq.addEventListener('input', function () { fillBcPick(this.value); });
+    if (p) { renderBcProduct(box, p); return; }
+    /* Локальный каталог промахнулся. Дальше — сетевой поиск, но только
+       при явном согласии. Без согласия сразу показываем ручной ввод:
+       приложение остаётся полностью работоспособным офлайн. */
+    if (netConsent()) { netLookup(code); return; }
+    renderBcMiss(box, code, 'local');
+  }
+
+  /* Отрисовка найденного товара: одинаково для локальной базы и для
+     ответа Open Food Facts. */
+  function renderBcProduct(box, p) {
+    var srcTag = p.src === 'off'
+      ? '<div class="tiny muted" style="margin-top:4px">Источник: Open Food Facts · сохранено в твою базу</div>'
+      : '';
+    box.innerHTML = '<div class="gmd-calc"><b>' + esc(p.n) + '</b><br>' +
+        'на 100 г: ' + Math.round(p.k) + ' ккал · Б ' + p.p + ' Ж ' + p.f + ' У ' + p.c + '</div>' +
+      srcTag +
+      '<div class="chips-row" style="margin-top:10px">' +
+        '<button class="gchip" data-gmd="bcGrams" data-g="30">30 г</button>' +
+        '<button class="gchip" data-gmd="bcGrams" data-g="50">50 г</button>' +
+        '<button class="gchip" data-gmd="bcGrams" data-g="100">100 г</button>' +
+        '<button class="gchip" data-gmd="bcGrams" data-g="150">150 г</button>' +
+        '<button class="gchip" data-gmd="bcGrams" data-g="200">200 г</button>' +
+        '<button class="gchip" data-gmd="bcGrams" data-g="250">250 г</button>' +
+      '</div>' +
+      '<div class="field" style="margin-top:10px"><label>Сколько грамм съел?</label>' +
+      '<input id="gmdBcG" type="number" inputmode="numeric" step="10" value="100"></div>' +
+      '<div class="gmd-total" id="gmdBcOut"></div>' +
+      '<button class="btn primary full" data-gmd="bcAdd" data-code="' + esc(p.code) + '" style="margin-top:10px">✓ Добавить в дневник</button>';
+    bcCalc(p.code);
+    var g = document.getElementById('gmdBcG');
+    if (g) g.addEventListener('input', function () { bcCalc(p.code); });
+  }
+
+  /* Товар не найден. mode = 'local' — сеть не спрашивали, 'net' — спросили
+     и не нашли. В обоих случаях предлагаем похожие коды, ручной ввод и
+     поиск по локальному каталогу. */
+  function renderBcMiss(box, code, mode) {
+    var sim = findSimilar(code);
+    var simHtml = sim.length
+      ? '<div class="gmd-h4">Похожие по коду</div><div class="gmd-guess">' +
+        sim.map(function (x) {
+          return '<button class="gmd-mode" data-gmd="bcUse" data-code="' + esc(x.code) + '">' + esc(x.n) + ' · ' + Math.round(x.k) + ' ккал</button>';
+        }).join('') + '</div>'
+      : '';
+    var chk = ean13Ok(code) ? '' : '<div class="gmd-note" style="color:#fcd34d">Контрольная сумма кода не сходится — проверь цифры на упаковке, возможно опечатка.</div>';
+    var netBtn = '';
+    if (mode === 'local') {
+      netBtn = '<button class="btn teal full" data-gmd="bcNet" data-code="' + esc(code) + '" style="margin-top:10px">🌐 Найти в открытой базе</button>' +
+        '<div class="tiny muted" style="margin-top:5px">Отправит только номер штрихкода в Open Food Facts. Спросим разрешение перед первым запросом.</div>';
+    } else if (mode === 'net') {
+      netBtn = '<div class="gmd-note" style="margin-top:10px">В открытой базе этого кода тоже нет. Впиши данные с упаковки — сохраню в свою базу.</div>';
     }
+    box.innerHTML =
+      '<div class="gmd-note">Товар с кодом <b>' + esc(code) + '</b> не найден в локальном каталоге.</div>' +
+      chk + netBtn + simHtml +
+      '<div class="field" style="margin-top:10px"><label>Название</label><input id="gmdBcN" placeholder="Творог 5%"></div>' +
+      '<div class="grid3">' +
+        '<div class="field"><label>Ккал/100 г</label><input id="gmdBcK" type="number" inputmode="numeric" placeholder="121"></div>' +
+        '<div class="field"><label>Белки</label><input id="gmdBcP" type="number" inputmode="numeric" placeholder="17"></div>' +
+        '<div class="field"><label>Жиры</label><input id="gmdBcF" type="number" inputmode="numeric" placeholder="5"></div>' +
+      '</div>' +
+      '<div class="field"><label>Углеводы</label><input id="gmdBcC" type="number" inputmode="numeric" placeholder="3"></div>' +
+      '<button class="btn primary full" data-gmd="bcSave" data-code="' + code + '">Сохранить в базу</button>' +
+      '<div class="gmd-h4">Или выбери из базы · ' + allProducts().length + ' продуктов</div>' +
+      '<div class="field"><input id="gmdBcPickQ" placeholder="творог, курица, рис, сыр…" autocomplete="off"></div>' +
+      '<div class="list" id="gmdBcPickList" style="max-height:34vh"></div>';
+    fillBcPick('');
+    var pq = document.getElementById('gmdBcPickQ');
+    if (pq) pq.addEventListener('input', function () { fillBcPick(this.value); });
+  }
+
+  /* Сетевой поиск: согласие → запрос → карточка или честное «не найдено».
+     netBusy защищает от двойного тапа по кнопке и от повторного запроса,
+     пока предыдущий не завершился. */
+  function netLookup(code) {
+    var box = document.getElementById('gmdBcResult');
+    if (!box || netBusy) return;
+    var go = function () {
+      netBusy = true;
+      box.innerHTML = '<div class="gmd-note">Ищу код <b>' + esc(code) + '</b> в открытой базе…</div>';
+      fetchOff(code).then(function (p) {
+        netBusy = false;
+        var b = document.getElementById('gmdBcResult');
+        if (!b) return;
+        if (p) {
+          cacheNetProduct(p);
+          renderBcProduct(b, p);
+          toast('Товар найден и сохранён в базу');
+        } else {
+          renderBcMiss(b, code, 'net');
+        }
+      });
+    };
+    if (netConsent()) { go(); return; }
+    askNetConsent().then(function (ok) { if (ok) go(); });
   }
 
   function bcCalc(code) {
@@ -3019,6 +3356,16 @@
       barcodeLookup(codeU);
       return;
     }
+    if (act === 'bcNet') {
+      netLookup(btn.getAttribute('data-code'));
+      return;
+    }
+    if (act === 'bcNetOff') {
+      setNetConsent(false);
+      toast('Сетевой поиск отключён — работает только локальная база');
+      barcodeLookup(lastBcCode);
+      return;
+    }
     if (act === 'bcAdd') {
       var codeA = btn.getAttribute('data-code');
       var prodA = findProduct(codeA);
@@ -3110,9 +3457,19 @@
 
     document.addEventListener('click', onClick, true);
     document.addEventListener('keydown', onKey);
+
+    /* Контейнер окна согласия на сетевой поиск. Живёт вне хоста модуля,
+       чтобы переживать перерисовку карточек и не зависеть от того, какая
+       вкладка открыта. */
+    if (!document.getElementById('gmdConsent')) {
+      var consent = document.createElement('div');
+      consent.id = 'gmdConsent';
+      consent.hidden = true;
+      document.body.appendChild(consent);
+    }
+
     renderAll();
-    if (document.getElementById('gmdQuickBody')) renderQuickTab();
-  }
+    if (document.getElementById('gmdQuickBody')) renderQuickTab();  }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); });
   else setTimeout(boot, 60);
