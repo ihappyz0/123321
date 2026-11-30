@@ -1451,7 +1451,6 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
 
   <section class="view" id="view-food">
     <div class="page-heading"><h2>Питание и вода</h2><p>Дневник питания, макронутриенты и водный баланс.</p></div>
-    <div class="bento" id="foodHost"></div>
 
     <div class="bento" style="margin-top:16px">
       <div class="card">
@@ -3025,46 +3024,12 @@ function renderFoodProgress() {
 }
 window.renderFoodProgress = renderFoodProgress;
 
-/* ---------- Карточки макросов в разделе «Питание» ---------- */
-function renderFoodHost() {
-  var host = document.getElementById('foodHost');
-  if (!host) return;
-
-  var items = planItems();
-  var t = sumFood(todayFood());
-  var g = macroGoal();
-  /* Вода в разделе «Питание» остаётся отдельной карточкой — здесь она
-     по-прежнему нужна, в отличие от компактной ленты в Обзоре. */
-  var cards = items.concat([{
-    n: 'Вода', v: waterToday(), g: waterGoal(), u: 'мл', cls: 'teal', color: '#0284c7'
-  }]);
-
-  host.innerHTML = cards.map(function (i) {
-    var p = i.g ? Math.max(0, Math.min(100, Math.round(i.v / i.g * 100))) : 0;
-    var left = Math.max(0, Math.round(i.g - i.v));
-    return '<div class="card food-macro-card">' +
-      '<h3><span class="ico">' + (i.n === 'Вода' ? '💧' : i.n === 'Калории' ? '🔥' : '🥗') + '</span> ' + i.n + '</h3>' +
-      '<div class="kpi-row"><span class="kpi">' + fmt(Math.round(i.v)) + '</span>' +
-      '<span class="unit">/ ' + fmt(Math.round(i.g)) + ' ' + i.u + '</span></div>' +
-      '<div class="bar ' + i.cls + '"><i style="width:' + p + '%"></i></div>' +
-      '<p class="kpi-sub">' + p + '% от цели' + (left > 0 ? ' · осталось ' + fmt(left) + ' ' + i.u : ' · цель достигнута') + '</p>' +
-    '</div>';
-  }).join('');
-
-  var meals = todayFood();
-  var kcalLeft = Math.max(0, g.kcal - t.kcal);
-  host.insertAdjacentHTML('beforeend',
-    '<div class="card food-macro-card">' +
-      '<h3><span class="ico">🍽</span> Приёмы пищи</h3>' +
-      '<div class="kpi-row"><span class="kpi">' + meals.length + '</span><span class="unit">записей сегодня</span></div>' +
-      '<p class="kpi-sub">' + (kcalLeft > 0
-        ? 'Осталось ' + fmt(kcalLeft) + ' ккал до цели.'
-        : 'Дневная норма калорий набрана.') + '</p>' +
-      '<div class="btn-row" style="margin-top:10px">' +
-        '<button type="button" class="btn sm teal" onclick="if(window.GMD&&GMD.gotoQuick)GMD.gotoQuick();">＋ Что ты съел?</button>' +
-      '</div>' +
-    '</div>');
-}
+/* ---------- Карточки макросов в разделе «Питание» ----------
+   Сетка макросов (Калории / Белки / Жиры / Углеводы / Вода) из вкладки
+   «Питание» удалена по запросу. Функция оставлена как безопасная заглушка:
+   её вызывают общие пайплайны ре-рендера (renderAll, GM.*, локальные
+   рендереры), поэтому удалять сам символ нельзя — иначе упадут вызовы. */
+function renderFoodHost() { /* сетка макросов отключена */ }
 window.renderFoodHost = renderFoodHost;
 
 /* ---------- Тренировки ---------- */
