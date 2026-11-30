@@ -770,7 +770,21 @@
        чтобы длинные названия не ломали сетку. */
     '#gmdPhotoSearch{display:flex;flex-direction:column;gap:6px;margin-top:8px;overflow-y:auto}' +
     '#gmdPhotoSearch .gmd-mode{width:100%;text-align:left;justify-content:flex-start}' +
-    '.gmd-ai-prompt{margin:10px 0;padding:11px 12px;border-radius:12px;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.35)}' +
+      '.gmd-ai-prompt{margin:10px 0;padding:11px 12px;border-radius:12px;background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.35)}' +
+      '.gmd-ai-status{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px 13px;border-radius:13px;background:rgba(139,92,246,.10);border:1px solid rgba(139,92,246,.32)}' +
+      '.gmd-ai-status .gmd-ai-ico{font-size:19px;line-height:1.2;flex:0 0 auto}' +
+      '.gmd-ai-status b{display:block;font-size:13px;margin-bottom:2px}' +
+      '.gmd-ai-status .tiny{margin:0}' +
+      '.gmd-ai-status.gmd-ai-ok{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.4)}' +
+      '.gmd-ai-status.gmd-ai-busy .gmd-ai-ico{animation:gmdAiPulse 1.2s ease-in-out infinite}' +
+      '@keyframes gmdAiPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.86)}}' +
+      '.gmd-ai-result{margin-top:4px}' +
+      '.gmd-photo-manual{margin-top:14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:0 12px;background:rgba(255,255,255,.02)}' +
+      '.gmd-photo-manual summary{cursor:pointer;padding:11px 0;font-size:12.5px;color:#8b9ab5;list-style:none}' +
+      '.gmd-photo-manual summary::-webkit-details-marker{display:none}' +
+      '.gmd-photo-manual summary::before{content:"▸ ";display:inline-block;transition:transform .2s}' +
+      '.gmd-photo-manual[open] summary::before{transform:rotate(90deg)}' +
+      '.gmd-photo-manual[open]{padding-bottom:12px}' +
     '.gmd-ai-prompt .gmd-note{margin:0 0 5px}' +
     '#gmdConsent{position:fixed;inset:0;z-index:260;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,14,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
     '#gmdConsent[hidden]{display:none!important}' +
@@ -1456,16 +1470,18 @@
         '<input type="file" accept="image/*" capture="environment" id="gmdPhotoIn">' +
         '<span class="u-ico">📷</span>' +
         '<b>Сфотографируй блюдо</b>' +
-        '<p>Фото остаётся на устройстве. Дальше выбери, что на нём — и укажи вес, я посчитаю калории.</p>' +
+        '<p>Приложение само определит, что на снимке, и посчитает калории. Тебе останется только поправить вес.</p>' +
       '</label>' +
       '<div id="gmdPhotoPrev"></div>' +
       '<div id="gmdPhotoRes"></div>' +
-      /* Ручной поиск по названию. Раньше после фото предлагались только
-         8 блюд текущего режима — если на фото было что-то другое, выбрать
-         его было невозможно. Теперь есть поиск по всей базе. */
-      '<div class="gmd-h4" style="margin-top:14px">Не нашёл в списке? Найди по названию</div>' +
-      '<div class="field"><input id="gmdPhotoQ" placeholder="творог, рис, курица, банан…" autocomplete="off" aria-label="Поиск блюда по названию"></div>' +
-      '<div class="list" id="gmdPhotoSearch" style="max-height:40vh"></div>';
+      /* Ручной поиск — резервный путь, а не основной. Он нужен только если
+         автоопределение не сработало (нет сети, незнакомое блюдо). Поэтому
+         блок свёрнут и раскрывается по кнопке. */
+      '<details class="gmd-photo-manual" id="gmdPhotoManual">' +
+        '<summary>Не угадал? Найти блюдо вручную</summary>' +
+        '<div class="field" style="margin-top:9px"><input id="gmdPhotoQ" placeholder="творог, рис, курица, банан…" autocomplete="off" aria-label="Поиск блюда по названию"></div>' +
+        '<div class="list" id="gmdPhotoSearch" style="max-height:40vh"></div>' +
+      '</details>';
     var inp = document.getElementById('gmdPhotoIn');
     if (inp) inp.addEventListener('change', onPhotoChosen);
     var q = document.getElementById('gmdPhotoQ');
@@ -1494,19 +1510,20 @@
     refreshPhotoGuess();
   }
 
-  /* Перерисовывает блок «Что на фото?» с учётом текущего запроса поиска.
-     Вызывается из photoSearch(), чтобы список подсказок и результаты
-     поиска не расходились. */
+  /* Раньше здесь рисовался список «Что на фото?» из 8 блюд текущего режима —
+     то есть приложение перекладывало определение на пользователя. Теперь
+     блок показывает состояние автоопределения: ждём фото / распознаём /
+     результат. Ручной выбор живёт в свёрнутом блоке ниже. */
   function refreshPhotoGuess() {
-    var q = document.getElementById('gmdPhotoQ');
     var res = document.getElementById('gmdPhotoRes');
     if (!res) return;
-    var idx = dishList(q ? q.value : ''), h = '<div class="gmd-h4">Что на фото?</div><div class="gmd-guess">';
-    for (var i = 0; i < idx.length && i < 8; i++) {
-      h += '<button class="gmd-mode" data-gmd="photoPick" data-i="' + idx[i] + '">' + R[idx[i]].e + ' ' + esc(R[idx[i]].n) + '</button>';
-    }
-    h += '</div><div id="gmdPhotoCalc"></div>';
-    res.innerHTML = h;
+    if (res.querySelector('.gmd-ai-result') || res.querySelector('.gmd-ai-status')) return;
+    res.innerHTML = '<div class="gmd-ai-status">' +
+      '<span class="gmd-ai-ico">✨</span>' +
+      '<div><b>Сфотографируй блюдо — определю сам</b>' +
+      '<div class="tiny muted">Приложение распознает продукт на снимке и сразу посчитает калории. ' +
+      'Выбирать вручную не нужно.</div></div></div>' +
+      '<div id="gmdPhotoCalc"></div>';
   }
 
   function onPhotoChosen(ev) {
@@ -1517,12 +1534,9 @@
     fr.onload = function () {
       var prev = document.getElementById('gmdPhotoPrev');
       if (prev) prev.innerHTML = '<img class="gmd-photo" src="' + fr.result + '" alt="Фото блюда">';
-      renderPhotoResult();
-      /* Автоматическое распознавание. Раньше приложение «не понимало»
-         снимок и просило выбрать блюдо вручную. Теперь фото уходит в
-         открытую модель Open Food Facts (YOLO), которая возвращает
-         названия продуктов на снимке, а мы ищем их в своей базе.
-         Требует отдельного согласия — фото это персональные данные. */
+      /* Автоопределение — единственный основной путь. Согласие спрашиваем
+         один раз при первом снимке; после согласия распознавание идёт
+         само, без единого лишнего нажатия. */
       if (netConsent()) { recognizePhoto(f); }
       else { showPhotoAiPrompt(f); }
     };
@@ -1538,11 +1552,11 @@
     var box = document.createElement('div');
     box.className = 'gmd-ai-prompt';
     box.innerHTML =
-      '<div class="gmd-note">✨ <b>Распознать по фото</b> — приложение может определить, что на снимке, через открытую модель Open Food Facts.</div>' +
-      '<div class="tiny muted">Фото будет отправлено на сервер провайдера (world.openfoodfacts.org). Имя, вес и дневник питания не передаются. Согласие можно отозвать в настройках штрихкода.</div>' +
+      '<div class="gmd-note">✨ <b>Определить блюдо по фото</b> — приложение само распознает, что на снимке, через открытую модель Open Food Facts.</div>' +
+      '<div class="tiny muted">Для этого фото будет отправлено на сервер провайдера (world.openfoodfacts.org). Имя, вес и дневник питания не передаются. Согласие можно отозвать в настройках штрихкода.</div>' +
       '<div class="btn-row" style="margin-top:9px">' +
-        '<button class="btn sm primary" data-gmd="photoAiYes">Распознать</button>' +
-        '<button class="btn sm ghost" data-gmd="photoAiNo">Выберу сам</button>' +
+        '<button class="btn sm primary" data-gmd="photoAiYes">Определить по фото</button>' +
+        '<button class="btn sm ghost" data-gmd="photoAiNo">Введу вручную</button>' +
       '</div>';
     res.insertBefore(box, res.firstChild);
     box.addEventListener('click', function (e) {
@@ -1550,7 +1564,13 @@
       if (!b) return;
       var a = b.getAttribute('data-gmd');
       if (a === 'photoAiYes') { setNetConsent(true); recognizePhoto(file); }
-      else if (a === 'photoAiNo') { box.remove(); }
+      else if (a === 'photoAiNo') {
+        box.remove();
+        /* Отказ от сети — не тупик: раскрываем ручной поиск, чтобы человек
+           не искал, куда нажать. */
+        var man = document.getElementById('gmdPhotoManual');
+        if (man) { man.open = true; var q = document.getElementById('gmdPhotoQ'); if (q) q.focus(); }
+      }
     });
   }
 
@@ -1596,8 +1616,9 @@
     var prompt = res.querySelector('.gmd-ai-prompt');
     if (prompt) prompt.remove();
     var status = document.createElement('div');
-    status.className = 'gmd-note';
-    status.textContent = '✨ Смотрю, что на фото…';
+    status.className = 'gmd-ai-status gmd-ai-busy';
+    status.innerHTML = '<span class="gmd-ai-ico">✨</span><div><b>Смотрю, что на фото…</b>' +
+      '<div class="tiny muted">Обычно занимает 2–5 секунд</div></div>';
     res.insertBefore(status, res.firstChild);
 
     var fd = new FormData();
@@ -1620,10 +1641,17 @@
       }
       status.remove();
       if (!names.length) {
+        /* Модель не знает такое блюдо. Не оставляем человека с пустым
+           экраном: раскрываем ручной поиск и ставим в него фокус. */
         var nf = document.createElement('div');
-        nf.className = 'gmd-note';
-        nf.textContent = 'Не удалось уверенно распознать блюдо. Найди его по названию ниже — это быстрее.';
+        nf.className = 'gmd-ai-status';
+        nf.innerHTML = '<span class="gmd-ai-ico">🤔</span><div><b>Не узнал блюдо на снимке</b>' +
+          '<div class="tiny muted">Найди его по названию — я запомню и в следующий раз подскажу.</div></div>';
         res.insertBefore(nf, res.firstChild);
+        var man = document.getElementById('gmdPhotoManual');
+        if (man) man.open = true;
+        var q = document.getElementById('gmdPhotoQ');
+        if (q) q.focus();
         return;
       }
       renderAiMatches(res, names);
@@ -1631,60 +1659,79 @@
       if (timer) clearTimeout(timer);
       status.remove();
       var er = document.createElement('div');
-      er.className = 'gmd-note';
-      er.textContent = 'Распознавание недоступно (нет сети или сервис не ответил). Найди блюдо по названию ниже.';
+      er.className = 'gmd-ai-status';
+      er.innerHTML = '<span class="gmd-ai-ico">📡</span><div><b>Распознавание недоступно</b>' +
+        '<div class="tiny muted">Нет сети или сервис не ответил. Найди блюдо по названию — это займёт пару секунд.</div></div>';
       res.insertBefore(er, res.firstChild);
+      var man2 = document.getElementById('gmdPhotoManual');
+      if (man2) man2.open = true;
     });
   }
 
-  /* Ищет распознанные названия в локальной базе и показывает совпадения
-     кнопками — пользователю остаётся только указать вес. */
+  /* Ищет распознанные названия в локальной базе.
+     Главное изменение: лучшее совпадение НЕ предлагается кнопкой, а сразу
+     открывается калькулятором с готовыми калориями. Пользователю остаётся
+     поправить вес и нажать «Добавить». Остальные варианты — ниже, на случай
+     если модель ошиблась. */
   function renderAiMatches(res, names) {
-    var h = '<div class="gmd-h4">✨ Похоже, на фото</div><div class="gmd-guess">';
-    var found = 0, used = {};
-    for (var ni = 0; ni < names.length; ni++) {
-      var idx = dishList(names[ni]);
-      for (var i = 0; i < idx.length && i < 3; i++) {
+    var found = [], used = {}, ni, i, idx;
+    for (ni = 0; ni < names.length; ni++) {
+      idx = dishList(names[ni]);
+      for (i = 0; i < idx.length && i < 3; i++) {
         if (used[idx[i]]) continue;
         used[idx[i]] = 1;
-        found++;
-        h += '<button class="gmd-mode" data-gmd="photoPick" data-i="' + idx[i] + '">' +
-          R[idx[i]].e + ' ' + esc(R[idx[i]].n) + '</button>';
+        found.push(idx[i]);
       }
     }
-    h += '</div>';
-    if (!found) {
-      h = '<div class="gmd-note">Распознано: <b>' + esc(names.join(', ')) + '</b>. В базе такого блюда нет — найди похожее по названию ниже.</div>';
+    if (!found.length) {
+      var nf = document.createElement('div');
+      nf.className = 'gmd-ai-status';
+      nf.innerHTML = '<span class="gmd-ai-ico">🤔</span><div><b>Распознано: ' + esc(names.join(', ')) + '</b>' +
+        '<div class="tiny muted">Такого блюда нет в базе. Найди похожее по названию.</div></div>';
+      res.insertBefore(nf, res.firstChild);
+      var man = document.getElementById('gmdPhotoManual');
+      if (man) man.open = true;
+      return;
     }
+
     var box = document.createElement('div');
-    box.innerHTML = h + '<div id="gmdPhotoCalc"></div>';
+    box.className = 'gmd-ai-result';
+    var head = '<div class="gmd-ai-status gmd-ai-ok">' +
+      '<span class="gmd-ai-ico">✅</span><div><b>Определил: ' + esc(R[found[0]].n) + '</b>' +
+      '<div class="tiny muted">Проверь вес порции и добавь в дневник. Если не то — выбери другой вариант ниже.</div></div></div>';
+    var alts = '';
+    if (found.length > 1) {
+      alts = '<div class="gmd-h4" style="margin-top:12px">Другие варианты</div><div class="gmd-guess">';
+      for (i = 1; i < found.length && i < 7; i++) {
+        alts += '<button class="gmd-mode" data-gmd="photoPick" data-i="' + found[i] + '">' +
+          R[found[i]].e + ' ' + esc(R[found[i]].n) + '</button>';
+      }
+      alts += '</div>';
+    }
+    box.innerHTML = head + '<div id="gmdPhotoCalc"></div>' + alts;
     res.insertBefore(box, res.firstChild);
+    /* Сразу открываем калькулятор лучшего совпадения — никакого выбора. */
+    photoPick(found[0]);
   }
 
-  function renderPhotoResult() {
-    var box = document.getElementById('gmdPhotoRes');
-    if (!box) return;
-    var idx = dishList(''), h = '<div class="gmd-h4">Что на фото?</div><div class="gmd-guess">';
-    for (var i = 0; i < idx.length && i < 8; i++) {
-      h += '<button class="gmd-mode" data-gmd="photoPick" data-i="' + idx[i] + '">' + R[idx[i]].e + ' ' + esc(R[idx[i]].n) + '</button>';
-    }
-    h += '</div><div id="gmdPhotoCalc"></div>';
-    box.innerHTML = h;
-  }
+  /* renderPhotoResult() удалена: она рисовала список «Что на фото?» из 8 блюд
+     режима, то есть заставляла пользователя выбирать вручную. Теперь блок
+     результата создаёт refreshPhotoGuess() (состояние) и renderAiMatches()
+     (результат распознавания). */
 
   function photoPick(i) {
     var r = R[i];
     if (!r) return;
     var box = document.getElementById('gmdPhotoCalc');
     if (!box) {
-      /* Пользователь мог выбрать блюдо из поиска, когда блок результата
-         ещё не отрисован (фото не загружено). Создаём контейнер сами,
-         иначе клик по кнопке поиска молча ничего не делал. */
+      /* Блюдо выбрано из ручного поиска, когда блок результата ещё не
+         отрисован (фото не загружено). Создаём контейнер, НЕ стирая
+         остальную разметку — иначе пропадал бы блок распознавания. */
       var res = document.getElementById('gmdPhotoRes');
       if (!res) return;
-      res.innerHTML = '<div id="gmdPhotoCalc"></div>';
-      box = document.getElementById('gmdPhotoCalc');
-      if (!box) return;
+      box = document.createElement('div');
+      box.id = 'gmdPhotoCalc';
+      res.appendChild(box);
     }
     box.innerHTML =
       '<div class="gmd-h4">' + r.e + ' ' + esc(r.n) + '</div>' +
