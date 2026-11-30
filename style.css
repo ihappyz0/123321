@@ -230,19 +230,22 @@
   bottom: 0;
   z-index: 50;
   pointer-events: auto;
-  background: rgba(255, 255, 255, 0.86) !important;
+  /* Фон берём из токена темы: раньше здесь был жёсткий белый с !important,
+     из-за чего в тёмной теме панель оставалась белой. */
+  background: var(--bg-elev);
   -webkit-backdrop-filter: saturate(180%) blur(24px);
   backdrop-filter: saturate(180%) blur(24px);
   border-top: 1px solid var(--line) !important;
   box-shadow: 0 -6px 26px rgba(2, 132, 199, 0.1);
-  padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  /* ВАЖНО: нижний отступ панели задаётся ТОЛЬКО в design-system.css
+     через токен --nav-pad-b. Здесь padding-bottom не дублируем —
+     иначе три разных значения (style.css / mobile-ui.css / design-system.css)
+     перебивали друг друга и высота панели «прыгала» при смене темы. */
 }
 
 #appShell .tb-btn {
   color: var(--muted-2);
   border-radius: 14px;
-  min-width: 44px;
-  min-height: 44px;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   pointer-events: auto;
