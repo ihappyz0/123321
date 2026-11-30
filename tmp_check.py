@@ -1,25 +1,20 @@
-import io
+import io, re
 
-for f in ['index.html', 'gym-ui.js', 'sw.js', 'style.css']:
-    s = io.open(f, encoding='utf-8').read()
-    print(f,
-          'braces', s.count('{') - s.count('}'),
-          'parens', s.count('(') - s.count(')'),
-          'divs', s.count('<div') - s.count('</div>'))
-
-# проверка новых элементов
-h = io.open('index.html', encoding='utf-8').read()
-for needle in ['gmPrivacyModal', 'gmPrivacyClose', 'gmOfflineBadge',
-               'gmOpenPrivacy', 'gmClosePrivacy', 'data-gm-privacy',
-               'safe-area-inset-left', 'safe-area-inset-right']:
-    print(needle, h.count(needle))
-
-g = io.open('gym-ui.js', encoding='utf-8').read()
-print('gym-ui data-gm-privacy', g.count('data-gm-privacy'))
-
-w = io.open('sw.js', encoding='utf-8').read()
-print('sw version', 'gymmind-v13' in w, 'allSettled', 'allSettled' in w)
-for a in ['gym-ui.js', 'gym-settings.js', 'collections.js', 'video-library.js',
-          'diet-modes.js', 'diet-mode-sync.js', 'gym-programs.js',
-          'gym-timers.js', 'gym-analytics.js']:
-    print('precache', a, a in w)
+s = io.open('index.html', encoding='utf-8').read()
+m = re.search(r'<style[^>]*>(.*?)</style>', s, re.S)
+while m:
+    body = m.group(1)
+    if body.count('{') != body.count('}'):
+        start = s[:m.start()].count('\n') + 1
+        # идём по строкам блока и считаем накопленный баланс
+        lines = body.split('\n')
+        bal = 0
+        for i, line in enumerate(lines):
+            bal += line.count('{') - line.count('}')
+            if bal < 0:
+                print('negative at block line', start + i, ':', line[:120])
+        print('final balance', bal, 'block starts at', start)
+        # последние 300 символов блока
+        print('TAIL:', repr(body[-300:]))
+        break
+    m = re.search(r'<style[^>]*>(.*?)</style>', s[m.end():], re.S)
