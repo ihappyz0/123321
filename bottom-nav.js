@@ -217,20 +217,56 @@
     return fab;
   }
 
-  /* ---------- Публикация высоты панели в CSS ---------- */
+  /* ---------- Публикация высоты панели в CSS ----------
+     Считаем высоту по offsetHeight самой панели. FAB приподнят через
+     margin-top (а не transform), поэтому его «выступ» в offsetHeight
+     не попадает — панель меряется ровно по своей кромке.
+     Дополнительно страхуемся: если FAB всё же вылез за верхнюю границу
+     (старая сборка с translateY), вычитаем этот выступ. */
   function publishHeight() {
     var bar = document.getElementById('tabBar');
     if (!bar) return;
-    var h = Math.round(bar.getBoundingClientRect().height) || 64;
+
+    var h = Math.round(bar.offsetHeight);
+    if (!h) h = Math.round(bar.getBoundingClientRect().height);
+    if (!h) h = 64;
+
+    /* Выступ FAB над панелью (может быть отрицательным — это норма) */
+    if (fab && fab.isConnected) {
+      var barTop = bar.getBoundingClientRect().top;
+      var fabTop = fab.getBoundingClientRect().top;
+      var overhang = Math.round(barTop - fabTop);
+      if (overhang > 0) h = Math.max(0, h - overhang);
+    }
+
     document.documentElement.style.setProperty('--nav-h', h + 'px');
+    /* Дублируем в #appShell — часть стилей читает токен из его скоупа */
+    var shell = document.getElementById('appShell');
+    if (shell) shell.style.setProperty('--nav-h', h + 'px');
+  }
+
+  /* Пересчёт по факту изменения размеров панели (шрифт, тема, safe-area) */
+  function watchHeight() {
+    var bar = document.getElementById('tabBar');
+    if (!bar || typeof global.ResizeObserver !== 'function') return;
+    try {
+      var ro = new global.ResizeObserver(function () { publishHeight(); });
+      ro.observe(bar);
+    } catch (e) { /* не критично */ }
   }
 
   function init() {
     ensureFab();
     publishHeight();
+    watchHeight();
+    /* Шрифты могут догрузиться позже — пересчитываем после готовности */
+    if (document.fonts && typeof document.fonts.ready === 'object') {
+      document.fonts.ready.then(publishHeight).catch(function () {});
+    }
     global.addEventListener('resize', publishHeight);
     global.addEventListener('orientationchange', function () {
       global.setTimeout(publishHeight, 120);
+      global.setTimeout(publishHeight, 400);
     });
     /* Пересчёт после смены темы/шрифта. */
     global.addEventListener('gm:themechange', function () {
