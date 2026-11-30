@@ -369,9 +369,9 @@
         '</div>' +
       '</div>' +
       '<div class="gmd-strip gmd-strip-macro">' +
-        '<div class="gmd-cell macro"><span>Белки</span><b id="gmdPv">—</b><em>граммы</em><div class="gmd-mb"><i id="gmdPb"></i></div></div>' +
-        '<div class="gmd-cell macro"><span>Жиры</span><b id="gmdFv">—</b><em>граммы</em><div class="gmd-mb"><i id="gmdFb"></i></div></div>' +
-        '<div class="gmd-cell macro"><span>Углеводы</span><b id="gmdCv">—</b><em>граммы</em><div class="gmd-mb"><i id="gmdCb"></i></div></div>' +
+        '<div class="gmd-cell macro"><span>Белки</span><b id="gmdPv">—</b><div class="gmd-mb"><i id="gmdPb"></i></div></div>' +
+        '<div class="gmd-cell macro"><span>Жиры</span><b id="gmdFv">—</b><div class="gmd-mb"><i id="gmdFb"></i></div></div>' +
+        '<div class="gmd-cell macro"><span>Углеводы</span><b id="gmdCv">—</b><div class="gmd-mb"><i id="gmdCb"></i></div></div>' +
       '</div>' +
       '<div class="gmd-advice">' +
         '<details class="gmd-acc" id="gmdAccTips">' +
@@ -438,8 +438,7 @@
     '</div>';
 
   var CSS =
-    '.gmd-host{display:flex;flex-direction:column;gap:16px;margin-bottom:16px}' +
-    '.gmd-modes{position:relative;margin:0}' +
+    '.gmd-host{display:flex;flex-direction:column;gap:16px;margin-bottom:16px}' +    '.gmd-modes{position:relative;margin:0}' +
     '.gmd-mode-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid rgba(139,92,246,.55);background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(45,212,191,.2));border-radius:14px;padding:12px 14px;cursor:pointer;color:#e8eefc;font-family:inherit;font-size:13px;font-weight:700;transition:.2s;box-shadow:0 8px 22px rgba(139,92,246,.22)}' +
     '.gmd-mode-trigger:hover{transform:translateY(-1px)}' +
     '.gmd-mode-trigger .gmd-mt-left{display:flex;align-items:center;gap:8px}' +
@@ -475,20 +474,27 @@
        `align-content:start` — страховка: если контейнер когда-нибудь
        окажется выше своего содержимого, ряды прижмутся к верху, а не
        распределятся по высоте. */
-    '#appShell .gmd-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;align-items:start;gap:0;margin:0 0 8px;padding:8px 6px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}' +
-    '#appShell .gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;align-items:start;gap:0;margin:0;padding:8px 6px}' +
+    '#appShell .gmd-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;align-items:stretch;gap:0;margin:0 0 8px;padding:8px 6px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}' +
+    /* Лента БЖУ: margin:0 — нижний отступ задаёт только .gmd-advice.
+       Два отступа подряд (8px + 12px) давали двойную полосу. */
+    '#appShell .gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;align-items:stretch;gap:0;margin:0;padding:8px 6px}' +
     /* Ячейка: подпись / значение / единица / шкала.
        justify-content:flex-start — контент идёт сверху вниз без
        распределения свободного места. Шкала отделена фиксированным
        margin-top, поэтому во всех ячейках она стоит на одном уровне.
        padding:0 10px даёт равные внутренние отступы у всех ячеек,
        поэтому левый край первой совпадает с краем карточки. */
-    '#appShell .gmd-cell{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;align-self:start;gap:0;min-width:0;overflow:hidden;padding:0 10px;text-align:left}' +
+    '#appShell .gmd-cell{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0;overflow:hidden;padding:0 10px;text-align:left}' +
     /* Подпись: строго в одну строку. Перенос по слогам рвал «УГЛЕВОДЫ»
        на «УГЛЕ / ВОД / Ы» — на Pro Max это выглядело как обрезанный текст.
        letter-spacing:0 даёт запас по ширине. */
     '#appShell .gmd-cell>span{display:block;font-size:9px;font-weight:700;color:#8b9ab5;text-transform:uppercase;letter-spacing:0;line-height:1.1;margin:0 0 2px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:keep-all}' +
     '#appShell .gmd-cell>b{display:block;font-size:17px;font-weight:800;letter-spacing:-.4px;line-height:1.15;margin:0;text-align:left;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,#c4b5fd,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:keep-all}' +
+    /* Значение в ячейке — флекс-элемент, который забирает всё свободное
+       место по вертикали. Благодаря этому шкала .gmd-mb прижимается к
+       низу ячейки и во ВСЕХ ячейках ленты стоит на одной горизонтали —
+       независимо от того, есть ли под цифрой строка <em>. */
+    '#appShell .gmd-cell>b,#appShell .gmd-progress-cap{flex:1 1 auto}' +
     '#appShell .gmd-cell>em{display:block;font-style:normal;font-size:8.5px;font-weight:700;color:#6b7a94;letter-spacing:.3px;line-height:1.1;margin:0;text-align:left;white-space:nowrap}' +
     '#appShell .gmd-cell.amber>b{background:linear-gradient(135deg,#fde68a,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}' +
     '#appShell .gmd-cell.pink>b{background:linear-gradient(135deg,#f9a8d4,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}' +
@@ -504,20 +510,22 @@
     /* Ячейки БЖУ: значение и мини-полоса.
        У калорий и у БЖУ по 3 строки текста (подпись/значение/единица),
        поэтому при одинаковом margin-top шкалы встают на одну линию. */
-    '#appShell .gmd-cell.macro>b{font-size:12.5px;letter-spacing:-.1px;background:none;-webkit-text-fill-color:#dbe4f5;color:#dbe4f5;white-space:nowrap}' +
+    '#appShell .gmd-cell.macro>b{font-size:12.5px;letter-spacing:-.1px;background:none;-webkit-text-fill-color:#dbe4f5;color:#dbe4f5;white-space:nowrap;line-height:1.2}' +
     '#appShell .gmd-cell.macro{padding-top:0}' +
     /* Верхняя лента калорий: у ячейки «Прогресс» нет строки <em>, поэтому
        она ниже остальных. min-height выравнивает все четыре ячейки по
        высоте самой высокой — иначе строка сетки подстраивалась под
        «Прогресс» и над текстом оставалась пустая полоса. */
-    '#appShell .gmd-strip:not(.gmd-strip-macro) .gmd-cell{min-height:44px}' +
+    '#appShell .gmd-strip:not(.gmd-strip-macro) .gmd-cell{min-height:46px}' +
     /* Лента БЖУ — последний блок карточки перед аккордеоном. Нижний
        margin у неё давал пустую полосу под шкалами. */
     '#appShell .gmd-strip.gmd-strip-macro{margin-bottom:0}' +
     /* --- аккордеон советов: свёрнут по умолчанию, экономит экран ---
        Отступ СВЕРХУ обязателен: без него «Советы по режиму» прилипали
        к шкалам БЖУ и карточка читалась как один слипшийся блок.
-       Отступ СНИЗУ не нужен: ниже идёт .btn-row со своим margin-top. */
+       Отступ СНИЗУ не нужен: ниже идёт .btn-row со своим margin-top.
+       margin записан короткой формой — исключает накопление отступов
+       от браузерных дефолтов у <details>. */
     '.gmd-advice{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}' +
     '.gmd-acc{background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.22);border-radius:13px;overflow:hidden;transition:border-color .2s,background .2s}' +
     '.gmd-acc[open]{background:rgba(45,212,191,.09);border-color:rgba(45,212,191,.38)}' +
@@ -539,6 +547,9 @@
     /* Заголовок карточки: убираем дефолтный margin-bottom:14px из
        style.css — он давал лишнюю пустую полосу над лентой калорий. */
     '#appShell .gmd-card>h3{margin:0 0 8px}' +
+    /* Карточка режима: убираем лишний воздух сверху. padding:15px из
+       style.css + margin заголовка давали двойной отступ над лентой. */
+    '#appShell .gmd-card{padding-top:14px}' +
     '.gmd-head-row .gmd-modes{flex:1 1 auto;min-width:0;margin:0}' +
     '.gmd-mode-trigger{padding:9px 11px;font-size:12.5px;border-radius:12px;box-shadow:0 4px 14px rgba(139,92,246,.18)}' +
     '.gmd-mode-trigger .gmd-mt-left b{font-size:14px}' +
@@ -555,9 +566,9 @@
     '@media(max-width:400px){' +
       /* 2×2: между рядами нужен вертикальный зазор — задаём его
          row-gap, а горизонтальные отступы остаются у ячеек. */
-      '#appShell .gmd-strip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;padding:8px 6px}' +
+      '#appShell .gmd-strip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px;padding:8px 6px}' +
       '#appShell .gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:0}' +
-      /* В режиме 2×2 ячейки стоят в двух рядах — min-height:44px из
+      /* В режиме 2×2 ячейки стоят в двух рядах — min-height:46px из
          десктопного правила растягивал каждый ряд и добавлял воздух.
          Здесь высоту задаёт контент. */
       '#appShell .gmd-strip:not(.gmd-strip-macro) .gmd-cell{min-height:0}' +
@@ -566,15 +577,17 @@
       '#appShell .gmd-progress-cap{font-size:16px}' +
       '#appShell .gmd-cell.macro>b{font-size:11.5px}' +
       '#appShell .gmd-cell>span{font-size:8.5px}' +
+      '#appShell .gmd-mb{margin-top:5px}' +
     '}' +
     '@media(max-width:340px){' +
-      '#appShell .gmd-strip{padding:7px 5px;row-gap:10px}' +
+      '#appShell .gmd-strip{padding:7px 5px;row-gap:8px}' +
       '#appShell .gmd-cell{padding:0 8px}' +
       '#appShell .gmd-cell>b{font-size:15px}' +
       '#appShell .gmd-progress-cap{font-size:15px}' +
       '#appShell .gmd-cell.macro>b{font-size:10.5px}' +
       '#appShell .gmd-cell>span{font-size:8px}' +
       '#appShell .gmd-cell>em{font-size:8px}' +
+      '#appShell .gmd-mb{margin-top:4px}' +
     '}' +
     '.gmd-form{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}' +
     '.gmd-hint{margin-top:12px;font-size:12px;line-height:1.65;color:#c9d5ec;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.24);border-radius:14px;padding:11px 13px}' +
@@ -772,6 +785,9 @@
     document.getElementById('gmdBar').style.width = pct + '%';
     var cap = document.getElementById('gmdBarCap');
     if (cap) cap.textContent = pct + '%';
+    /* БЖУ: «съедено / цель г» одной строкой. Строка <em> с подписью
+       «граммы» убрана — единица измерения уже есть в самом значении,
+       а лишняя строка ломала вертикальный ритм лент. */
     document.getElementById('gmdPv').textContent = Math.round(eat.p) + ' / ' + tg.p + ' г';
     document.getElementById('gmdFv').textContent = Math.round(eat.f) + ' / ' + tg.f + ' г';
     document.getElementById('gmdCv').textContent = Math.round(eat.c) + ' / ' + tg.c + ' г';
