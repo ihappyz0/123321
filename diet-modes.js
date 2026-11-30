@@ -187,14 +187,24 @@
   (function mergeFoodDB() {
     var extra = (typeof window !== 'undefined' && window.GM && window.GM.foodDB) || null;
     if (!extra || !extra.length) return;
-    var seen = {}, i, key;
-    for (i = 0; i < R.length; i++) seen[normKey(R[i].n)] = true;
+    var seen = {}, i, key, merged = [];
+    /* Сначала рецепты (у них есть состав и шаги), затем продукты из базы.
+       Дубликаты по нормализованному названию отбрасываются, поэтому одна и
+       та же позиция не появляется в поиске дважды. */
+    for (i = 0; i < R.length; i++) {
+      key = normKey(R[i].n);
+      if (!key || seen[key]) continue;
+      seen[key] = true;
+      merged.push(R[i]);
+    }
     for (i = 0; i < extra.length; i++) {
       key = normKey(extra[i].n);
       if (!key || seen[key]) continue;
       seen[key] = true;
-      R.push(extra[i]);
+      merged.push(extra[i]);
     }
+    R.length = 0;
+    for (i = 0; i < merged.length; i++) R.push(merged[i]);
     function normKey(s) {
       return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^0-9a-zа-я]+/g, '');
     }
