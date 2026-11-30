@@ -1040,12 +1040,14 @@
   function renderSearchPane(focus) {
     var box = document.getElementById('gmdQuickBody');
     if (!box) return;
+    /* Список блюд под полем поиска скрыт по требованию: остаётся только
+       строка ввода. Как только пользователь начинает печатать, результаты
+       появляются — так панель не занимает пол-экрана готовым каталогом. */
     box.innerHTML =
       '<div class="field" style="margin-top:4px"><label>Поиск по блюдам</label>' +
       '<input id="gmdSearch" placeholder="творог, курица, овсянка…" autocomplete="off"></div>' +
       '<div class="gmd-note">Впиши вес порции в граммах — калории и БЖУ пересчитаются от базы.</div>' +
-      '<div id="gmdSearchList" class="list" style="max-height:46vh;margin-top:8px"></div>';
-    fillSearchList('');
+      '<div id="gmdSearchList" class="list" style="max-height:46vh;margin-top:8px" hidden></div>';
     var inp = document.getElementById('gmdSearch');
     if (inp) {
       inp.addEventListener('input', function () { fillSearchList(this.value); });
@@ -1056,6 +1058,14 @@
   function fillSearchList(q) {
     var box = document.getElementById('gmdSearchList');
     if (!box) return;
+    /* Пустой запрос — список не показываем вовсе (каталог блюд скрыт).
+       Как только в поле появился текст, контейнер раскрывается. */
+    if (!String(q || '').trim()) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    box.hidden = false;
     var idx = dishList(q), h = '';
     for (var i = 0; i < idx.length && i < 14; i++) {
       var r = R[idx[i]];
@@ -1072,6 +1082,7 @@
       '</div>';
     }
     box.innerHTML = h || '<div class="empty">Ничего не нашлось — открой вкладку «Вручную».</div>';
+    box.hidden = false;
   }
 
   /* ---------- ВКЛАДКА «ФОТО БЛЮДА» ---------- */
