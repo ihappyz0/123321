@@ -172,29 +172,30 @@
     cardio: 'Кардио'
   };
 
-  function focusChips(focus) {
+  /* Чипы групп мышц. inline=true — без обёртки, чтобы вписать в строку метрик. */
+  function focusChips(focus, inline) {
     focus = focus || [];
     if (!focus.length) return '';
-    var h = '<div class="gtc-focus">';
+    var h = '';
     focus.forEach(function (k) {
       var label = FOCUS_LABELS[k] || k;
       h += '<span class="gtc-focus-chip">' + esc(label) + '</span>';
     });
-    return h + '</div>';
+    return inline ? h : '<div class="gtc-focus">' + h + '</div>';
   }
 
   /* Кольцо недели: сколько тренировок закрыто из цели. */
   function weekRing(count, target) {
     target = Math.max(1, Number(target) || 4);
     var pct = Math.max(0, Math.min(1, count / target));
-    var r = 20;
+    var r = 15;
     var c = 2 * Math.PI * r;
     var off = c * (1 - pct);
     return '<div class="gtc-ring" role="img" aria-label="' + count + ' из ' + target + ' тренировок за неделю">' +
-      '<svg viewBox="0 0 52 52" aria-hidden="true">' +
-      '<circle cx="26" cy="26" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="5"/>' +
-      '<circle cx="26" cy="26" r="' + r + '" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" ' +
-      'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 26 26)"/>' +
+      '<svg viewBox="0 0 40 40" aria-hidden="true">' +
+      '<circle cx="20" cy="20" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="4"/>' +
+      '<circle cx="20" cy="20" r="' + r + '" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" ' +
+      'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 20 20)"/>' +
       '</svg>' +
       '<b>' + count + '<i>/' + target + '</i></b>' +
       '</div>';
@@ -217,10 +218,10 @@
         '<span class="gtc-kicker is-live">● Идёт тренировка</span>' +
         weekRing(weekCount, target) +
         '</div>' +
-        '<h3>' + esc(active.title || 'Активная тренировка') + '</h3>' +
+        '<div class="gtc-title">' + esc(active.title || 'Активная тренировка') + '</div>' +
         '<div class="gtc-meta">' +
-        '<span>🏋 ' + (active.exercises || []).length + ' упражнений</span>' +
-        (startedAt ? '<span>⏱ старт в ' + esc(startedAt) + '</span>' : '') +
+        '<span>🏋 ' + (active.exercises || []).length + ' упр.</span>' +
+        (startedAt ? '<span>⏱ ' + esc(startedAt) + '</span>' : '') +
         '</div>' +
         '<div class="gtc-actions">' +
         '<button class="btn" onclick="GM.ui.openWorkoutTab(\'active\')">▶ Продолжить</button>' +
@@ -239,7 +240,7 @@
         '<span class="gtc-kicker is-rest">☾ День отдыха</span>' +
         weekRing(weekCount, target) +
         '</div>' +
-        '<h3>' + esc(tw.title || 'Восстановление') + '</h3>' +
+        '<div class="gtc-title">' + esc(tw.title || 'Восстановление') + '</div>' +
         '<div class="gtc-meta">' +
         '<span>💤 Сон и лёгкая активность</span>' +
         '<span>🚶 Прогулка 20–30 мин</span>' +
@@ -258,12 +259,12 @@
       '</span>' +
       weekRing(weekCount, target) +
       '</div>' +
-      '<h3>' + esc(tw.title) + '</h3>' +
+      '<div class="gtc-title">' + esc(tw.title) + '</div>' +
       '<div class="gtc-meta">' +
       '<span>⏱ ~' + tw.minutes + ' мин</span>' +
-      '<span>🏋 ' + tw.exercises.length + ' упражнений</span>' +
+      '<span>🏋 ' + tw.exercises.length + ' упр.</span>' +
+      focusChips(tw.focus, true) +
       '</div>' +
-      focusChips(tw.focus) +
       '<div class="gtc-actions">' +
       '<button class="btn" onclick="GM.ui.startToday()">▶ Начать</button>' +
       '<button class="btn ghost" onclick="GM.ui.openWorkoutTab(\'programs\')">Программы</button>' +
