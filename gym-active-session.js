@@ -161,29 +161,41 @@
   }
 
   /* ---------- демо-анимация упражнения ----------
-     Библиотека упражнений не содержит GIF, поэтому рисуем схематичную
-     SVG-анимацию по типу движения. Это не «заглушка»: анимация реально
-     показывает траекторию (жим — вертикально, тяга — к себе, присед —
-     вниз-вверх, кардио — вращение). */
+     Библиотека упражнений не содержит GIF, поэтому рисуем реалистичную
+     SVG-сцену: видно, на чём лежит/стоит человек (скамья, коврик, пол,
+     стойка), что он держит (штанга, гантели, рукоять блока, турник)
+     и как именно движется снаряд.
+
+     Каждая сцена — это «поза A» и «поза B», между которыми CSS
+     интерполирует через transform. Сцена собирается из частей:
+       • опора  — скамья / коврик / пол / стойка / рама блока
+       • тело   — голова, корпус, руки, ноги (поза зависит от движения)
+       • снаряд — штанга с блинами, гантели, рукоять, перекладина
+
+     Позы описаны в координатах viewBox 0 0 200 150, земля на y=132. */
 
   var DEMO_KIND = {
-    press: { label: 'Жим', hint: 'Выжимайте снаряд по дуге от груди вверх' },
-    pull: { label: 'Тяга', hint: 'Тяните снаряд к корпусу, локти вдоль тела' },
-    squat: { label: 'Присед', hint: 'Таз назад, колени по линии стоп' },
-    hinge: { label: 'Наклон', hint: 'Таз назад, спина прямая' },
-    curl: { label: 'Сгибание', hint: 'Сгибайте руку без раскачки корпуса' },
-    core: { label: 'Корпус', hint: 'Держите поясницу прижатой' },
-    cardio: { label: 'Кардио', hint: 'Ровный ритм, дыхание не задерживайте' }
+    bench:   { label: 'Жим лёжа',      hint: 'Лягте на скамью, лопатки сведены, гриф над грудью' },
+    press:   { label: 'Жим',           hint: 'Выжимайте снаряд по дуге от груди вверх' },
+    pull:    { label: 'Тяга',          hint: 'Тяните снаряд к корпусу, локти вдоль тела' },
+    pulldown:{ label: 'Тяга сверху',   hint: 'Тяните перекладину к груди, не раскачивайтесь' },
+    squat:   { label: 'Присед',        hint: 'Таз назад, колени по линии стоп' },
+    hinge:   { label: 'Наклон',        hint: 'Таз назад, спина прямая' },
+    curl:    { label: 'Сгибание',      hint: 'Сгибайте руку без раскачки корпуса' },
+    core:    { label: 'Корпус',        hint: 'Держите поясницу прижатой' },
+    cardio:  { label: 'Кардио',        hint: 'Ровный ритм, дыхание не задерживайте' }
   };
 
   /* Определяем тип движения по названию и мышцам упражнения. */
   function demoKind(ex) {
     var n = String(ex.name || '').toLowerCase();
     var m = (ex.muscles || []).join(' ').toLowerCase();
+    if (/жим лёжа|жим лежа|bench|жим гантел.*лёж|разводк|разведен.*лёж|fly/.test(n)) return 'bench';
     if (/присед|приседа|выпад|гоблет|squat|lunge/.test(n)) return 'squat';
-    if (/становая|румын|наклон|тяга в наклоне|hinge|deadlift|good ?morning/.test(n)) return 'hinge';
-    if (/жим|отжиман|брусь|разведен|разводк|press|push|dip|fly/.test(n)) return 'press';
-    if (/тяга|подтягиван|блок|гребл|pull|row|pulldown/.test(n)) return 'pull';
+    if (/становая|румын|наклон|hinge|deadlift|good ?morning/.test(n)) return 'hinge';
+    if (/подтягиван|верхн.*блок|тяга сверху|pulldown|pull-?up|chin-?up/.test(n)) return 'pulldown';
+    if (/жим|отжиман|брусь|press|push|dip/.test(n)) return 'press';
+    if (/тяга|блок|гребл|pull|row/.test(n)) return 'pull';
     if (/бицепс|сгибан|curl|трицепс|разгибан|extension/.test(n)) return 'curl';
     if (/планк|скручиван|пресс|корпус|plank|crunch|abs|подъ[её]м ног/.test(n)) return 'core';
     if (/бег|вело|скакалк|эллипс|кардио|run|bike|jump|cardio|ходьб/.test(n)) return 'cardio';
@@ -193,70 +205,154 @@
     return 'press';
   }
 
-  /* SVG-сцена: фигура + снаряд, анимируется CSS-классом по типу. */
-  function demoScene(kind) {
-    var body =
-      '<g class="gmas-demo-body">' +
-        '<circle class="gmas-demo-head" cx="60" cy="26" r="9"></circle>' +
-        '<path class="gmas-demo-torso" d="M60 36 L60 68"></path>' +
-        '<path class="gmas-demo-leg" d="M60 68 L48 96"></path>' +
-        '<path class="gmas-demo-leg" d="M60 68 L72 96"></path>' +
+  /* --- части сцены --- */
+
+  /* Скамья: сиденье + стойки. Опора для жима лёжа. */
+  function partBench() {
+    return '<g class="gmas-demo-bench">' +
+      '<rect x="46" y="86" width="108" height="9" rx="4"></rect>' +
+      '<rect x="58" y="95" width="7" height="37" rx="3"></rect>' +
+      '<rect x="134" y="95" width="7" height="37" rx="3"></rect>' +
+      '<rect x="52" y="128" width="19" height="5" rx="2.5"></rect>' +
+      '<rect x="128" y="128" width="19" height="5" rx="2.5"></rect>' +
       '</g>';
+  }
 
-    var arms, gear;
+  /* Стойки для штанги (присед). */
+  function partRack() {
+    return '<g class="gmas-demo-rack">' +
+      '<rect x="26" y="52" width="6" height="80" rx="3"></rect>' +
+      '<rect x="168" y="52" width="6" height="80" rx="3"></rect>' +
+      '<rect x="26" y="52" width="148" height="5" rx="2.5" opacity=".45"></rect>' +
+      '</g>';
+  }
 
-    if (kind === 'press') {
-      arms = '<g class="gmas-demo-arms">' +
-        '<path d="M60 44 L38 44"></path><path d="M60 44 L82 44"></path></g>';
-      gear = '<g class="gmas-demo-gear">' +
-        '<rect x="24" y="38" width="72" height="7" rx="3.5"></rect>' +
-        '<circle cx="24" cy="41.5" r="9"></circle>' +
-        '<circle cx="96" cy="41.5" r="9"></circle></g>';
+  /* Коврик на полу. */
+  function partMat() {
+    return '<g class="gmas-demo-mat">' +
+      '<rect x="24" y="126" width="152" height="8" rx="4"></rect>' +
+      '</g>';
+  }
+
+  /* Рама блока сверху (тяга верхнего блока). */
+  function partFrame() {
+    return '<g class="gmas-demo-frame">' +
+      '<rect x="30" y="14" width="140" height="6" rx="3"></rect>' +
+      '<rect x="30" y="14" width="6" height="118" rx="3"></rect>' +
+      '<rect x="164" y="14" width="6" height="118" rx="3"></rect>' +
+      '</g>';
+  }
+
+  /* Штанга: гриф + блины. cx, cy — центр грифа. */
+  function partBarbell(cx, cy, half) {
+    half = half || 52;
+    return '<g class="gmas-demo-bar" data-cx="' + cx + '" data-cy="' + cy + '">' +
+      '<rect x="' + (cx - half) + '" y="' + (cy - 3) + '" width="' + (half * 2) + '" height="6" rx="3"></rect>' +
+      '<rect x="' + (cx - half) + '" y="' + (cy - 13) + '" width="9" height="26" rx="3"></rect>' +
+      '<rect x="' + (cx + half - 9) + '" y="' + (cy - 13) + '" width="9" height="26" rx="3"></rect>' +
+      '</g>';
+  }
+
+  /* Пара гантелей. */
+  function partDumbbells(cx, cy, spread) {
+    spread = spread || 26;
+    return '<g class="gmas-demo-bar">' +
+      '<rect x="' + (cx - spread - 9) + '" y="' + (cy - 3) + '" width="18" height="6" rx="3"></rect>' +
+      '<rect x="' + (cx + spread - 9) + '" y="' + (cy - 3) + '" width="18" height="6" rx="3"></rect>' +
+      '<rect x="' + (cx - spread - 13) + '" y="' + (cy - 8) + '" width="8" height="16" rx="3"></rect>' +
+      '<rect x="' + (cx + spread + 5) + '" y="' + (cy - 8) + '" width="8" height="16" rx="3"></rect>' +
+      '</g>';
+  }
+
+  /* Перекладина / рукоять блока. */
+  function partHandle(cx, cy, half) {
+    half = half || 34;
+    return '<g class="gmas-demo-bar">' +
+      '<rect x="' + (cx - half) + '" y="' + (cy - 3) + '" width="' + (half * 2) + '" height="6" rx="3"></rect>' +
+      '</g>';
+  }
+
+  /* --- тело ---
+     Каждая поза — набор линий. Классы .gmas-demo-limb для обводки. */
+  function limb(d) { return '<path class="gmas-demo-limb" d="' + d + '"></path>'; }
+  function head(cx, cy) { return '<circle class="gmas-demo-head" cx="' + cx + '" cy="' + cy + '" r="9"></circle>'; }
+
+  /* Стоящая фигура: ноги, корпус, руки. */
+  function bodyStanding(armD) {
+    return '<g class="gmas-demo-body">' +
+      head(100, 44) +
+      limb('M100 53 L100 88') +                 /* корпус */
+      limb('M100 88 L88 128') + limb('M100 88 L112 128') +  /* ноги */
+      '<g class="gmas-demo-arms">' + armD + '</g>' +
+      '</g>';
+  }
+
+  /* Лежащая на скамье фигура (вид сбоку). */
+  function bodyBench(armD) {
+    return '<g class="gmas-demo-body">' +
+      head(56, 78) +
+      limb('M65 80 L128 82') +                  /* корпус вдоль скамьи */
+      limb('M128 82 L146 96 L150 128') +        /* бедро + голень */
+      '<g class="gmas-demo-arms">' + armD + '</g>' +
+      '</g>';
+  }
+
+  /* Фигура на коврике (планка / пресс). */
+  function bodyFloor(armD) {
+    return '<g class="gmas-demo-body">' +
+      head(46, 104) +
+      limb('M55 108 L120 112') +
+      limb('M120 112 L146 122') +
+      '<g class="gmas-demo-arms">' + armD + '</g>' +
+      '</g>';
+  }
+
+  /* Собираем сцену по типу движения. */
+  function demoScene(kind) {
+    var svgOpen = '<svg class="gmas-demo-svg is-' + kind + '" viewBox="0 0 200 150" ' +
+      'role="img" aria-label="Схема выполнения упражнения">';
+    var floor = '<rect class="gmas-demo-floor" x="8" y="132" width="184" height="4" rx="2"></rect>';
+    var out = '';
+
+    if (kind === 'bench') {
+      out = partBench() +
+        bodyBench(limb('M70 82 L96 66') + limb('M96 66 L104 52')) +
+        partBarbell(104, 52, 46);
+    } else if (kind === 'press') {
+      out = bodyStanding(limb('M100 60 L78 58') + limb('M100 60 L122 58')) +
+        partBarbell(100, 58, 50);
     } else if (kind === 'pull') {
-      arms = '<g class="gmas-demo-arms">' +
-        '<path d="M60 44 L40 30"></path><path d="M60 44 L80 30"></path></g>';
-      gear = '<g class="gmas-demo-gear">' +
-        '<rect x="26" y="22" width="68" height="7" rx="3.5"></rect></g>';
+      out = bodyStanding(limb('M100 60 L84 74') + limb('M100 60 L116 74')) +
+        partHandle(100, 74, 30);
+    } else if (kind === 'pulldown') {
+      out = partFrame() +
+        bodyStanding(limb('M100 60 L84 40') + limb('M100 60 L116 40')) +
+        partHandle(100, 40, 34);
     } else if (kind === 'squat') {
-      arms = '<g class="gmas-demo-arms">' +
-        '<path d="M60 44 L42 40"></path><path d="M60 44 L78 40"></path></g>';
-      gear = '<g class="gmas-demo-gear">' +
-        '<rect x="30" y="34" width="60" height="7" rx="3.5"></rect>' +
-        '<circle cx="30" cy="37.5" r="8"></circle>' +
-        '<circle cx="90" cy="37.5" r="8"></circle></g>';
+      out = partRack() +
+        bodyStanding(limb('M100 60 L76 56') + limb('M100 60 L124 56')) +
+        partBarbell(100, 56, 52);
     } else if (kind === 'hinge') {
-      arms = '<g class="gmas-demo-arms">' +
-        '<path d="M60 44 L60 74"></path></g>';
-      gear = '<g class="gmas-demo-gear">' +
-        '<rect x="34" y="72" width="52" height="7" rx="3.5"></rect>' +
-        '<circle cx="34" cy="75.5" r="8"></circle>' +
-        '<circle cx="86" cy="75.5" r="8"></circle></g>';
+      out = bodyStanding(limb('M100 62 L100 92')) +
+        partBarbell(100, 92, 48);
     } else if (kind === 'curl') {
-      arms = '<g class="gmas-demo-arms">' +
-        '<path d="M60 44 L44 62"></path><path d="M60 44 L76 62"></path></g>';
-      gear = '<g class="gmas-demo-gear">' +
-        '<rect x="34" y="58" width="52" height="7" rx="3.5"></rect>' +
-        '<circle cx="34" cy="61.5" r="7"></circle>' +
-        '<circle cx="86" cy="61.5" r="7"></circle></g>';
+      out = bodyStanding(limb('M100 60 L86 84') + limb('M100 60 L114 84')) +
+        partDumbbells(100, 84, 24);
     } else if (kind === 'core') {
-      arms = '<g class="gmas-demo-arms">' +
-        '<path d="M60 44 L40 56"></path><path d="M60 44 L80 56"></path></g>';
-      gear = '<g class="gmas-demo-gear">' +
-        '<rect x="30" y="92" width="60" height="5" rx="2.5"></rect></g>';
+      out = partMat() +
+        bodyFloor(limb('M62 110 L62 126') + limb('M78 110 L78 126')) +
+        '<rect class="gmas-demo-mat" x="24" y="126" width="152" height="8" rx="4"></rect>';
     } else { /* cardio */
-      arms = '<g class="gmas-demo-arms">' +
-        '<path d="M60 44 L40 52"></path><path d="M60 44 L80 52"></path></g>';
-      gear = '<g class="gmas-demo-gear">' +
-        '<circle cx="60" cy="60" r="26" class="gmas-demo-wheel"></circle>' +
-        '<path d="M60 60 L60 40" class="gmas-demo-spoke"></path>' +
-        '<path d="M60 60 L76 70" class="gmas-demo-spoke"></path></g>';
+      out = '<g class="gmas-demo-gear">' +
+        '<circle class="gmas-demo-wheel" cx="100" cy="96" r="34"></circle>' +
+        '<path class="gmas-demo-spoke" d="M100 96 L100 66"></path>' +
+        '<path class="gmas-demo-spoke" d="M100 96 L126 110"></path>' +
+        '<path class="gmas-demo-spoke" d="M100 96 L74 110"></path>' +
+        '</g>' +
+        bodyStanding(limb('M100 60 L78 78') + limb('M100 60 L122 78'));
     }
 
-    return '<svg class="gmas-demo-svg is-' + kind + '" viewBox="0 0 120 110" ' +
-      'role="img" aria-label="Схема выполнения упражнения">' +
-      '<rect class="gmas-demo-floor" x="14" y="97" width="92" height="3" rx="1.5"></rect>' +
-      gear + body + arms +
-      '</svg>';
+    return svgOpen + floor + out + '</svg>';
   }
 
   /* ---------- корень оверлея ---------- */
@@ -381,12 +477,28 @@
     syncPill();
   }
 
+  /* Карточка упражнения из библиотеки: техника, ошибки, описание. */
+  function exInfo(ex) {
+    var rec = null;
+    try {
+      if (GM.exdb && typeof GM.exdb.get === 'function') rec = GM.exdb.get(ex.id);
+    } catch (e) { rec = null; }
+    if (!rec) return null;
+    return {
+      desc: rec.desc || '',
+      technique: (rec.technique || []).slice(0, 6),
+      mistakes: (rec.mistakes || []).slice(0, 4),
+      equip: rec.eq || ''
+    };
+  }
+
   /* Один экран = одно упражнение. */
   function renderExercise(ex, ei, count) {
     var et = exTotals(ex);
     var allDone = et.total > 0 && et.done === et.total;
     var kind = demoKind(ex);
     var meta = DEMO_KIND[kind] || DEMO_KIND.press;
+    var info = exInfo(ex);
 
     var h = '<div class="gmas-exview' + (allDone ? ' complete' : '') + '">';
 
@@ -414,6 +526,31 @@
       '<div class="gmas-demo-hint">' + esc(meta.hint) + '</div>' +
       (ex.prevLabel ? '<div class="gmas-ex-prev">' + esc(ex.prevLabel) + '</div>' : '') +
     '</div>';
+
+    /* --- Техника выполнения --- */
+    if (info && (info.technique.length || info.desc)) {
+      h += '<details class="gmas-tech"' + (info.technique.length ? ' open' : '') + '>' +
+        '<summary class="gmas-tech-sum">' +
+          '<span class="gmas-tech-ico" aria-hidden="true">📋</span>' +
+          '<span>Техника выполнения</span>' +
+          (info.equip ? '<span class="gmas-tech-eq">' + esc(info.equip) + '</span>' : '') +
+        '</summary>' +
+        '<div class="gmas-tech-body">' +
+          (info.desc ? '<p class="gmas-tech-desc">' + esc(info.desc) + '</p>' : '') +
+          (info.technique.length
+            ? '<ol class="gmas-tech-list">' +
+                info.technique.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') +
+              '</ol>'
+            : '') +
+          (info.mistakes.length
+            ? '<div class="gmas-tech-mist">' +
+                '<div class="gmas-tech-mist-lbl">Частые ошибки</div>' +
+                '<ul>' + info.mistakes.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+              '</div>'
+            : '') +
+        '</div>' +
+      '</details>';
+    }
 
     /* --- Таймер отдыха --- */
     h += '<div class="gmas-rest" data-gmas="rest" hidden>' +
