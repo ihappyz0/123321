@@ -2579,12 +2579,36 @@ var removeMyVideo = lazyAlias('removeMyVideo');
    функция тоже объявлена как window.* ниже по файлу. */
 var handleVideoUpload = lazyAlias('handleVideoUpload');
 
-function openModal(html) {
+/* openModal поддерживает ДВЕ сигнатуры:
+   1) openModal(html)            — как раньше, весь контент одним куском;
+   2) openModal(title, html)     — заголовок + контент (так его зовёт
+      gym-workout.js для листов «Записать прошедшую тренировку»,
+      «Добавить упражнение» и карточки упражнения).
+   БАГ (исправлено): раньше второй аргумент молча отбрасывался, и в бокс
+   попадала строка-заголовок вместо разметки — лист открывался пустым,
+   без полей и кнопок. Теперь при двух аргументах рисуется шапка с
+   заголовком и кнопкой закрытия. */
+function openModal(html, maybeHtml) {
   var box = $('#modalBox');
   var modal = $('#modal');
   if (!box || !modal) return;
-  box.innerHTML = html;
+  if (typeof maybeHtml === 'string') {
+    var title = html == null ? '' : String(html);
+    box.innerHTML =
+      '<div class="gm-modal-head">' +
+        '<h3 class="gm-modal-title">' + esc(title) + '</h3>' +
+        '<button type="button" class="gm-modal-x" aria-label="Закрыть" onclick="closeModal()">✕</button>' +
+      '</div>' + maybeHtml;
+  } else {
+    box.innerHTML = html == null ? '' : html;
+  }
   modal.classList.add('open');
+  /* Фокус на первый интерактивный элемент — иначе на iOS клавиатура
+     не открывается и лист выглядит «мёртвым». */
+  var first = box.querySelector('input, select, textarea, button');
+  if (first && typeof first.focus === 'function') {
+    try { first.focus({ preventScroll: true }); } catch (e) { /* старые WebView */ }
+  }
 }
 
 function esc(s) {
