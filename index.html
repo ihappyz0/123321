@@ -38,12 +38,72 @@
 <title>GymMind — ИИ-тренер и дневник зала</title>
 <script>
 (function () {
+  /* Офлайн-индикатор: показываем плашку, когда сеть пропала. */
+  function offlineBadge(on) {
+    var b = document.getElementById('gmOfflineBadge');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'gmOfflineBadge';
+      b.setAttribute('role', 'status');
+      b.setAttribute('aria-live', 'polite');
+      b.textContent = '📴 Офлайн-режим — данные сохраняются на устройстве';
+      document.body.appendChild(b);
+    }
+    b.classList.toggle('on', !!on);
+  }
+  window.addEventListener('offline', function () { offlineBadge(true); });
+  window.addEventListener('online', function () { offlineBadge(false); });
+  if (!navigator.onLine) {
+    window.addEventListener('DOMContentLoaded', function () { offlineBadge(true); });
+  }
+
+  /* Политика конфиденциальности: открытие/закрытие модалки. */
+  window.gmOpenPrivacy = function () {
+    var m = document.getElementById('gmPrivacyModal');
+    if (!m) return;
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    var c = document.getElementById('gmPrivacyClose');
+    if (c) c.focus();
+  };
+  window.gmClosePrivacy = function () {
+    var m = document.getElementById('gmPrivacyModal');
+    if (!m) return;
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('[data-gm-privacy]')) { e.preventDefault(); window.gmOpenPrivacy(); return; }
+    if (t.closest('#gmPrivacyClose')) { e.preventDefault(); window.gmClosePrivacy(); return; }
+    var modal = document.getElementById('gmPrivacyModal');
+    if (modal && modal.classList.contains('open') && t === modal) window.gmClosePrivacy();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') window.gmClosePrivacy();
+  });
+
   if (!('serviceWorker' in navigator)) return;
   var scheme = location.protocol;
   var isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if (scheme !== 'https:' && !isLocal) return;
+
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function (error) {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      /* Новая версия найдена — активируем сразу, чтобы офлайн-кэш был свежим. */
+      reg.addEventListener('updatefound', function () {
+        var sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener('statechange', function () {
+          if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+            sw.postMessage('SKIP_WAITING');
+          }
+        });
+      });
+    }).catch(function (error) {
       console.error('GymMind: не удалось зарегистрировать service worker', error);
     });
   });
@@ -652,6 +712,22 @@ body.nav-open .nav-overlay{opacity:1}
 }
 body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
+/* --- Safe-area: горизонтальные вырезы (портрет/ландшафт iPhone) --- */
+.topbar{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
+.tabs{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.modal{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.toast{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+
+/* --- Офлайн-индикатор --- */
+#gmOfflineBadge{position:fixed;left:50%;transform:translate(-50%,-140%);top:calc(env(safe-area-inset-top) + 8px);z-index:260;
+  max-width:min(92vw,420px);padding:8px 14px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1.35;text-align:center;
+  background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.45);color:#fcd34d;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.35);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s;opacity:0;pointer-events:none}
+#gmOfflineBadge.on{transform:translate(-50%,0);opacity:1}
+@media(prefers-reduced-motion:reduce){#gmOfflineBadge{transition:none}}
+
 /* --- Tab Bar (нижняя навигация) — исправлено: активная вкладка синхронизируется с верхним меню --- */
 .tab-bar{position:fixed;bottom:0;left:0;right:0;z-index:50;display:flex;align-items:stretch;background:rgba(11,15,25,.96);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid rgba(255,255,255,.08);padding:4px env(safe-area-inset-right) calc(8px + env(safe-area-inset-bottom)) env(safe-area-inset-left);gap:0;box-shadow:0 -4px 30px rgba(0,0,0,.45)}
 .tb-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;min-width:44px;padding:6px 2px 2px;border:none;background:transparent;color:#64748b;font-family:inherit;cursor:pointer;transition:.18s;border-radius:8px;position:relative;-webkit-tap-highlight-color:transparent;touch-action:manipulation;pointer-events:auto}
@@ -666,12 +742,12 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 @media(max-width:820px){
   html,body{height:100%;overflow:hidden}
   body{height:100dvh;min-height:0;padding-bottom:0}
-  .topbar{padding-top:calc(8px + env(safe-area-inset-top))}
-  main.wrap{height:calc(100dvh - 62px - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
-  .tab-bar{padding-bottom:calc(6px + env(safe-area-inset-bottom));}
+  .topbar{padding-top:calc(8px + env(safe-area-inset-top));padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  main.wrap{height:calc(100dvh - 62px - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(90px + env(safe-area-inset-bottom));padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}
+  .tab-bar{padding-bottom:calc(6px + env(safe-area-inset-bottom));padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
   .screen,.view{scroll-margin-top:70px}
   .modal{align-items:flex-end;padding:0}
-  .modal-box{width:100%;max-height:88dvh;border-radius:20px 20px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .modal-box{width:100%;max-height:88dvh;border-radius:20px 20px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom));padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
@@ -691,6 +767,43 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .gm-privacy-box ul{padding-left:18px;margin:0}
 .gm-privacy-close{position:absolute;right:16px;top:16px;width:32px;height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#e8eefc;font-size:14px;cursor:pointer;font-family:inherit}
 </style>
+
+<!-- Политика конфиденциальности: доступна из приложения (Apple 5.1.1) -->
+<div class="gm-privacy-modal" id="gmPrivacyModal" role="dialog" aria-modal="true" aria-labelledby="gmPrivacyTitle" aria-hidden="true">
+  <div class="gm-privacy-box" role="document">
+    <button class="gm-privacy-close" id="gmPrivacyClose" type="button" aria-label="Закрыть политику конфиденциальности">✕</button>
+    <h2 id="gmPrivacyTitle">🔒 Политика конфиденциальности</h2>
+    <p><strong>Обновлено:</strong> 30 ноября 2026 г. Приложение GymMind уважает вашу приватность. Ниже — какие данные обрабатываются и как вы можете ими управлять.</p>
+
+    <h3>1. Какие данные хранятся</h3>
+    <ul>
+      <li>Профиль: имя, возраст, пол, рост, вес, цель тренировок — вводятся вами добровольно.</li>
+      <li>Дневник: тренировки, подходы, питание, вода, замеры тела.</li>
+      <li>Настройки приложения: тема, единицы измерения, напоминания.</li>
+    </ul>
+
+    <h3>2. Где хранятся данные</h3>
+    <p>Все перечисленные данные сохраняются <strong>локально на вашем устройстве</strong> (localStorage / встроенное хранилище приложения). Мы не передаём их на наши серверы и не создаём учётных записей.</p>
+
+    <h3>3. ИИ-функции</h3>
+    <p>Функции ИИ-анализа техники и рекомендаций помечены в интерфейсе значком <strong>✨ ИИ</strong>. Они работают на устройстве на основе введённых вами данных. Если вы подключаете внешний сервис, приложение запрашивает отдельное согласие и указывает провайдера. Без согласия ИИ-функции не активируются.</p>
+
+    <h3>4. Передача третьим лицам</h3>
+    <p>Мы не продаём и не передаём ваши персональные данные третьим лицам. Приложение не содержит рекламных SDK и сторонних трекеров.</p>
+
+    <h3>5. Разрешения</h3>
+    <p>Приложение запрашивает доступ к камере только для съёмки видео техники и к уведомлениям только для напоминаний о тренировках. Оба разрешения необязательны и отключаются в настройках iOS.</p>
+
+    <h3>6. Удаление данных</h3>
+    <p>Вы можете удалить все данные в любой момент: <strong>Настройки → Данные → Удалить все данные</strong>. Удаление происходит мгновенно и необратимо, без отправки запроса на сервер.</p>
+
+    <h3>7. Дети</h3>
+    <p>Приложение не предназначено для детей младше 13 лет и не собирает данные о них осознанно.</p>
+
+    <h3>8. Контакты</h3>
+    <p>По вопросам приватности: <strong>privacy@gymmind.app</strong></p>
+  </div>
+</div>
 <header class="topbar">
   <div class="topbar-in">
     <div class="brand">
