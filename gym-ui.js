@@ -573,36 +573,24 @@
 
     aw.exercises.forEach(function (ex, ei) {
       var meta = ex.exId ? P().getExercise(ex.exId) : null;
-      html += '<div class="gm-ex-card">' +
+      var exDone = 0, exTotal = 0;
+      (ex.sets || []).forEach(function (st) {
+        exTotal += 1;
+        if (st.done) exDone += 1;
+      });
+      /* Ввод веса/повторов живёт ТОЛЬКО в полноэкранном режиме тренировки.
+         Здесь — компактная сводка, чтобы не дублировать одни и те же поля. */
+      html += '<div class="gm-ex-card gm-ex-summary">' +
         '<header><div style="min-width:0">' +
         '<b>' + esc(ex.name) + '</b>' +
         '<div class="ec-meta">' + (ex.reps ? 'Повторы: ' + esc(ex.reps) + ' · ' : '') + 'Отдых ' + ex.rest + 'с' +
         (ex.target && ex.target.hint ? ' · ' + esc(ex.target.hint) : '') + '</div>' +
         '</div><div class="ec-actions">' +
-        '<button class="btn ghost" onclick="GM.ui.swapExercise(' + ei + ')">🔄</button>' +
-        '<button class="btn ghost" onclick="GM.ui.addSet(' + ei + ')">+ подход</button>' +
-        '</div></header>';
-
-      ex.sets.forEach(function (st, si) {
-        var badge = setBadge(st.type);
-        html += '<div class="gm-set-row' + (st.done ? ' done' : '') + '">' +
-          '<button class="sr-check" onclick="GM.ui.toggleSet(' + ei + ',' + si + ')">' + (st.done ? '✓' : si + 1) + '</button>' +
-          '<div class="sr-fields">' +
-          (ex.prevLabel ? '<div class="sr-prev">' + esc(ex.prevLabel) + '</div>' : '') +
-          '<div class="gm-stepper"><button type="button" onclick="GM.ui.stepSet(' + ei + ',' + si + ',\'weight\',-2.5)">−</button>' +
-          '<input type="text" inputmode="decimal" value="' + esc(st.weight) + '" placeholder="кг" onchange="GM.ui.setSet(' + ei + ',' + si + ',\'weight\',this.value)">' +
-          '<button type="button" onclick="GM.ui.stepSet(' + ei + ',' + si + ',\'weight\',2.5)">+</button></div>' +
-          '<div class="gm-stepper"><button type="button" onclick="GM.ui.stepSet(' + ei + ',' + si + ',\'reps\',-1)">−</button>' +
-          '<input type="text" inputmode="numeric" value="' + esc(st.reps) + '" placeholder="повт" onchange="GM.ui.setSet(' + ei + ',' + si + ',\'reps\',this.value)">' +
-          '<button type="button" onclick="GM.ui.stepSet(' + ei + ',' + si + ',\'reps\',1)">+</button></div>' +
-          '</div>' +
-          '<div class="sr-tools">' +
-          '<button class="sr-badge ' + badge.cls + '" onclick="GM.ui.cycleSetType(' + ei + ',' + si + ')">' + badge.label + '</button>' +
-          '<button class="btn ghost" onclick="GM.ui.openPlates(' + ei + ',' + si + ')">⚖️</button>' +
-          '<button class="btn ghost" onclick="GM.ui.setRPE(' + ei + ',' + si + ')">RPE' + (st.rpe ? ' ' + esc(st.rpe) : '') + '</button>' +
-          '</div></div>';
-      });
-      html += '</div>';
+        '<span class="gm-ex-count">' + exDone + '/' + exTotal + '</span>' +
+        '</div></header>' +
+        '<div class="bar" style="height:5px;margin-top:8px"><i style="width:' +
+        (exTotal ? Math.round(exDone / exTotal * 100) : 0) + '%"></i></div>' +
+        '</div>';
     });
 
     box.innerHTML = html;
