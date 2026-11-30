@@ -532,10 +532,10 @@
       '<h3><span class="ico">🔥</span> ' + esc(aw.title) + '</h3>' +
       '<div class="kpi-sub" style="margin:4px 0 10px">Подходов: ' + doneSets + '/' + totalSets + ' · Объём: ' + fmt(volume) + ' кг</div>' +
       '<div class="bar" style="height:7px"><i style="width:' + (totalSets ? (doneSets / totalSets * 100) : 0) + '%"></i></div>' +
-      '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px">' +
+      '<div class="gm-active-actions">' +
       '<button class="btn" onclick="GM.ui.finishActive()">✓ Завершить тренировку</button>' +
       '<button class="btn ghost" onclick="GM.ui.addExerciseToActive()">+ Упражнение</button>' +
-      '<button class="btn ghost" onclick="GM.ui.cancelActive()">Отменить</button>' +
+      '<button class="btn ghost btn-danger" onclick="GM.ui.cancelActive()">✕ Отменить</button>' +
       '</div></div>';
 
     aw.exercises.forEach(function (ex, ei) {
@@ -1386,7 +1386,18 @@
       GM.toast('Тренировка сохранена: ' + w.exercises.length + ' упражнений');
     },
     cancelActive: function () {
-      if (!confirm('Отменить тренировку без сохранения?')) return;
+      var S0 = GM.state();
+      var aw0 = S0 && S0.activeWorkout;
+      var done = 0;
+      if (aw0 && Array.isArray(aw0.exercises)) {
+        aw0.exercises.forEach(function (ex) {
+          (ex.sets || []).forEach(function (st) { if (st && st.done) done += 1; });
+        });
+      }
+      var msg = done > 0
+        ? 'Отменить тренировку? Записанные подходы (' + done + ') не сохранятся и не попадут в историю.'
+        : 'Отменить тренировку? Она не сохранится в истории.';
+      if (!confirm(msg)) return;
       var S = GM.state();
       S.activeWorkout = null;
       GM.save();
