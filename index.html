@@ -1477,6 +1477,12 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <div id="gmSettingsPane"></div>
   </section>
 
+  <section class="view" id="view-collections">
+    <div class="page-heading"><h2>Подборки</h2><p>Готовые наборы упражнений, продуктов и привычек — всё в одном месте.</p></div>
+    <div class="gmc-tabs" id="gmcTabs" role="tablist" aria-label="Категории подборок"></div>
+    <div id="gmcPane"></div>
+  </section>
+
   <section class="view" id="view-about">
     <div class="page-heading"><h2>О проекте</h2><p>Исходный код, обратная связь и обновления.</p></div>
     <div id="githubMount"></div>
@@ -1500,7 +1506,7 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
   <span class="tb-fab-slot" aria-hidden="true"></span>
   <button class="tb-btn" type="button" role="tab" aria-selected="false" data-view="food" aria-label="Питание"><span class="tb-ico" aria-hidden="true">🍽</span><span class="tb-lbl">Питание</span></button>
   <!-- FAB (#navFab) вставляется сюда из bottom-nav.js сразу после .tb-fab-slot -->
-  <div class="tb-more-wrap" id="mobileMoreWrap"><button class="tb-btn" id="mobileMoreButton" type="button" aria-label="Все остальные разделы" aria-haspopup="true" aria-expanded="false" onclick="window.toggleMobileMore()"><span class="tb-ico">☰</span><span class="tb-lbl">Ещё</span></button><div class="mobile-more-menu" id="mobileMoreMenu" hidden><button type="button" data-view="progress"><span>📈</span>Прогресс</button><button type="button" data-view="calendar"><span>📅</span>Календарь</button><button type="button" data-view="video"><span>🎬</span>Видео-уроки</button><button type="button" data-view="ach"><span>🏆</span>Достижения</button><button type="button" data-view="programs"><span>📋</span>Программы</button><button type="button" data-view="recovery"><span>🧬</span>Восстановление</button><button type="button" data-view="exercises"><span>⌕</span>Упражнения</button><button type="button" data-view="settings"><span>⚙️</span>Профиль и настройки</button><button type="button" data-view="about"><span>ℹ️</span>О проекте</button></div></div>
+  <div class="tb-more-wrap" id="mobileMoreWrap"><button class="tb-btn" id="mobileMoreButton" type="button" aria-label="Все остальные разделы" aria-haspopup="true" aria-expanded="false" onclick="window.toggleMobileMore()"><span class="tb-ico">☰</span><span class="tb-lbl">Ещё</span></button><div class="mobile-more-menu" id="mobileMoreMenu" hidden><button type="button" data-view="progress"><span>📈</span>Прогресс</button><button type="button" data-view="calendar"><span>📅</span>Календарь</button><button type="button" data-view="video"><span>🎬</span>Видео-уроки</button><button type="button" data-view="ach"><span>🏆</span>Достижения</button><button type="button" data-view="programs"><span>📋</span>Программы</button><button type="button" data-view="recovery"><span>🧬</span>Восстановление</button><button type="button" data-view="exercises"><span>⌕</span>Упражнения</button><button type="button" data-view="collections"><span>📚</span>Подборки</button><button type="button" data-view="settings"><span>⚙️</span>Профиль и настройки</button><button type="button" data-view="about"><span>ℹ️</span>О проекте</button></div></div>
 </nav>
 
 <!-- Плавающая панель таймера отдыха удалена: единый индикатор —
@@ -1828,6 +1834,7 @@ window.switchView = function (name) {
       renderProgress();
     }
     if (name === 'settings' && window.GM && GM.ui) GM.ui.renderSettingsPane();
+    if (name === 'collections' && window.GymMindCollections) GymMindCollections.mount();
     if (name === 'overview' && window.GM && GM.ui) {
       GM.ui.renderTodayCard();
       GM.ui.renderCheckin();
