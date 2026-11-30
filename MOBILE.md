@@ -20,7 +20,7 @@
 
 ```bash
 npm install
-npm run web        # копирует index.html + manifest + sw.js в www/
+npm run web        # копирует index.html + CSS/JS-модули + manifest + sw.js в www/
 ```
 
 ## 3. Android
