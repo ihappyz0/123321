@@ -1042,7 +1042,13 @@ body.sheet-locked {
   background: var(--danger-soft);
 }
 
-/* ---------- 10. Переключатель темы в шапке ---------- */
+/* ---------- 10. Выбор темы в шапке (кнопка + выпадающий список) ---------- */
+#appShell .theme-picker {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
 #appShell .theme-toggle {
   display: grid;
   place-items: center;
@@ -1050,17 +1056,150 @@ body.sheet-locked {
   height: 44px;
   min-width: 44px;
   min-height: 44px;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface-2);
   color: var(--text);
   font-size: 18px;
+  line-height: 1;
   cursor: pointer;
-  transition: background-color 0.16s ease, transform 0.1s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+}
+
+#appShell .theme-toggle:hover {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
 }
 
 #appShell .theme-toggle:active {
   transform: scale(0.92);
+}
+
+#appShell .theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#appShell .theme-picker.is-open .theme-toggle {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+}
+
+/* Выпадающая панель */
+#appShell .theme-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  width: 248px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+  box-shadow: var(--shadow-2);
+  animation: gmThemeMenuIn 0.14s ease-out;
+}
+
+#appShell .theme-menu[hidden] {
+  display: none;
+}
+
+@keyframes gmThemeMenuIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #appShell .theme-menu { animation: none; }
+}
+
+#appShell .theme-menu-head {
+  padding: 6px 10px 8px;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#appShell .theme-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+#appShell .theme-opt:hover {
+  background: var(--surface-2);
+}
+
+#appShell .theme-opt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+#appShell .theme-opt.is-active {
+  background: var(--accent-soft);
+}
+
+#appShell .theme-opt-ico {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 15px;
+  line-height: 1;
+}
+
+#appShell .theme-opt.is-active .theme-opt-ico {
+  background: var(--bg-elev);
+}
+
+#appShell .theme-opt-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+#appShell .theme-opt-txt b {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+#appShell .theme-opt-txt small {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+#appShell .theme-opt-check {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+#appShell .theme-opt.is-active .theme-opt-check {
+  opacity: 1;
 }
 
 /* ---------- 11. Landscape на телефоне ---------- */
