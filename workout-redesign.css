@@ -372,6 +372,232 @@
   -webkit-tap-highlight-color: transparent;
 }
 .gm-modal-x:active { background: var(--border, #e2e8f0); }
+
+/* ---------- Полноэкранный режим активной тренировки ---------- */
+/* Отдельное окно, куда перекидывает при старте тренировки:
+   подходы в реальном времени + таймер отдыха. */
+.gmas {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  background: #f0f9ff;
+  color: var(--text, #0f172a);
+  overscroll-behavior: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+.gmas[hidden] { display: none; }
+
+.gmas-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+}
+.gmas-head-main { min-width: 0; flex: 1 1 auto; }
+.gmas-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gmas-clock {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0284c7;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+.gmas-x {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.gmas-x:active { background: #e2e8f0; }
+
+.gmas-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px calc(env(safe-area-inset-bottom, 0px) + 96px);
+}
+
+/* Таймер отдыха */
+.gmas-rest {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--border, #e2e8f0);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+.gmas-rest[hidden] { display: none; }
+.gmas-rest-ring { flex: 0 0 auto; position: relative; width: 64px; height: 64px; }
+.gmas-rest-ring svg { display: block; transform: rotate(-90deg); }
+.gmas-rest-ring .track { stroke: #e2e8f0; }
+.gmas-rest-ring .prog { stroke: #10b981; transition: stroke-dashoffset .35s linear; }
+.gmas-rest-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #0f172a;
+}
+.gmas-rest-main { min-width: 0; flex: 1 1 auto; }
+.gmas-rest-lbl { font-size: 11.5px; color: #64748b; margin-bottom: 6px; }
+.gmas-rest-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.gmas-rest-btns button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gmas-rest-btns button:active { background: #e2e8f0; }
+.gmas-rest-btns .skip { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+
+/* Карточка упражнения */
+.gmas-ex {
+  background: #ffffff;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 11px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+.gmas-ex-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.gmas-ex-name { min-width: 0; flex: 1 1 auto; }
+.gmas-ex-name b { display: block; font-size: 13.5px; line-height: 1.3; overflow-wrap: anywhere; }
+.gmas-ex-meta { font-size: 11px; color: #64748b; margin-top: 2px; }
+.gmas-ex-add {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #0284c7;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Строка подхода */
+.gmas-set {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 7px 0;
+  border-top: 1px solid #f1f5f9;
+}
+.gmas-set:first-of-type { border-top: 0; }
+.gmas-set-check {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.gmas-set.done .gmas-set-check { background: #10b981; border-color: #10b981; color: #ffffff; }
+.gmas-set.done .gmas-inp { background: #ecfdf5; border-color: #a7f3d0; color: #047857; text-decoration: line-through; }
+.gmas-inp {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  box-sizing: border-box;
+}
+.gmas-inp:focus { outline: 2px solid #0284c7; outline-offset: 1px; background: #ffffff; }
+
+/* Подвал */
+.gmas-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 10px);
+  background: rgba(255, 255, 255, .96);
+  border-top: 1px solid var(--border, #e2e8f0);
+  backdrop-filter: blur(8px);
+}
+.gmas-foot button {
+  flex: 1 1 0;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gmas-foot .primary {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+.gmas-foot .primary:disabled { opacity: .45; cursor: default; }
+
+.gmas-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 430px) {
+  .gmas-set { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); }
+  .gmas-rest { gap: 10px; padding: 10px 12px; }
+  .gmas-rest-ring { width: 56px; height: 56px; }
+  .gmas-rest-num { font-size: 13.5px; }
+  .gmas-foot button { font-size: 12.5px; }
+}
 .gm-modal-body { padding: 4px 0; }
 .gm-modal-foot {
   display: flex;
