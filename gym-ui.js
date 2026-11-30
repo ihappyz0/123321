@@ -26,7 +26,19 @@
   }
   GM._coreFn = coreFn;
 
-  GM.state = function () { return global.S || {}; };
+  /* Единственный источник данных для всех GM.*-модулей.
+     Порядок загрузки: gym-ui.js (defer) исполняется ДО инлайн-ядра
+     index.html, поэтому на момент первого вызова global.S может быть ещё
+     не опубликован. Читаем лениво и с фолбэком на GM.core.state(). */
+  GM.state = function () {
+    if (global.S) return global.S;
+    var c = GM.core && GM.core.state;
+    if (typeof c === 'function') {
+      var s = c();
+      if (s) { global.S = s; return s; }
+    }
+    return {};
+  };
   GM.save = function () {
     var fn = coreFn('save');
     if (fn) fn();
@@ -48,8 +60,10 @@
     if (fn) fn();
   };
   GM.replaceState = function (data) {
-    var S = global.S;
-    if (!S) return;
+    /* GM.state() лениво резолвит живой объект состояния (см. выше),
+       поэтому импорт JSON работает независимо от порядка загрузки. */
+    var S = GM.state();
+    if (!S || !Object.keys(S).length) return;
     Object.keys(S).forEach(function (k) { delete S[k]; });
     Object.keys(data).forEach(function (k) { S[k] = data[k]; });
     GM.save();
