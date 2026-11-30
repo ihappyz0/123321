@@ -80,7 +80,16 @@
       run: function () {
         if (GM.rest && typeof GM.rest.start === 'function') {
           GM.rest.start(GM.rest.defaultRest(), 'Отдых');
+          return;
         }
+        /* Fallback: если rest-timer.js не загрузился, стартуем напрямую. */
+        if (GM.timers && typeof GM.timers.startRest === 'function') {
+          var S = state();
+          var sec = Number(S && S.settings && S.settings.defaultRest) || 90;
+          GM.timers.startRest(sec, 'Отдых');
+          return;
+        }
+        toast('Таймер отдыха недоступен');
       }
     },
     {
@@ -271,6 +280,11 @@
     /* Пересчёт после смены темы/шрифта. */
     global.addEventListener('gm:themechange', function () {
       global.setTimeout(publishHeight, 60);
+    });
+    /* Пересчёт после переключения раздела: контент меняет высоту,
+       и панель может «прыгнуть» из-за скроллбара. */
+    global.addEventListener('gm:viewchange', function () {
+      global.setTimeout(publishHeight, 40);
     });
   }
 
