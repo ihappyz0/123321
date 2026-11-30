@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/HTML5-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="HTML5" /> <img src="https://img.shields.io/badge/CSS3-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="CSS3" /> <img src="https://img.shields.io/badge/JavaScript-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="JavaScript" /> <img src="https://img.shields.io/badge/React-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="React" />
+  <img src="https://img.shields.io/badge/HTML5-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="HTML5" /> <img src="https://img.shields.io/badge/CSS3-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="CSS3" /> <img src="https://img.shields.io/badge/JavaScript-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="JavaScript" /> <img src="https://img.shields.io/badge/React-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="React" /> <img src="https://img.shields.io/badge/Python-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="Python" />
   <a href="https://ihappyz0.github.io/123321/"><img src="https://img.shields.io/badge/Открыть_сайт-10b981?style=for-the-badge" alt="Открыть сайт"/></a>
   <a href="https://github.com/ihappyz0/123321/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/Скачать_ZIP-38bdf8?style=for-the-badge" alt="Скачать ZIP"/></a>
 </p>
@@ -12,35 +12,36 @@
 
 ## О проекте
 
-**GymMind** — это прогрессивное веб-приложение (PWA) для фитнеса, которое работает полностью офлайн. Все данные хранятся на устройстве пользователя (localStorage / IndexedDB), без сервера и регистрации. Приложение упаковывается в нативные оболочки для iOS и Android через Capacitor.
+**GymMind** — это локальное фитнес-приложение, которое объединяет тренировки, питание и восстановление в одном интерфейсе. Работает офлайн, не требует регистрации и хранит все данные на устройстве. Доступно как PWA и как нативное приложение для iOS и Android через Capacitor.
 
 ## Возможности
 
-- 🏋️ **Тренировки** — создание тренировок, добавление упражнений и отметка подходов
-- ⏱️ **Таймер отдыха** — автоматический запуск таймера отдыха после подхода
-- 🍎 **Питание** — добавление приёмов пищи и расчёт КБЖУ
-- 💪 **Восстановление** — карта мышц с цветовой индикацией готовности
-- 🎨 **Темы оформления** — светлая, тёмная, системная и OLED
-- 📱 **PWA и нативные сборки** — установка как приложение или сборка APK/IPA
-- 🔒 **Приватность** — все данные локальны, без внешних ИИ-сервисов
+- 🏋️ **Тренировки** — программы, упражнения, подходы и автоматический таймер отдыха.
+- ⏱️ **Таймеры** — плавающая пилюля отдыха и настройки длительности.
+- 🍎 **Питание** — учёт приёмов пищи, КБЖУ и режимы диет с синхронизацией.
+- 💪 **Восстановление** — карта мышц с цветовой индикацией готовности.
+- 📊 **Аналитика** — графики прогресса и статистика тренировок.
+- 🎨 **Темы** — светлая, тёмная, системная и OLED.
+- 📱 **Мобильный UI** — нижняя навигация, быстрые действия и адаптивный дизайн.
+- 🔒 **Приватность** — никаких серверов, все данные локально.
 
 ## Как установить и пользоваться
 
 1. **Клонируйте репозиторий** и установите зависимости:
    ```bash
-   git clone https://github.com/gymmind-app/gymmind.git
-   cd gymmind
+   git clone <repo-url>
+   cd 123321
    npm install
    ```
-2. **Запустите веб-версию** для разработки:
+2. **Запустите веб-версию** — откройте `index.html` в браузере или выполните `npm run web` для сборки в `www/`.
+3. **Установите как PWA** — в Chrome выберите «Установить приложение», в Safari — «На экран Домой».
+4. **Соберите нативное приложение** (по желанию):
    ```bash
-   npm run web
+   npm run add:android   # или npm run add:ios
+   npm run sync
+   npm run android       # или npm run ios
    ```
-3. **Соберите нативное приложение** (опционально):
-   - Android: `npm run add:android && npm run sync && npm run android`
-   - iOS (macOS): `npm run add:ios && npm run sync && npm run ios`
-4. **Установите как PWA** — откройте приложение в браузере и выберите «Установить приложение» (Chrome) или «На экран Домой» (Safari).
-5. **Пользуйтесь** — создавайте тренировки, добавляйте питание и следите за восстановлением прямо в приложении.
+5. **Пользуйтесь** — начните новую тренировку, добавьте приём пищи и проверьте карту восстановления в разделе «Ещё».
 
 <p align="center">
   <img src="docs/features.svg" alt="Ключевые возможности" width="100%" />
