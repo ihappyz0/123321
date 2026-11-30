@@ -48,8 +48,20 @@
     if (fn) fn(m);
   };
   GM.switchView = function (v) {
+    /* БАГ (исправлено): coreFn('switchView') ищет функцию в GM.core и в
+       global. Ядро публикует её как window.switchView и как
+       GM.core.switchView — но GM.core.switchView присваивается в самом
+       конце инлайн-скрипта (index.html:4006), а gym-ui.js исполняется
+       раньше. Если мост не нашёл функцию, вызов молча проглатывался и
+       раздел не переключался. Добавлен прямой фолбэк на window.switchView
+       и предупреждение в консоль вместо тишины. */
     var fn = coreFn('switchView');
-    if (fn) fn(v);
+    if (!fn && typeof global.switchView === 'function') fn = global.switchView;
+    if (!fn) {
+      if (global.console) console.warn('GM.switchView: ядро ещё не опубликовало switchView');
+      return;
+    }
+    fn(v);
   };
   GM.openModal = function (html) {
     var fn = coreFn('openModal');
@@ -247,7 +259,7 @@
         '<span>🚶 Прогулка 20–30 мин</span>' +
         '</div>' +
         '<div class="gtc-actions">' +
-        '<button class="btn ghost" onclick="GM.ui.openWorkoutTab(\'programs\')">📋 Программы</button>' +
+        '<button class="btn ghost" type="button" onclick="GM.workout.openPrograms()">📋 Программы</button>' +
         '</div>';
       return;
     }
@@ -267,8 +279,8 @@
       focusChips(tw.focus, true) +
       '</div>' +
       '<div class="gtc-actions">' +
-      '<button class="btn" onclick="GM.ui.startToday()">▶ Начать</button>' +
-      '<button class="btn ghost" onclick="GM.ui.openWorkoutTab(\'programs\')">Программы</button>' +
+      '<button class="btn" type="button" onclick="GM.ui.startToday()">▶ Начать</button>' +
+      '<button class="btn ghost" type="button" onclick="GM.workout.openPrograms()">Программы</button>' +
       '</div>';
   }
 
@@ -512,7 +524,7 @@
         '<p>Активной тренировки нет.<br>Начните новую или выберите готовую программу.</p>' +
         '<div class="gm-empty-actions">' +
         '<button type="button" class="btn" onclick="GM.workout.startBlank()">➕ Начать тренировку</button>' +
-        '<button type="button" class="btn ghost" onclick="GM.ui.openWorkoutTab(\'programs\')">📋 Выбрать программу</button>' +
+        '<button type="button" class="btn ghost" onclick="GM.workout.openPrograms()">📋 Выбрать программу</button>' +
         '</div></div>';
       return;
     }
@@ -1106,11 +1118,16 @@
     /* тренировка */
     renderActive: renderActive,
     openWorkoutTab: function (tab) {
-      GM.switchView('workout');
-      /* БАГ (исправлено): селектор '#appShell .gm-subtab[data-subtab=...]'
-         мог найти кнопку в скрытой панели и «кликнуть» её, не переключив
-         видимую вкладку. Вызываем showSubtab напрямую — он сам находит
-         нужную кнопку в пределах #view-workout и подсвечивает её. */
+      /* БАГ (исправлено): здесь вызывался GM.switchView('workout'), но
+         switchView публикуется ядром как window.switchView и в объект GM
+         НЕ копируется. GM.switchView === undefined → TypeError на первой
+         же строке → showSubtab не выполнялся, и все кнопки, ведущие в
+         подтабы («Программы» в карточке рекомендации, «Из программы»,
+         «Выбрать программу»), молча не работали.
+         Теперь идём через window.switchView с запасным путём GM.core. */
+      try { GM.switchView('workout'); } catch (e) { if (global.console) console.warn('openWorkoutTab:', e); }
+      /* showSubtab сам находит нужную кнопку в пределах #view-workout
+         и подсвечивает её — кликать по селектору не нужно. */
       GM.ui.showSubtab(tab);
     },
     showSubtab: function (tab, btn) {
@@ -1121,7 +1138,13 @@
          из-за чего после возврата на «Прогресс» открывалась не та панель.
          Ограничиваем область вкладкой «Тренировка». */
       var root = document.getElementById('view-workout') || document;
-      var panes = root.querySelectorAll('.gm-pane[data-pane]');
+      /* БАГ (исправлено): селектор '.gm-pane[data-pane]' захватывал ещё и
+         панели вкладки «Прогресс» (#gmPane-analytics, #gmPane-body) — они
+         тоже .gm-pane[data-pane]. При открытии «Программ» панель прогресса
+         теряла .active, и после возврата на «Прогресс» открывалась пустая
+         вкладка. Ограничиваем выборку прямыми потомками #view-workout. */
+      var panes = root.querySelectorAll(':scope > .gm-pane[data-pane]');
+      if (!panes.length) panes = root.querySelectorAll('.gm-pane[data-pane]');
       Array.prototype.forEach.call(panes, function (p) {
         p.classList.toggle('active', p.getAttribute('data-pane') === tab);
       });
@@ -1131,14 +1154,23 @@
         t.setAttribute('aria-selected', 'false');
       });
       var target = btn || root.querySelector('.gm-subtab[data-subtab="' + tab + '"]');
+      if (!target) {
+        /* Кнопку могли не передать, а селектор не найти (например, панель
+           пересобрана) — подсвечиваем по data-subtab в пределах раздела. */
+        target = document.querySelector('#view-workout .gm-subtab[data-subtab="' + tab + '"]');
+      }
       if (target) {
         target.classList.add('active');
         target.setAttribute('aria-selected', 'true');
       }
-      if (tab === 'active') renderActive();
-      if (tab === 'programs') renderProgramsPane();
-      if (tab === 'timers') renderTimersPane();
-      if (tab === 'recovery') mountRecovery();
+      /* Каждый рендер обёрнут в try/catch: раньше исключение в одном
+         рендерере (например, из-за отсутствующего узла) обрывало showSubtab
+         целиком — панель оставалась пустой, а пользователь видел «не
+         работает» без единой ошибки в интерфейсе. */
+      if (tab === 'active') { try { renderActive(); } catch (e1) { if (global.console) console.warn('renderActive:', e1); } }
+      if (tab === 'programs') { try { renderProgramsPane(); } catch (e2) { if (global.console) console.warn('renderProgramsPane:', e2); } }
+      if (tab === 'timers') { try { renderTimersPane(); } catch (e3) { if (global.console) console.warn('renderTimersPane:', e3); } }
+      if (tab === 'recovery') { try { mountRecovery(); } catch (e4) { if (global.console) console.warn('mountRecovery:', e4); } }
       if (tab === 'history') {
         /* renderWorkout объявлена как function declaration внутри IIFE ядра index.html
            и НЕ попадает в window — вызываем через мост GM.core, иначе вкладка «История» пустая */
