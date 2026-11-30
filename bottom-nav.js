@@ -215,7 +215,8 @@
       if (sheet && !sheet.hidden) close(); else open();
     });
 
-    /* Вставляем FAB в центральный слот сетки, чтобы табы не сжимались. */
+    /* Вставляем FAB в центральный слот сетки, чтобы табы не сжимались.
+       Слот .tb-fab-slot — display:none, он служит только якорем позиции. */
     var slot = bar.querySelector('.tb-fab-slot');
     if (slot && slot.parentNode === bar) {
       bar.insertBefore(fab, slot.nextSibling);
@@ -238,7 +239,11 @@
 
     var h = Math.round(bar.offsetHeight);
     if (!h) h = Math.round(bar.getBoundingClientRect().height);
-    if (!h) h = 64;
+    if (!h) h = 56;
+    /* Защита от «раздутой» панели: если высота вышла за разумные пределы
+       (баг grid-auto-rows:1fr растягивал панель на весь экран), считаем
+       её нормальной — 56px + safe-area. Иначе контент уезжал под панель. */
+    if (h > 140) h = 56;
 
     /* Выступ FAB над панелью (может быть отрицательным — это норма) */
     if (fab && fab.isConnected) {
