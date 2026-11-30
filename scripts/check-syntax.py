@@ -24,10 +24,36 @@ def last_significant(src, idx):
 
 def scan(path):
     src = io.open(path, encoding='utf-8').read()
+    # HTML-файлы содержат инлайн-скрипты, а не JS целиком: прогонять их
+    # через сканер бессмысленно (разметка даёт ложные «лишние скобки»).
+    # Для них проверяем только содержимое тегов <script>.
+    if path.lower().endswith(('.html', '.htm')):
+        return scan_html_scripts(path, src)
+    return scan_js(path, src)
+
+
+def scan_html_scripts(path, src):
+    """Проверяет каждый инлайн-<script> в HTML отдельно от разметки."""
+    import re
+    bad = None
+    for m in re.finditer(r'<script\b([^>]*)>(.*?)</script\s*>', src, re.S | re.I):
+        attrs, body = m.group(1), m.group(2)
+        if re.search(r'\bsrc\s*=', attrs, re.I):
+            continue  # внешний файл — проверяется отдельно
+        if not body.strip():
+            continue
+        line0 = src.count('\n', 0, m.start(2)) + 1
+        err = scan_js(path, body, line_offset=line0 - 1)
+        if err and not bad:
+            bad = err
+    return bad
+
+
+def scan_js(path, src, line_offset=0):
     stack = []
     i = 0
     n = len(src)
-    line = 1
+    line = 1 + line_offset
     state = 'code'  # code | line_comment | block_comment | sq | dq | tpl | regex
     while i < n:
         ch = src[i]
