@@ -160,20 +160,13 @@
     return { done: done, total: total };
   }
 
-  /* ---------- демо-анимация упражнения ----------
-     Библиотека упражнений не содержит GIF, поэтому рисуем реалистичную
-     SVG-сцену: видно, на чём лежит/стоит человек (скамья, коврик, пол,
-     стойка), что он держит (штанга, гантели, рукоять блока, турник)
-     и как именно движется снаряд.
+  /* ---------- демонстрация упражнения ----------
+     Кадры берём из gym-exercise-media.js (free-exercise-db, MIT).
+     Каждое упражнение там — два кадра: начальная и конечная фаза движения.
+     Проигрываем их по кругу как покадровую анимацию — получается настоящая
+     демонстрация техники, а не схематичный человечек. */
 
-     Каждая сцена — это «поза A» и «поза B», между которыми CSS
-     интерполирует через transform. Сцена собирается из частей:
-       • опора  — скамья / коврик / пол / стойка / рама блока
-       • тело   — голова, корпус, руки, ноги (поза зависит от движения)
-       • снаряд — штанга с блинами, гантели, рукоять, перекладина
-
-     Позы описаны в координатах viewBox 0 0 200 150, земля на y=132. */
-
+  /* Подсказка по типу движения — показывается под названием. */
   var DEMO_KIND = {
     bench:   { label: 'Жим лёжа',      hint: 'Лягте на скамью, лопатки сведены, гриф над грудью' },
     press:   { label: 'Жим',           hint: 'Выжимайте снаряд по дуге от груди вверх' },
@@ -205,154 +198,55 @@
     return 'press';
   }
 
-  /* --- части сцены --- */
+  /* --- демонстрация упражнения ---
+     Кадры берём из gym-exercise-media.js (free-exercise-db, MIT).
+     Два кадра = начальная и конечная фаза движения, проигрываем их
+     как покадровую анимацию: получается настоящая демонстрация техники. */
 
-  /* Скамья: сиденье + стойки. Опора для жима лёжа. */
-  function partBench() {
-    return '<g class="gmas-demo-bench">' +
-      '<rect x="46" y="86" width="108" height="9" rx="4"></rect>' +
-      '<rect x="58" y="95" width="7" height="37" rx="3"></rect>' +
-      '<rect x="134" y="95" width="7" height="37" rx="3"></rect>' +
-      '<rect x="52" y="128" width="19" height="5" rx="2.5"></rect>' +
-      '<rect x="128" y="128" width="19" height="5" rx="2.5"></rect>' +
-      '</g>';
+  function mediaFrames(ex) {
+    try {
+      if (GM.exmedia && typeof GM.exmedia.frames === 'function') {
+        return GM.exmedia.frames(ex.id) || [];
+      }
+    } catch (e) { /* нет модуля — покажем заглушку */ }
+    return [];
   }
 
-  /* Стойки для штанги (присед). */
-  function partRack() {
-    return '<g class="gmas-demo-rack">' +
-      '<rect x="26" y="52" width="6" height="80" rx="3"></rect>' +
-      '<rect x="168" y="52" width="6" height="80" rx="3"></rect>' +
-      '<rect x="26" y="52" width="148" height="5" rx="2.5" opacity=".45"></rect>' +
-      '</g>';
-  }
+  /* Блок демонстрации: кадры, индикатор фазы, стрелки переключения упражнений. */
+  function demoBlock(ex, ei, count) {
+    var frames = mediaFrames(ex);
+    var stage;
 
-  /* Коврик на полу. */
-  function partMat() {
-    return '<g class="gmas-demo-mat">' +
-      '<rect x="24" y="126" width="152" height="8" rx="4"></rect>' +
-      '</g>';
-  }
-
-  /* Рама блока сверху (тяга верхнего блока). */
-  function partFrame() {
-    return '<g class="gmas-demo-frame">' +
-      '<rect x="30" y="14" width="140" height="6" rx="3"></rect>' +
-      '<rect x="30" y="14" width="6" height="118" rx="3"></rect>' +
-      '<rect x="164" y="14" width="6" height="118" rx="3"></rect>' +
-      '</g>';
-  }
-
-  /* Штанга: гриф + блины. cx, cy — центр грифа. */
-  function partBarbell(cx, cy, half) {
-    half = half || 52;
-    return '<g class="gmas-demo-bar" data-cx="' + cx + '" data-cy="' + cy + '">' +
-      '<rect x="' + (cx - half) + '" y="' + (cy - 3) + '" width="' + (half * 2) + '" height="6" rx="3"></rect>' +
-      '<rect x="' + (cx - half) + '" y="' + (cy - 13) + '" width="9" height="26" rx="3"></rect>' +
-      '<rect x="' + (cx + half - 9) + '" y="' + (cy - 13) + '" width="9" height="26" rx="3"></rect>' +
-      '</g>';
-  }
-
-  /* Пара гантелей. */
-  function partDumbbells(cx, cy, spread) {
-    spread = spread || 26;
-    return '<g class="gmas-demo-bar">' +
-      '<rect x="' + (cx - spread - 9) + '" y="' + (cy - 3) + '" width="18" height="6" rx="3"></rect>' +
-      '<rect x="' + (cx + spread - 9) + '" y="' + (cy - 3) + '" width="18" height="6" rx="3"></rect>' +
-      '<rect x="' + (cx - spread - 13) + '" y="' + (cy - 8) + '" width="8" height="16" rx="3"></rect>' +
-      '<rect x="' + (cx + spread + 5) + '" y="' + (cy - 8) + '" width="8" height="16" rx="3"></rect>' +
-      '</g>';
-  }
-
-  /* Перекладина / рукоять блока. */
-  function partHandle(cx, cy, half) {
-    half = half || 34;
-    return '<g class="gmas-demo-bar">' +
-      '<rect x="' + (cx - half) + '" y="' + (cy - 3) + '" width="' + (half * 2) + '" height="6" rx="3"></rect>' +
-      '</g>';
-  }
-
-  /* --- тело ---
-     Каждая поза — набор линий. Классы .gmas-demo-limb для обводки. */
-  function limb(d) { return '<path class="gmas-demo-limb" d="' + d + '"></path>'; }
-  function head(cx, cy) { return '<circle class="gmas-demo-head" cx="' + cx + '" cy="' + cy + '" r="9"></circle>'; }
-
-  /* Стоящая фигура: ноги, корпус, руки. */
-  function bodyStanding(armD) {
-    return '<g class="gmas-demo-body">' +
-      head(100, 44) +
-      limb('M100 53 L100 88') +                 /* корпус */
-      limb('M100 88 L88 128') + limb('M100 88 L112 128') +  /* ноги */
-      '<g class="gmas-demo-arms">' + armD + '</g>' +
-      '</g>';
-  }
-
-  /* Лежащая на скамье фигура (вид сбоку). */
-  function bodyBench(armD) {
-    return '<g class="gmas-demo-body">' +
-      head(56, 78) +
-      limb('M65 80 L128 82') +                  /* корпус вдоль скамьи */
-      limb('M128 82 L146 96 L150 128') +        /* бедро + голень */
-      '<g class="gmas-demo-arms">' + armD + '</g>' +
-      '</g>';
-  }
-
-  /* Фигура на коврике (планка / пресс). */
-  function bodyFloor(armD) {
-    return '<g class="gmas-demo-body">' +
-      head(46, 104) +
-      limb('M55 108 L120 112') +
-      limb('M120 112 L146 122') +
-      '<g class="gmas-demo-arms">' + armD + '</g>' +
-      '</g>';
-  }
-
-  /* Собираем сцену по типу движения. */
-  function demoScene(kind) {
-    var svgOpen = '<svg class="gmas-demo-svg is-' + kind + '" viewBox="0 0 200 150" ' +
-      'role="img" aria-label="Схема выполнения упражнения">';
-    var floor = '<rect class="gmas-demo-floor" x="8" y="132" width="184" height="4" rx="2"></rect>';
-    var out = '';
-
-    if (kind === 'bench') {
-      out = partBench() +
-        bodyBench(limb('M70 82 L96 66') + limb('M96 66 L104 52')) +
-        partBarbell(104, 52, 46);
-    } else if (kind === 'press') {
-      out = bodyStanding(limb('M100 60 L78 58') + limb('M100 60 L122 58')) +
-        partBarbell(100, 58, 50);
-    } else if (kind === 'pull') {
-      out = bodyStanding(limb('M100 60 L84 74') + limb('M100 60 L116 74')) +
-        partHandle(100, 74, 30);
-    } else if (kind === 'pulldown') {
-      out = partFrame() +
-        bodyStanding(limb('M100 60 L84 40') + limb('M100 60 L116 40')) +
-        partHandle(100, 40, 34);
-    } else if (kind === 'squat') {
-      out = partRack() +
-        bodyStanding(limb('M100 60 L76 56') + limb('M100 60 L124 56')) +
-        partBarbell(100, 56, 52);
-    } else if (kind === 'hinge') {
-      out = bodyStanding(limb('M100 62 L100 92')) +
-        partBarbell(100, 92, 48);
-    } else if (kind === 'curl') {
-      out = bodyStanding(limb('M100 60 L86 84') + limb('M100 60 L114 84')) +
-        partDumbbells(100, 84, 24);
-    } else if (kind === 'core') {
-      out = partMat() +
-        bodyFloor(limb('M62 110 L62 126') + limb('M78 110 L78 126')) +
-        '<rect class="gmas-demo-mat" x="24" y="126" width="152" height="8" rx="4"></rect>';
-    } else { /* cardio */
-      out = '<g class="gmas-demo-gear">' +
-        '<circle class="gmas-demo-wheel" cx="100" cy="96" r="34"></circle>' +
-        '<path class="gmas-demo-spoke" d="M100 96 L100 66"></path>' +
-        '<path class="gmas-demo-spoke" d="M100 96 L126 110"></path>' +
-        '<path class="gmas-demo-spoke" d="M100 96 L74 110"></path>' +
-        '</g>' +
-        bodyStanding(limb('M100 60 L78 78') + limb('M100 60 L122 78'));
+    if (frames.length) {
+      stage = '<div class="gmas-frames" data-gmas="frames">' +
+        frames.map(function (src, i) {
+          return '<img class="gmas-frame' + (i === 0 ? ' on' : '') + '"' +
+            ' src="' + esc(src) + '" alt="' + esc(ex.name || 'Упражнение') + ' — фаза ' + (i + 1) + '"' +
+            ' loading="lazy" decoding="async" draggable="false">';
+        }).join('') +
+        '<div class="gmas-frames-dots" aria-hidden="true">' +
+          frames.map(function (_, i) {
+            return '<span class="gmas-dot' + (i === 0 ? ' on' : '') + '"></span>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+    } else {
+      stage = '<div class="gmas-frames-empty">' +
+        '<span class="gmas-frames-ico" aria-hidden="true">🏋️</span>' +
+        '<span>Демонстрация недоступна</span>' +
+      '</div>';
     }
 
-    return svgOpen + floor + out + '</svg>';
+    return '<div class="gmas-demo" data-gmas="demo">' +
+      '<div class="gmas-demo-stage">' + stage + '</div>' +
+      '<div class="gmas-demo-nav">' +
+        '<button type="button" class="gmas-demo-arrow" data-gmas="prev-ex" ' +
+          (ei <= 0 ? 'disabled' : '') + ' aria-label="Предыдущее упражнение">‹</button>' +
+        '<span class="gmas-demo-count">' + (ei + 1) + ' / ' + count + '</span>' +
+        '<button type="button" class="gmas-demo-arrow" data-gmas="next-ex" ' +
+          (ei >= count - 1 ? 'disabled' : '') + ' aria-label="Следующее упражнение">›</button>' +
+      '</div>' +
+    '</div>';
   }
 
   /* ---------- корень оверлея ---------- */
@@ -474,6 +368,7 @@
 
     el.innerHTML = html;
     if (restLeft > 0) paintRest();
+    startFrames();
     syncPill();
   }
 
@@ -503,17 +398,7 @@
     var h = '<div class="gmas-exview' + (allDone ? ' complete' : '') + '">';
 
     /* --- Демо-блок --- */
-    h += '<div class="gmas-demo" data-gmas="demo">' +
-      '<div class="gmas-demo-stage">' + demoScene(kind) + '</div>' +
-      '<div class="gmas-demo-nav">' +
-        '<button type="button" class="gmas-demo-arrow" data-gmas="prev-ex" ' +
-          (ei <= 0 ? 'disabled' : '') + ' aria-label="Предыдущее упражнение">‹</button>' +
-        '<span class="gmas-demo-count">' + (ei + 1) + ' / ' + count + '</span>' +
-        '<button type="button" class="gmas-demo-arrow" data-gmas="next-ex" ' +
-          (ei >= count - 1 ? 'disabled' : '') + ' aria-label="Следующее упражнение">›</button>' +
-      '</div>' +
-    '</div>';
-
+    h += demoBlock(ex, ei, count);
     /* --- Название и параметры --- */
     h += '<div class="gmas-ex-title">' +
       '<h3>' + esc(ex.name || 'Упражнение') + '</h3>' +
@@ -859,6 +744,7 @@
   /* Свернуть окно — тренировка продолжается, вернуться можно пилюлей. */
   function minimize() {
     collapsed = true;
+    stopFrames();
     if (root) root.hidden = true;
     syncPill();
     persist();
@@ -876,6 +762,7 @@
     render();
     el.hidden = false;
     startClock();
+    startFrames();
     var body = el.querySelector('.gmas-body');
     if (body) { try { body.scrollTop = 0; } catch (e) { /* ignore */ } }
     syncPill();
@@ -980,6 +867,40 @@
       if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
       goEx(dx < 0 ? 1 : -1);
     }, { passive: true });
+  }
+
+  /* ---------- проигрывание кадров демонстрации ----------
+     Кадры — начальная и конечная фаза движения. Переключаем их по кругу:
+     получившаяся «анимация» показывает, как именно выполняется упражнение.
+     Таймер один на всё приложение, чтобы не плодить интервалы при
+     перерисовке экрана. */
+
+  var frameTimer = null;
+  var frameIdx = 0;
+
+  function stopFrames() {
+    if (frameTimer) { clearInterval(frameTimer); frameTimer = null; }
+    frameIdx = 0;
+  }
+
+  function startFrames() {
+    stopFrames();
+    var box = root && root.querySelector ? root.querySelector('.gmas-frames') : null;
+    if (!box) return;
+    var imgs = box.querySelectorAll('.gmas-frame');
+    var dots = box.querySelectorAll('.gmas-dot');
+    if (imgs.length < 2) return;
+
+    frameTimer = setInterval(function () {
+      if (!document.body.contains(box)) { stopFrames(); return; }
+      frameIdx = (frameIdx + 1) % imgs.length;
+      for (var i = 0; i < imgs.length; i++) {
+        imgs[i].classList.toggle('on', i === frameIdx);
+      }
+      for (var j = 0; j < dots.length; j++) {
+        dots[j].classList.toggle('on', j === frameIdx);
+      }
+    }, 1100);
   }
 
   function bind() {
