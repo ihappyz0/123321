@@ -72,6 +72,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </style>
 <style>
 #appShell .quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:0 0 16px}#appShell .quick-action{display:flex;align-items:center;gap:11px;min-width:0;padding:13px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--tile),#101728);color:var(--text);text-align:left;font:inherit;cursor:pointer}#appShell .quick-action .qa-ico{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;border-radius:13px;background:rgba(139,92,246,.15);font-size:20px}#appShell .quick-action b,#appShell .quick-action small{display:block}#appShell .quick-action b{font-size:12px}#appShell .quick-action small,#appShell .kpi-sub{margin-top:4px;color:var(--muted);font-size:11px;line-height:1.5}#appShell .template-grid,#appShell .exercise-library-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}#appShell .template-card{min-width:0;padding:14px;border:1px solid var(--line);border-radius:15px;background:#0f1728}#appShell .template-card h4{font-size:13px}#appShell .template-card p{margin:7px 0;color:var(--muted);font-size:11px;line-height:1.6}
+#appShell .template-card{display:flex;flex-direction:column;gap:2px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#appShell .template-card:hover{transform:translateY(-2px);border-color:rgba(139,92,246,.45);box-shadow:0 10px 26px rgba(0,0,0,.32)}
+#appShell .tc-head{display:flex;align-items:center;gap:10px;margin-bottom:4px;min-width:0}
+#appShell .tc-ico{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;font-size:17px;background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(45,212,191,.16));border:1px solid rgba(139,92,246,.3)}
+#appShell .tc-head b{display:block;font-size:13.5px;line-height:1.25;color:var(--text)}
+#appShell .tc-sub{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+#appShell .tc-desc{margin:6px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted)}
+#appShell .plan-ring-rows{display:flex;flex-direction:column;gap:5px;width:100%;margin-top:10px}
+#appShell .plan-ring-rows .row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+#appShell .plan-ring-rows .row b{font-size:11px;font-weight:800;color:var(--text);white-space:nowrap}
+@media(max-width:480px){
+  #appShell .tc-ico{width:30px;height:30px;font-size:15px}
+  #appShell .tc-head b{font-size:12.5px}
+  #appShell .tc-desc{font-size:11px}
+}
 </style>
 <style>
 #appShell .banner{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px;border:1px solid rgba(139,92,246,.2);border-radius:16px;background:linear-gradient(115deg,rgba(139,92,246,.11),rgba(45,212,191,.07))}#appShell .banner .b-ico{font-size:22px}#appShell .banner b,#appShell .banner span{display:block}#appShell .banner span{margin-top:2px;color:var(--muted);font-size:11px}#appShell .divider{height:1px;margin:14px 0;background:var(--line)}#appShell .empty{padding:16px;color:var(--muted);text-align:center;font-size:12px}#appShell .list{max-height:320px;overflow:auto}#appShell .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}#appShell .row b{font-size:12px}#appShell .muted{color:var(--muted)}#appShell .small,#appShell .tiny{font-size:11px}#appShell .tag{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px}#appShell .tag.teal{color:#5eead4}#appShell .advice{padding:13px;border:1px solid var(--line);border-radius:13px;background:rgba(15,23,40,.65)}#appShell .advice h4{margin-bottom:8px;color:#5eead4;font-size:12px}#appShell .advice ul,#appShell .advice-list{display:grid;gap:7px;padding-left:18px;color:#dbe4f5;font-size:11px;line-height:1.55}
@@ -731,6 +746,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
         <div class="plan-ring-wrap">
           <div class="score-ring" id="planRing" style="--p:0%"><span id="planRingVal">0%</span></div>
           <p class="kpi-sub" id="planRingHint">—</p>
+          <div class="plan-ring-rows" id="planRingRows"></div>
         </div>
       </div>
       <div class="divider"></div>
@@ -750,6 +766,39 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   <section class="view" id="view-food">
     <div class="page-heading"><h2>Питание и вода</h2><p>Дневник питания, макронутриенты и водный баланс.</p></div>
     <div class="bento" id="foodHost"></div>
+
+    <div class="bento" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="ico">🎯</span> Выполнение плана питания</h3>
+        <div class="food-progress">
+          <div class="food-ring" id="foodRing" style="--p:0deg">
+            <div class="food-ring-inner">
+              <div class="pct" id="foodRingPct">0%</div>
+              <div class="lbl">план дня</div>
+            </div>
+          </div>
+          <div class="food-legend" id="foodLegend"></div>
+        </div>
+        <p class="kpi-sub" style="margin-top:12px">Процент считается по калориям, белкам, жирам, углеводам и воде — каждый показатель весит одинаково.</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="ico">💧</span> Вода за 7 дней</h3>
+        <div class="kpi-row"><span class="kpi" id="waterKpi">0</span><span class="unit" id="waterUnit">/ 0 мл</span></div>
+        <div class="bar teal"><i id="waterBar" style="width:0%"></i></div>
+        <p class="kpi-sub" id="waterHint">—</p>
+        <div class="chart" id="waterChart"></div>
+        <div class="divider"></div>
+        <div class="btn-row">
+          <button class="btn sm teal" onclick="addWater(200)">+200 мл</button>
+          <button class="btn sm teal" onclick="addWater(250)">+250 мл</button>
+          <button class="btn sm teal" onclick="addWater(500)">+500 мл</button>
+          <button class="btn sm ghost" onclick="resetWater()">↺ Сброс</button>
+        </div>
+        <div class="divider"></div>
+        <ul class="advice-list" id="waterTips"></ul>
+      </div>
+    </div>
 
     <div class="bento" style="margin-top:16px">
       <div class="card">
@@ -802,6 +851,14 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
         <div class="divider"></div>
         <div class="workout-split">
           <div class="ws-main">
+            <div class="field">
+              <label>Название тренировки</label>
+              <input id="wTitle" placeholder="Например: Жим груди + трицепс" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label>Длительность, мин</label>
+              <input id="wDur" type="number" inputmode="numeric" min="1" max="300" step="5" value="60" placeholder="60" />
+            </div>
             <div class="field" style="position:relative">
               <label>Упражнение</label>
               <input id="exSearch" placeholder="Начните вводить: жим, тяга, присед…" autocomplete="off" oninput="exSearchInput(this.value)" onfocus="exSearchInput(this.value)" />
@@ -1032,7 +1089,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
   <section class="view" id="view-programs">
     <div class="page-heading"><h2>Программы тренировок</h2><p>Выбери готовый недельный план. Любую программу можно изменить и сохранить под своим названием.</p></div>
-    <div class="grid2" style="margin-bottom:14px"><div class="field"><label for="customProgramName">Название своей программы</label><input id="customProgramName" maxlength="48" placeholder="Например: Верх / низ · апрель"></div><div class="field"><label for="programSplit">Распределение нагрузки</label><select id="programSplit"><option value="upperlower">Верх / низ</option><option value="ppl">Push / Pull / Legs</option><option value="fullbody">Всё тело</option></select></div></div>
+    <div class="grid2" style="margin-bottom:14px"><div class="field"><label for="customProgramName">Название своей программы</label><input id="customProgramName" maxlength="48" placeholder="Например: Верх / низ · апрель"></div><div class="field"><label for="programSplit">Распределение нагрузки</label><select id="programSplit"><option value="upper_lower">Верх / низ</option><option value="push_pull_legs">Push / Pull / Legs</option><option value="fullbody">Всё тело</option></select></div></div>
     <div class="btn-row" style="margin-top:0;margin-bottom:14px"><button type="button" class="btn primary" onclick="window.saveCustomProgram()">＋ Создать свою программу</button></div>
     <div id="programGrid" class="template-grid" aria-live="polite"></div>
     <div class="card" style="margin-top:14px"><h3><span class="ico">🗓</span> Тренировки по программе</h3><div id="programWeek" class="grid2"></div><p class="kpi-sub">Можно пропускать тренировки и переносить их — расписание не привязано к календарной неделе.</p></div>
@@ -1086,84 +1143,6 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
       </div>
     </div>
   </section>
-
-  <section class="view" id="view-muscles">
-    <div class="bento">
-      <div class="card">
-        <h3><span class="ico">🧍</span> Карта восстановления</h3>
-        <svg class="body-svg" viewBox="0 0 200 440" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="skinGrad2" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#2a3a5c"/>
-              <stop offset="1" stop-color="#1b2740"/>
-            </linearGradient>
-            <linearGradient id="muscleGrad2" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#3a4d75"/>
-              <stop offset="1" stop-color="#24314e"/>
-            </linearGradient>
-          </defs>
-
-          <ellipse class="sil" cx="100" cy="34" rx="20" ry="24" fill="url(#skinGrad2)"/>
-          <path class="sil" d="M92 56 L108 56 L110 70 L90 70 Z" fill="url(#skinGrad2)"/>
-
-          <path class="sil" d="M100 68 C82 68 66 74 58 84 C54 92 56 108 60 120 L64 168 L72 200 L128 200 L136 168 L140 120 C144 108 146 92 142 84 C134 74 118 68 100 68 Z" fill="url(#skinGrad2)"/>
-
-          <path class="sil" d="M58 84 C48 92 44 112 42 134 L40 176 C39 186 44 192 50 192 C56 192 60 186 60 176 L62 134 L64 108 Z" fill="url(#skinGrad2)"/>
-          <path class="sil" d="M142 84 C152 92 156 112 158 134 L160 176 C161 186 156 192 150 192 C144 192 140 186 140 176 L138 134 L136 108 Z" fill="url(#skinGrad2)"/>
-
-          <path class="sil" d="M72 200 L68 260 L66 320 L64 400 C63 412 70 418 78 418 C86 418 92 412 92 400 L94 320 L96 260 L98 200 Z" fill="url(#skinGrad2)"/>
-          <path class="sil" d="M128 200 L132 260 L134 320 L136 400 C137 412 130 418 122 418 C114 418 108 412 108 400 L106 320 L104 260 L102 200 Z" fill="url(#skinGrad2)"/>
-
-          <ellipse class="muscle" data-m="shoulders" cx="62" cy="90" rx="13" ry="15" fill="url(#muscleGrad2)"/>
-          <ellipse class="muscle" data-m="shoulders" cx="138" cy="90" rx="13" ry="15" fill="url(#muscleGrad2)"/>
-
-          <path class="muscle" data-m="chest" d="M74 100 C80 96 92 96 98 102 L98 122 C92 126 80 126 74 120 Z" fill="url(#muscleGrad2)"/>
-          <path class="muscle" data-m="chest" d="M126 100 C120 96 108 96 102 102 L102 122 C108 126 120 126 126 120 Z" fill="url(#muscleGrad2)"/>
-
-          <ellipse class="muscle" data-m="biceps" cx="50" cy="128" rx="9" ry="20" fill="url(#muscleGrad2)"/>
-          <ellipse class="muscle" data-m="biceps" cx="150" cy="128" rx="9" ry="20" fill="url(#muscleGrad2)"/>
-
-          <ellipse class="muscle" data-m="triceps" cx="56" cy="150" rx="7" ry="16" fill="url(#muscleGrad2)"/>
-          <ellipse class="muscle" data-m="triceps" cx="144" cy="150" rx="7" ry="16" fill="url(#muscleGrad2)"/>
-
-          <rect class="muscle" data-m="abs" x="88" y="128" width="10" height="12" rx="2" fill="url(#muscleGrad2)"/>
-          <rect class="muscle" data-m="abs" x="102" y="128" width="10" height="12" rx="2" fill="url(#muscleGrad2)"/>
-          <rect class="muscle" data-m="abs" x="88" y="144" width="10" height="12" rx="2" fill="url(#muscleGrad2)"/>
-          <rect class="muscle" data-m="abs" x="102" y="144" width="10" height="12" rx="2" fill="url(#muscleGrad2)"/>
-          <rect class="muscle" data-m="abs" x="88" y="160" width="10" height="12" rx="2" fill="url(#muscleGrad2)"/>
-          <rect class="muscle" data-m="abs" x="102" y="160" width="10" height="12" rx="2" fill="url(#muscleGrad2)"/>
-
-          <path class="muscle" data-m="quads" d="M78 210 C72 230 70 260 72 290 L92 290 C92 260 92 230 90 210 Z" fill="url(#muscleGrad2)"/>
-          <path class="muscle" data-m="quads" d="M122 210 C128 230 130 260 128 290 L108 290 C108 260 108 230 110 210 Z" fill="url(#muscleGrad2)"/>
-
-          <path class="muscle" data-m="hams" d="M68 300 C66 320 66 340 68 360 L78 360 C80 340 80 320 78 300 Z" fill="url(#muscleGrad2)"/>
-          <path class="muscle" data-m="hams" d="M132 300 C134 320 134 340 132 360 L122 360 C120 340 120 320 122 300 Z" fill="url(#muscleGrad2)"/>
-
-          <ellipse class="muscle" data-m="calves" cx="78" cy="380" rx="10" ry="24" fill="url(#muscleGrad2)"/>
-          <ellipse class="muscle" data-m="calves" cx="122" cy="380" rx="10" ry="24" fill="url(#muscleGrad2)"/>
-        </svg>
-        <div class="legend">
-          <span><i style="background:#f87171"></i> сегодня</span>
-          <span><i style="background:#fbbf24"></i> восстановление</span>
-          <span><i style="background:#34d399"></i> готово</span>
-          <span><i style="background:#2b3a5c"></i> нет данных</span>
-        </div>
-      </div>
-      <div class="card">
-        <h3><span class="ico">🦵</span> Группы и статус</h3>
-        <div id="muscleList"></div>
-      </div>
-      <div class="card">
-        <h3><span class="ico">💡</span> Рекомендации</h3>
-        <div class="advice">
-          <h4>Что тренировать дальше</h4>
-          <ul id="muscleTips"></ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
 
   <section class="view" id="view-video">
     <div class="page-heading"><h2>Уроки по технике</h2><p>Разбирай движение и отмечай просмотренные материалы.</p></div>
@@ -1277,7 +1256,7 @@ var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
 var LS = 'gymmind_v3';
 var DEFAULT = {
   profile: { name: 'Атлет', goal: 'Масса', sex: 'm', age: 25, height: 178, weight: 75, plan: 4 },
-  food: [], workouts: [], weights: [], planned: [],
+  food: [], workouts: [], weights: [], planned: [], programs: [],
   water: {}, supps: {}, lessons: {}, links: {}, myVideos: []
 };
 
@@ -1477,6 +1456,8 @@ window.switchView = function (name) {
   var main = $('main.wrap');
   if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
   if (name === 'calendar') renderCalendar();
+  if (name === 'programs') renderPrograms();
+  if (name === 'exercises') renderExerciseLibrary();
 }
 
 function restoreView() {
@@ -1554,18 +1535,20 @@ function renderWater() {
     var hint = $('#waterHint' + suffix);
     if (hint) hint.textContent = hintText;
   });
-  /* если нет элементов с суффиксом — рендерим в обзорную карточку воды */
-  if (!$('#waterKpi')) {
-    var ov = $('#overviewGrid');
-    if (ov && !ov.querySelector('.water-card')) {
-      var wc = document.createElement('div');
-      wc.className = 'card water-card';
-      wc.innerHTML = '<h3><span class="ico">💧</span> Вода</h3>' +
-        '<div class="kpi-row"><span class="kpi" id="waterKpi">' + fmt(v) + '</span><span class="unit" id="waterUnit">/ ' + fmt(g) + ' мл</span></div>' +
-        '<div class="bar teal"><i id="waterBar" style="width:' + pct + '%"></i></div>' +
-        '<p class="kpi-sub" id="waterHint">' + hintText + '</p>';
-      ov.appendChild(wc);
-    }
+  /* обзорная карточка воды в Обзоре (отдельные id, чтобы не дублировать карточку Питания) */
+  var ov = $('#overviewGrid');
+  if (ov && !ov.querySelector('.water-card')) {
+    var wc = document.createElement('div');
+    wc.className = 'card water-card';
+    wc.innerHTML = '<h3><span class="ico">💧</span> Вода</h3>' +
+      '<div class="kpi-row"><span class="kpi" id="waterKpiOverview">' + fmt(v) + '</span><span class="unit" id="waterUnitOverview">/ ' + fmt(g) + ' мл</span></div>' +
+      '<div class="bar teal"><i id="waterBarOverview" style="width:' + pct + '%"></i></div>' +
+      '<p class="kpi-sub" id="waterHintOverview">' + hintText + '</p>' +
+      '<div class="btn-row" style="margin-top:10px">' +
+        '<button class="btn sm teal" onclick="addWater(250)">+250 мл</button>' +
+        '<button class="btn sm ghost" onclick="switchView(\'food\')">Дневник</button>' +
+      '</div>';
+    ov.appendChild(wc);
   }
 
   var days = [];
@@ -2164,6 +2147,231 @@ function renderSplit() {
   }).join('');
 }
 window.renderSplit = renderSplit;
+
+/* ---------- Программы тренировок: карточки + своя программа ---------- */
+var PROGRAM_PRESETS = [
+  { id: 'ppl', n: 'Push / Pull / Legs', ico: '🔺', freq: '3–6 раз в неделю', split: 'push_pull_legs',
+    desc: 'Классический сплит: жимовые, тяговые и ножные дни. Оптимален при 3+ тренировках в неделю.',
+    days: ['Push', 'Pull', 'Legs'] },
+  { id: 'upperlower', n: 'Верх / Низ', ico: '⚖️', freq: '4 раза в неделю', split: 'upper_lower',
+    desc: 'Две тренировки на верх тела и две на низ. Хороший баланс объёма и восстановления.',
+    days: ['Верх', 'Низ'] },
+  { id: 'fullbody', n: 'Фул-боди', ico: '🧍', freq: '2–3 раза в неделю', split: 'fullbody',
+    desc: 'Всё тело за одну тренировку. Лучший выбор для новичков и плотного графика.',
+    days: ['Всё тело'] },
+  { id: 'strong5x5', n: 'StrongLifts 5×5', ico: '🏋️', freq: '3 раза в неделю', split: 'fullbody',
+    desc: 'Три базовых движения по 5 подходов на 5 повторов. Линейный рост веса каждую неделю.',
+    days: ['A', 'B'] }
+];
+
+function programExercises(preset) {
+  var split = SPLITS.filter(function (s) { return s.id === preset.split; })[0] || SPLITS[0];
+  if (preset.id === 'strong5x5') {
+    return [
+      { day: 'A', ex: ['Приседания со штангой', 'Жим штанги лёжа', 'Тяга штанги в наклоне'] },
+      { day: 'B', ex: ['Приседания со штангой', 'Жим штанги стоя', 'Становая тяга'] }
+    ];
+  }
+  return preset.days.map(function (d, i) {
+    var pool = split.ex.slice(i * 3, i * 3 + 5);
+    if (!pool.length) pool = split.ex.slice(0, 5);
+    return { day: d, ex: pool };
+  });
+}
+
+function renderPrograms() {
+  var grid = $('#programGrid');
+  if (!grid) return;
+
+  var custom = Array.isArray(S.programs) ? S.programs : [];
+
+  grid.innerHTML = PROGRAM_PRESETS.map(function (p) {
+    var plan = programExercises(p);
+    var total = plan.reduce(function (a, d) { return a + d.ex.length; }, 0);
+    return '<div class="template-card">' +
+      '<div class="tc-head"><span class="tc-ico">' + p.ico + '</span>' +
+        '<div><b>' + esc(p.n) + '</b><span class="tc-sub">' + esc(p.freq) + '</span></div></div>' +
+      '<p class="tc-desc">' + esc(p.desc) + '</p>' +
+      '<div class="chips-row" style="margin:8px 0">' +
+        plan.map(function (d) { return '<span class="tag teal">' + esc(d.day) + ' · ' + d.ex.length + '</span>'; }).join('') +
+      '</div>' +
+      '<p class="kpi-sub" style="margin:0 0 10px">' + total + ' упражнений · ~' + (total * 8) + ' мин в неделю</p>' +
+      '<div class="btn-row" style="margin:0">' +
+        '<button class="btn sm primary" onclick="startProgram(\'' + p.id + '\')">▶ Запустить</button>' +
+        '<button class="btn sm ghost" onclick="previewProgram(\'' + p.id + '\')">👁 Детали</button>' +
+      '</div>' +
+    '</div>';
+  }).join('') + custom.map(function (c, i) {
+    var total = (c.days || []).reduce(function (a, d) { return a + (d.ex || []).length; }, 0);
+    return '<div class="template-card">' +
+      '<div class="tc-head"><span class="tc-ico">⭐</span>' +
+        '<div><b>' + esc(c.name) + '</b><span class="tc-sub">Своя программа</span></div></div>' +
+      '<p class="tc-desc">' + (c.days || []).map(function (d) { return esc(d.day) + ': ' + (d.ex || []).length + ' упр.'; }).join(' · ') + '</p>' +
+      '<p class="kpi-sub" style="margin:0 0 10px">' + total + ' упражнений</p>' +
+      '<div class="btn-row" style="margin:0">' +
+        '<button class="btn sm primary" onclick="startCustomProgram(' + i + ')">▶ Запустить</button>' +
+        '<button class="btn sm ghost" onclick="removeCustomProgram(' + i + ')">🗑 Удалить</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  renderProgramWeek();
+}
+
+function renderProgramWeek() {
+  var host = $('#programWeek');
+  if (!host) return;
+  var plan = S.planned || [];
+  if (!plan.length) {
+    host.innerHTML = '<div class="empty">Тренировок по программе пока нет. Запустите программу — дни появятся здесь.</div>';
+    return;
+  }
+  var sorted = plan.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 8);
+  host.innerHTML = sorted.map(function (p) {
+    return '<div class="ex-row">' +
+      '<div><div class="n">' + esc(p.title) + '</div>' +
+      '<div class="d">' + esc(p.date) + ' · ' + (p.exercises || []).length + ' упр.</div></div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<button class="btn sm teal" onclick="startPlanned(\'' + p.id + '\')">▶</button>' +
+        '<button class="del" onclick="removePlanned(\'' + p.id + '\')">×</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+function scheduleProgram(preset, days) {
+  if (!Array.isArray(S.planned)) S.planned = [];
+  var start = new Date();
+  days.forEach(function (d, i) {
+    var dt = new Date(start);
+    dt.setDate(dt.getDate() + i * 2);
+    S.planned.push({
+      id: uid(),
+      date: iso(dt),
+      title: preset.n + ' · ' + d.day,
+      groups: [],
+      exercises: d.ex.map(function (name) {
+        var ex = EX_LIB.filter(function (x) { return exNorm(x.n) === exNorm(name); })[0];
+        return { name: name, sets: ex ? ex.sets : 3, reps: ex ? ex.reps : 10, weight: 0 };
+      })
+    });
+  });
+  save();
+  renderPrograms();
+  renderPlanned();
+  renderCalendar();
+  renderRecovery();
+  renderPlannedMuscles();
+  toast('Программа «' + preset.n + '» добавлена в план');
+}
+
+window.startProgram = function (id) {
+  var preset = PROGRAM_PRESETS.filter(function (p) { return p.id === id; })[0];
+  if (!preset) return;
+  scheduleProgram(preset, programExercises(preset));
+};
+
+window.previewProgram = function (id) {
+  var preset = PROGRAM_PRESETS.filter(function (p) { return p.id === id; })[0];
+  if (!preset) return;
+  var plan = programExercises(preset);
+  openModal(
+    '<h3>' + preset.ico + ' ' + esc(preset.n) + '</h3>' +
+    '<p class="kpi-sub">' + esc(preset.desc) + '</p>' +
+    plan.map(function (d) {
+      return '<div class="divider"></div><h4 style="font-size:13px;color:#5eead4;margin-bottom:8px">' + esc(d.day) + '</h4>' +
+        '<ul class="advice-list">' + d.ex.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
+    }).join('') +
+    '<div class="btn-row"><button class="btn primary" onclick="closeModal();startProgram(\'' + preset.id + '\')">▶ Запустить программу</button></div>'
+  );
+};
+
+window.saveCustomProgram = function () {
+  var nameEl = $('#customProgramName');
+  var splitEl = $('#programSplit');
+  var name = nameEl ? nameEl.value.trim() : '';
+  if (!name) { toast('Впишите название программы'); if (nameEl) nameEl.focus(); return; }
+  var splitId = splitEl ? splitEl.value : 'upper_lower';
+  var split = SPLITS.filter(function (s) { return s.id === splitId; })[0] || SPLITS[0];
+
+  var days = [];
+  var perDay = Math.max(1, Math.ceil(split.ex.length / 2));
+  for (var i = 0; i < split.ex.length; i += perDay) {
+    days.push({ day: 'День ' + (days.length + 1), ex: split.ex.slice(i, i + perDay) });
+  }
+  if (!days.length) days.push({ day: 'День 1', ex: split.ex.slice(0, 5) });
+
+  if (!Array.isArray(S.programs)) S.programs = [];
+  S.programs.push({ id: uid(), name: name, split: splitId, days: days });
+  save();
+  if (nameEl) nameEl.value = '';
+  renderPrograms();
+  toast('Программа «' + name + '» сохранена');
+};
+
+window.startCustomProgram = function (i) {
+  var c = (S.programs || [])[i];
+  if (!c) return;
+  scheduleProgram({ n: c.name }, c.days || []);
+};
+
+window.removeCustomProgram = function (i) {
+  if (!Array.isArray(S.programs)) return;
+  var c = S.programs[i];
+  if (!c) return;
+  if (!confirm('Удалить программу «' + c.name + '»?')) return;
+  S.programs.splice(i, 1);
+  save();
+  renderPrograms();
+  toast('Программа удалена');
+};
+
+/* ---------- Библиотека упражнений ---------- */
+function renderExerciseLibrary(query) {
+  var host = $('#exerciseLibraryResults');
+  var countEl = $('#exerciseLibraryCount');
+  var groupEl = $('#exerciseLibraryGroup');
+  var searchEl = $('#exerciseLibrarySearch');
+  if (!host) return;
+
+  if (groupEl && !groupEl.dataset.built) {
+    groupEl.innerHTML = '<option value="">Все группы мышц</option>' +
+      GROUPS.map(function (g) { return '<option value="' + g.k + '">' + g.n + '</option>'; }).join('');
+    groupEl.dataset.built = '1';
+  }
+
+  var q = typeof query === 'string' ? query : (searchEl ? searchEl.value : '');
+  var grp = groupEl ? groupEl.value : '';
+
+  var list = EX_LIB.filter(function (ex) {
+    if (grp && ex.g.indexOf(grp) < 0) return false;
+    if (!q) return true;
+    return exScore(ex, q) > 0;
+  });
+
+  if (q) {
+    list.sort(function (a, b) { return exScore(b, q) - exScore(a, q); });
+  } else {
+    list.sort(function (a, b) { return b.eff - a.eff; });
+  }
+
+  if (countEl) countEl.textContent = 'Найдено упражнений: ' + list.length;
+
+  if (!list.length) {
+    host.innerHTML = '<div class="empty">Ничего не найдено. Попробуйте другое название или сбросьте фильтр группы мышц.</div>';
+    return;
+  }
+
+  host.innerHTML = list.map(function (ex) {
+    var idx = EX_LIB.indexOf(ex);
+    var eff = exEffLabel(ex.eff);
+    var groups = ex.g.map(function (g) { return GROUP_NAMES[g] || g; }).join(' · ');
+    return '<div class="ex-row" style="cursor:pointer" onclick="exPick(' + idx + ')">' +
+      '<div><div class="n">' + ex.ico + ' ' + esc(ex.n) + '</div>' +
+      '<div class="d">' + esc(groups) + ' · ' + ex.sets + '×' + ex.reps + '</div></div>' +
+      '<span class="ex-s-eff ' + eff.cls + '">' + eff.txt + '</span></div>';
+  }).join('');
+}
+window.renderExerciseLibrary = renderExerciseLibrary;
 
 function exNorm(s) {
   return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -2772,15 +2980,6 @@ function renderMuscles() {
     el.classList.remove('st-trained', 'st-recovering', 'st-ready', 'st-new');
     el.classList.add('st-' + muscleStatus(k));
   });
-  var rows = GROUPS.map(function (g) {
-    var st = muscleStatus(g.k);
-    var ago = daysAgo(lastTrained(g.k));
-    var label = st === 'new' ? 'нет данных' : (ago === 0 ? 'сегодня' : ago + ' дн. назад');
-    var tag = st === 'trained' ? 'red' : st === 'recovering' ? 'amber' : st === 'ready' ? 'green' : '';
-    return '<div class="row"><b>' + g.n + '</b><span class="tag ' + tag + '">' + label + '</span></div>';
-  }).join('');
-  $('#muscleList').innerHTML = rows;
-
   var ready = GROUPS.filter(function (g) { return muscleStatus(g.k) === 'ready'; }).map(function (g) { return g.n; });
   var tired = GROUPS.filter(function (g) { return muscleStatus(g.k) === 'trained'; }).map(function (g) { return g.n; });
   var tips = [];
@@ -3469,6 +3668,8 @@ function renderAll() {
   renderProgress();
   renderAch();
   renderCalendar();
+  renderPrograms();
+  renderExerciseLibrary();
 }
 
 document.addEventListener('click', function (e) {
