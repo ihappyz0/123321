@@ -796,6 +796,18 @@ html:not([data-theme="light"]) .plan-water-line{--water-grad:linear-gradient(90d
 .plan-chip:active{transform:scale(.96)}
 .plan-chip.ghost{background:transparent;color:var(--text-muted)}
 .plan-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Главная кнопка «Записать еду» — под быстрыми кнопками воды.
+   Заливка акцентом, чтобы действие читалось как основное в карточке. */
+.plan-add-food{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;min-height:56px;padding:10px 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#0284c7,#10b981);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(2,132,199,.28);transition:transform .12s,box-shadow .18s,filter .18s}
+.plan-add-food:hover{filter:brightness(1.06);box-shadow:0 8px 22px rgba(2,132,199,.34)}
+.plan-add-food:active{transform:scale(.985)}
+.plan-add-food:focus-visible{outline:2px solid #0284c7;outline-offset:3px}
+.plan-add-food .paf-ico{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.2);font-size:17px;line-height:1}
+.plan-add-food .paf-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.plan-add-food .paf-text b{font-size:15px;font-weight:800;letter-spacing:.1px}
+.plan-add-food .paf-text small{font-size:11.5px;font-weight:600;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-add-food .paf-arrow{flex:0 0 auto;font-size:22px;line-height:1;opacity:.85}
+@media (prefers-reduced-motion:reduce){.plan-add-food{transition:none}}
 .plan-details{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .plan-details[hidden]{display:none!important}
 /* В режиме «Подробнее» полосы скрываем — детали уже показывают те же цифры */
@@ -1305,6 +1317,14 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
         <button type="button" class="plan-chip" onclick="addWater(500)" aria-label="Добавить 500 миллилитров воды">💧 +500</button>
         <button type="button" class="plan-chip ghost" onclick="openWaterSheet()">Другое</button>
       </div>
+      <!-- Главное действие карточки: записать еду. Ведёт к встроенному блоку
+           «Что съел» (поиск / фото / штрихкод / вручную) в разделе «Питание».
+           Если модуль ещё не загрузился — мягкий фолбэк на раздел «Питание». -->
+      <button type="button" class="plan-add-food" id="planAddFoodBtn" onclick="openFoodQuickAdd()">
+        <span class="paf-ico" aria-hidden="true">🍽</span>
+        <span class="paf-text"><b>Записать еду</b><small>Калории и БЖУ за пару секунд</small></span>
+        <span class="paf-arrow" aria-hidden="true">›</span>
+      </button>
       <div class="plan-details" id="planDetails" hidden>
         <div class="plan-ring-rows" id="planRingRows"></div>
         <div class="divider"></div>
@@ -2675,6 +2695,33 @@ function togglePlanDetails() {
   if (card) card.classList.toggle('plan-expanded', open);
 }
 window.togglePlanDetails = togglePlanDetails;
+
+/* ---------- «Записать еду» из карточки «План дня» ----------
+   Открывает встроенный блок «Что съел» (поиск / фото / штрихкод / вручную)
+   в разделе «Питание» и прокручивает к нему. Если модуль питания ещё не
+   успел инициализироваться — просто переключаемся на раздел «Питание»,
+   чтобы кнопка никогда не оставалась «мёртвой». */
+function openFoodQuickAdd() {
+  var gmd = window.GMD;
+  if (gmd && typeof gmd.gotoQuick === 'function') {
+    try {
+      gmd.gotoQuick('search');
+      return;
+    } catch (e) {
+      /* ниже — фолбэк на раздел «Питание» */
+    }
+  }
+  /* Фолбэк: раздел «Питание» (id="view-food"). */
+  if (typeof window.switchView === 'function') {
+    try { window.switchView('food'); return; } catch (e) {}
+  }
+  if (window.GM && window.GM.core && typeof window.GM.core.switchView === 'function') {
+    try { window.GM.core.switchView('food'); return; } catch (e) {}
+  }
+  var nav = document.querySelector('[data-view="food"], [data-nav="food"]');
+  if (nav) nav.click();
+}
+window.openFoodQuickAdd = openFoodQuickAdd;
 
 /* ---------- Большая диаграмма прогресса питания ---------- */
 function renderFoodProgress() {
