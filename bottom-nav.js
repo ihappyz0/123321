@@ -53,8 +53,13 @@
       desc: 'Начать сессию и логировать подходы',
       run: function () {
         go('workout');
-        if (GM.ui && typeof GM.ui.startWorkout === 'function') GM.ui.startWorkout();
-        else if (GM.ui && typeof GM.ui.openCustomProgramForm === 'function') GM.ui.openCustomProgramForm();
+        /* Ядро публикует старт тренировки как window.startWorkout
+           (index.html, строка 3779). GM.ui.startWorkout не существует —
+           прежний код проверял несуществующий метод и молча ничего не
+           делал, а фолбэк открывал форму программы вместо тренировки. */
+        if (typeof global.startWorkout === 'function') { global.startWorkout(); return; }
+        if (GM.ui && typeof GM.ui.startWorkout === 'function') { GM.ui.startWorkout(); return; }
+        toast('Не удалось начать тренировку');
       }
     },
     {
@@ -64,12 +69,18 @@
       desc: 'Записать еду в дневник КБЖУ',
       run: function () {
         go('food');
-        if (GM.core && typeof GM.core.openModal === 'function') {
-          global.setTimeout(function () {
-            var btn = document.querySelector('[data-add-food], #addFoodBtn, .food-add');
-            if (btn) btn.click();
-          }, 120);
-        }
+        /* Селекторы [data-add-food] / #addFoodBtn / .food-add в разметке
+           отсутствуют — прежний код всегда попадал в пустоту. Открываем
+           вкладку «Поиск» в блоке «Что съел» через публичный API модуля
+           питания (diet-modes.js: window.GMD.gotoQuick). */
+        global.setTimeout(function () {
+          if (global.GMD && typeof global.GMD.gotoQuick === 'function') {
+            try { global.GMD.gotoQuick('search'); return; } catch (e) { /* ниже фолбэк */ }
+          }
+          var btn = document.querySelector('[data-add-food], #addFoodBtn, .food-add');
+          if (btn) btn.click();
+          else toast('Блок «Что съел» — в разделе «Питание»');
+        }, 140);
       }
     },
     {
@@ -78,9 +89,12 @@
       title: 'Таймер отдыха',
       desc: 'Запустить отсчёт между подходами',
       run: function () {
+        /* GM.rest.start(seconds, label) сам подставляет длительность по
+           умолчанию, если аргумент невалиден, — передаём её явно, чтобы
+           не зависеть от порядка загрузки модулей. */
         if (GM.rest && typeof GM.rest.start === 'function') {
-          GM.rest.start(GM.rest.defaultRest(), 'Отдых');
-          return;
+          var dflt = typeof GM.rest.defaultRest === 'function' ? GM.rest.defaultRest() : 90;
+          if (GM.rest.start(dflt, 'Отдых') !== false) return;
         }
         /* Fallback: если rest-timer.js не загрузился, стартуем напрямую. */
         if (GM.timers && typeof GM.timers.startRest === 'function') {
@@ -99,8 +113,14 @@
       desc: 'Вес, обхваты, процент жира',
       run: function () {
         go('progress');
+        /* showProgressTab(tab, btn) без второго аргумента оставлял все
+           вкладки без .active — визуально ни одна не выбрана. Передаём
+           саму кнопку вкладки «Вес и профиль». */
         if (GM.ui && typeof GM.ui.showProgressTab === 'function') {
-          global.setTimeout(function () { GM.ui.showProgressTab('body'); }, 100);
+          global.setTimeout(function () {
+            var btn = document.querySelector('#appShell [data-ptab="body"]');
+            GM.ui.showProgressTab('body', btn);
+          }, 100);
         }
       }
     },
