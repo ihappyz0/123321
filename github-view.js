@@ -1,12 +1,14 @@
 /* ==========================================================================
    GymMind · github-view.js
-   Раздел «О проекте» — карточки репозитория, релизов и обратной связи.
+   Раздел «О проекте»: репозиторий, обратная связь, версии, приватность.
 
    • Данные статичные (проект локальный, без бэкенда) — но экран честно
      проходит все состояния: загрузка (скелетон) → успех / пусто / ошибка.
-   • Ссылки открываются через window.open(..., 'noopener') с fallback на
-     location.href, если всплывающее окно заблокировано.
+   • Ссылки открываются через @capacitor/browser, если он доступен
+     (нативная шторка Safari/Chrome Custom Tabs), иначе window.open(...,
+     'noopener,noreferrer') с fallback на location.href.
    • Никаких сетевых запросов к сторонним API: приватность и офлайн.
+   • Все цвета — из CSS-переменных (design-system.css), обе темы.
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -14,9 +16,9 @@
   var GM = global.GM = global.GM || {};
 
   /* Версия вынесена в отдельную константу: внутри литерала REPO обращение
-     к REPO.version невозможно — переменная ещё не инициализирована
-     (var хойстится как undefined → TypeError при чтении .version). */
+     к REPO.version невозможно — переменная ещё не инициализирована. */
   var VERSION = '1.0.0';
+  var REPO_URL = 'https://github.com/gymmind-app/gymmind';
 
   var REPO = {
     name: 'GymMind',
@@ -29,7 +31,7 @@
         title: 'Исходный код',
         desc: 'Репозиторий проекта и история изменений',
         status: 'Открытый код',
-        url: 'https://github.com/'
+        url: REPO_URL
       },
       {
         id: 'issues',
@@ -37,7 +39,7 @@
         title: 'Сообщить о проблеме',
         desc: 'Нашли баг или есть идея — напишите нам',
         status: 'Обратная связь',
-        url: 'https://github.com/issues'
+        url: REPO_URL + '/issues/new'
       },
       {
         id: 'releases',
@@ -45,7 +47,15 @@
         title: 'Версии и обновления',
         desc: 'Что нового в последних сборках',
         status: 'v' + VERSION,
-        url: 'https://github.com/releases'
+        url: REPO_URL + '/releases'
+      },
+      {
+        id: 'privacy',
+        icon: '🔒',
+        title: 'Конфиденциальность',
+        desc: 'Какие данные хранятся и где — коротко и по делу',
+        status: 'Политика',
+        url: REPO_URL + '/blob/main/PRIVACY.md'
       }
     ]
   };
@@ -59,25 +69,38 @@
     });
   }
 
+  /* Открытие внешней ссылки: Capacitor Browser → window.open → location.href.
+     Только https — http в проде запрещён политикой магазинов. */
   function openLink(url) {
+    var safe = String(url || '');
+    if (!/^https:\/\//i.test(safe)) return;
+
+    var cap = global.Capacitor;
+    if (cap && cap.Plugins && cap.Plugins.Browser && typeof cap.Plugins.Browser.open === 'function') {
+      try {
+        cap.Plugins.Browser.open({ url: safe });
+        return;
+      } catch (e) { /* падаем в web-fallback */ }
+    }
+
     try {
-      var w = global.open(url, '_blank', 'noopener,noreferrer');
-      if (!w) global.location.href = url;
-    } catch (e) {
-      global.location.href = url;
+      var w = global.open(safe, '_blank', 'noopener,noreferrer');
+      if (!w) global.location.href = safe;
+    } catch (e2) {
+      global.location.href = safe;
     }
   }
 
   /* ---------- Состояния ---------- */
   function skeleton() {
     var rows = '';
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 4; i++) {
       rows += '<div class="gh-card gh-skel" aria-hidden="true">' +
         '<div class="gh-skel-ico"></div>' +
         '<div class="gh-skel-lines"><span></span><span></span></div>' +
         '</div>';
     }
-    return '<div class="gh-grid">' + rows + '</div>';
+    return '<div class="gh-grid" role="status" aria-label="Загрузка раздела">' + rows + '</div>';
   }
 
   function emptyState() {
@@ -90,7 +113,7 @@
   }
 
   function errorState(msg) {
-    return '<div class="gh-empty gh-error">' +
+    return '<div class="gh-empty gh-error" role="alert">' +
       '<div class="gh-empty-ico" aria-hidden="true">⚠️</div>' +
       '<b>Не удалось загрузить</b>' +
       '<p>' + esc(msg || 'Проверьте подключение и попробуйте снова.') + '</p>' +
@@ -100,7 +123,8 @@
 
   function cards() {
     return '<div class="gh-grid">' + REPO.links.map(function (l) {
-      return '<button type="button" class="gh-card" data-gh-link="' + esc(l.url) + '">' +
+      return '<button type="button" class="gh-card" data-gh-link="' + esc(l.url) + '" ' +
+        'aria-label="' + esc(l.title + '. ' + l.desc) + '">' +
         '<span class="gh-ico" aria-hidden="true">' + l.icon + '</span>' +
         '<span class="gh-body">' +
           '<b>' + esc(l.title) + '</b>' +
@@ -160,7 +184,7 @@
     load();
   }
 
-  GM.github = { init: init, reload: load, data: REPO };
+  GM.github = { init: init, reload: load, data: REPO, openLink: openLink };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
