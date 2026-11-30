@@ -17,6 +17,12 @@
 <script src="collections.js" defer></script>
 <link rel="apple-touch-icon" href="icons/icon-192.png" />
 <link rel="stylesheet" href="recovery-map.css" />
+<link rel="stylesheet" href="mobile-ui.css" />
+<script src="gym-programs.js" defer></script>
+<script src="gym-timers.js" defer></script>
+<script src="gym-analytics.js" defer></script>
+<script src="gym-settings.js" defer></script>
+<script src="gym-ui.js" defer></script>
 <style id="gymmind-mobile-navigation-fixes">
 #appShell{--bg:#0b0f19;--tile:#141b2d;--tile2:#1a2236;--line:rgba(255,255,255,.08);--text:#e8eefc;--muted:#8b9ab5;--teal:#2dd4bf;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;width:100%;overflow-x:hidden;background:#0b0f19}
 #appShell .topbar-in{max-width:1120px;margin:auto}#appShell main.wrap{flex:1 1 auto;width:min(100%,1120px);margin:0 auto;padding:18px}#appShell .view{min-width:0}#appShell .view.active{display:block}#appShell .view:not(.active){display:none}#appShell .view.active>*,#appShell .bento>*{min-width:0}#appShell .bento{grid-template-columns:repeat(2,minmax(0,1fr))}#appShell .page-heading h2{font-size:25px}#appShell .quick-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}#appShell .template-grid,#appShell .exercise-library-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}#appShell .exercise-tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px}#appShell .exercise-tools .field{flex:1 1 180px;margin:0}#appShell .timer-widget{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;padding:12px;border:1px solid rgba(45,212,191,.25);border-radius:14px;background:rgba(45,212,191,.07)}#appShell .timer-time{font-variant-numeric:tabular-nums;font-size:23px}#appShell [hidden]{display:none!important}#appShell .tab-bar{display:none}
@@ -725,6 +731,15 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
   <section class="view active" id="view-overview">
     <div class="page-heading"><h2>Сегодня</h2><p id="overviewSubtitle">Твоя тренировка, самочувствие и прогресс — в одном месте.</p></div>
+
+    <div id="gmTodayCard" class="gm-today-card"></div>
+
+    <div class="card gm-checkin-card" style="margin-bottom:14px">
+      <h3><span class="ico">🌙</span> Ежедневный чек-ин</h3>
+      <p class="kpi-sub" style="margin:0 0 10px">Сон, энергия и восстановление — 10 секунд, чтобы тренер понимал ваше состояние.</p>
+      <div id="gmCheckin"></div>
+    </div>
+
     <div class="quick-grid" aria-label="Быстрые действия">
       <button type="button" class="quick-action" onclick="window.startWorkout()"><span class="qa-ico">🏋️</span><span><b>Начать тренировку</b><small>Записать подходы и вес</small></span></button>
       <button type="button" class="quick-action" onclick="switchView('programs')"><span class="qa-ico">📋</span><span><b>Мой план</b><small>Выбрать программу на неделю</small></span></button>
@@ -821,6 +836,45 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
   <section class="view" id="view-workout">
     <div class="page-heading"><h2>Тренировка</h2><p>Записывай подходы, повторения и рабочий вес. Последние результаты подставляются автоматически.</p></div>
+
+    <div class="gm-subtabs" role="tablist" aria-label="Разделы тренировки">
+      <button type="button" class="gm-subtab active" data-subtab="active" role="tab" onclick="GM.ui.showSubtab('active', this)">🔥 Активная</button>
+      <button type="button" class="gm-subtab" data-subtab="programs" role="tab" onclick="GM.ui.showSubtab('programs', this)">📋 Программы</button>
+      <button type="button" class="gm-subtab" data-subtab="timers" role="tab" onclick="GM.ui.showSubtab('timers', this)">⏱ Таймеры</button>
+      <button type="button" class="gm-subtab" data-subtab="recovery" role="tab" onclick="GM.ui.showSubtab('recovery', this)">🧬 Восстановление</button>
+      <button type="button" class="gm-subtab" data-subtab="history" role="tab" onclick="GM.ui.showSubtab('history', this)">🗂 История</button>
+    </div>
+
+    <div class="gm-pane active" id="gmPane-active" data-pane="active">
+      <div id="gmActivePane"></div>
+    </div>
+
+    <div class="gm-pane" id="gmPane-programs" data-pane="programs">
+      <div id="gmProgramsPane"></div>
+    </div>
+
+    <div class="gm-pane" id="gmPane-timers" data-pane="timers">
+      <div id="gmTimersPane"></div>
+    </div>
+
+    <div class="gm-pane" id="gmPane-recovery" data-pane="recovery">
+      <div class="card" style="margin-bottom:11px">
+        <h3><span class="ico">🧬</span> Карта восстановления</h3>
+        <p class="kpi-sub" style="margin:0 0 10px">Нагрузка по 19 группам мышц за последние 7 дней. Нажмите на мышцу, чтобы увидеть детали.</p>
+        <div id="gmRecoveryHost"></div>
+      </div>
+    </div>
+
+    <div class="gm-pane" id="gmPane-history" data-pane="history">
+      <div class="card">
+        <h3><span class="ico">🗂</span> История тренировок</h3>
+        <div class="divider"></div>
+        <div id="workoutStats"></div>
+        <div class="divider"></div>
+        <div class="list" id="workoutList"></div>
+      </div>
+    </div>
+
     <div class="quick-grid" aria-label="Действия с тренировкой">
       <button type="button" class="quick-action" onclick="window.startWorkout()"><span class="qa-ico">▶️</span><span><b>Начать заново</b><small>Очистить черновик</small></span></button>
       <button type="button" class="quick-action" onclick="switchView('programs')"><span class="qa-ico">📋</span><span><b>Готовая программа</b><small>Выбрать шаблон</small></span></button>
@@ -828,14 +882,6 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
       <button type="button" class="quick-action" onclick="switchView('recovery')"><span class="qa-ico">💪</span><span><b>Восстановление</b><small>Смотреть нагрузку мышц</small></span></button>
     </div>
     <div class="bento">
-      <div class="card col-2" style="grid-column:1 / -1">
-        <h3><span class="ico">📈</span> Статистика тренировок</h3>
-        <div class="divider"></div>
-        <div id="workoutStats"></div>
-        <div class="divider"></div>
-        <h4 style="font-size:13px;color:#5eead4;margin-bottom:8px">🗂 История тренировок</h4>
-        <div class="list" id="workoutList" style="max-height:180px"></div>
-      </div>
       <div class="card col-2" style="grid-column:1 / -1">
         <h3><span class="ico">🧩</span> Вид тренировки</h3>
         <p class="kpi-sub" style="margin:0 0 12px">Выберите формат — покажу подборку упражнений, которые делают в этом виде тренировки.</p>
@@ -1179,7 +1225,18 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   </section>
 
   <section class="view" id="view-progress">
-    <div class="page-heading"><h2>Мой прогресс</h2><p>Записи веса и персональная статистика тренировок, питания и режима.</p></div>
+    <div class="page-heading"><h2>Мой прогресс</h2><p>Сила, объём, тело и челленджи — полная аналитика в одном месте.</p></div>
+
+    <div class="gm-subtabs" role="tablist" aria-label="Разделы прогресса">
+      <button type="button" class="gm-subtab active" data-ptab="analytics" role="tab" onclick="GM.ui.showProgressTab('analytics', this)">📈 Аналитика</button>
+      <button type="button" class="gm-subtab" data-ptab="body" role="tab" onclick="GM.ui.showProgressTab('body', this)">⚖️ Вес и профиль</button>
+    </div>
+
+    <div class="gm-pane active" id="gmPane-analytics" data-pane="analytics">
+      <div id="gmProgressPane"></div>
+    </div>
+
+    <div class="gm-pane" id="gmPane-body" data-pane="body">
     <div class="bento">
       <div class="card">
         <h3><span class="ico">⚖️</span> Вес</h3>
@@ -1214,11 +1271,17 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
         <div id="volumeStats"></div>
       </div>
     </div>
+    </div>
   </section>
 
   <section class="view" id="view-ach">
     <div class="page-heading"><h2>Достижения</h2><p>Вехи тренировок, объёма, питания и постоянства.</p></div>
     <div class="bento" id="achGrid"></div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="page-heading"><h2>Профиль и настройки</h2><p>Атлет, зал, абонемент, темы, модули и резервные копии.</p></div>
+    <div id="gmSettingsPane"></div>
   </section>
 
 </main>
@@ -1230,13 +1293,39 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
 <!-- Нижняя навигация (Tab Bar) как в нативных приложениях -->
 <nav class="tab-bar" id="tabBar">
-  <button class="tb-btn active" type="button" data-view="overview" aria-label="Обзор"><span class="tb-ico">⌂</span><span class="tb-lbl">Обзор</span></button>
-  <button class="tb-btn" type="button" data-view="workout" aria-label="Тренировки"><span class="tb-ico">＋</span><span class="tb-lbl">Тренировка</span></button>
-  <button class="tb-btn" type="button" data-view="programs" aria-label="Программы"><span class="tb-ico">▤</span><span class="tb-lbl">Планы</span></button>
-  <button class="tb-btn" type="button" data-view="exercises" aria-label="Упражнения"><span class="tb-ico">⌕</span><span class="tb-lbl">Упражнения</span></button>
-  <button class="tb-btn" type="button" data-view="recovery" aria-label="Восстановление"><span class="tb-ico">◉</span><span class="tb-lbl">Мышцы</span></button>
-  <div class="tb-more-wrap" id="mobileMoreWrap"><button class="tb-btn" id="mobileMoreButton" type="button" aria-label="Все остальные разделы" aria-haspopup="true" aria-expanded="false" onclick="window.toggleMobileMore()"><span class="tb-ico">•••</span><span class="tb-lbl">Ещё</span></button><div class="mobile-more-menu" id="mobileMoreMenu" hidden><button type="button" data-view="food"><span>🥗</span>Питание</button><button type="button" data-view="calendar"><span>📅</span>Календарь</button><button type="button" data-view="progress"><span>📈</span>Прогресс</button><button type="button" data-view="video"><span>🎬</span>Видео</button><button type="button" data-view="ach"><span>🏆</span>Достижения</button></div></div>
+  <button class="tb-btn active" type="button" data-view="overview" aria-label="Обзор"><span class="tb-ico">🏠</span><span class="tb-lbl">Обзор</span></button>
+  <button class="tb-btn" type="button" data-view="workout" aria-label="Тренировки"><span class="tb-ico">🏋️</span><span class="tb-lbl">Тренировка</span></button>
+  <button class="tb-btn" type="button" data-view="food" aria-label="Питание"><span class="tb-ico">🍽</span><span class="tb-lbl">Питание</span></button>
+  <button class="tb-btn" type="button" data-view="progress" aria-label="Прогресс"><span class="tb-ico">📈</span><span class="tb-lbl">Прогресс</span></button>
+  <div class="tb-more-wrap" id="mobileMoreWrap"><button class="tb-btn" id="mobileMoreButton" type="button" aria-label="Все остальные разделы" aria-haspopup="true" aria-expanded="false" onclick="window.toggleMobileMore()"><span class="tb-ico">☰</span><span class="tb-lbl">Ещё</span></button><div class="mobile-more-menu" id="mobileMoreMenu" hidden><button type="button" data-view="calendar"><span>📅</span>Календарь</button><button type="button" data-view="video"><span>🎬</span>Видео-уроки</button><button type="button" data-view="ach"><span>🏆</span>Достижения</button><button type="button" data-view="programs"><span>📋</span>Программы</button><button type="button" data-view="recovery"><span>🧬</span>Восстановление</button><button type="button" data-view="exercises"><span>⌕</span>Упражнения</button><button type="button" data-view="settings"><span>⚙️</span>Профиль и настройки</button></div></div>
 </nav>
+
+<!-- Плавающая панель таймера отдыха -->
+<div class="gm-rest-bar" id="gmRestBar" role="status" aria-live="polite">
+  <div class="rb-time" id="gmRestTime">01:30</div>
+  <div class="rb-label" id="gmRestLabel">Отдых</div>
+  <button class="rb-btn" type="button" onclick="GM.timers.adjustRest(-15)">−15</button>
+  <button class="rb-btn" type="button" onclick="GM.timers.adjustRest(15)">+15</button>
+  <button class="rb-btn skip" type="button" onclick="GM.timers.stopRest()">Пропустить</button>
+</div>
+
+<!-- Полноэкранный таймер -->
+<div class="gm-fullscreen-timer" id="gmFullTimer" role="dialog" aria-modal="true" aria-label="Таймер">
+  <div class="ft-mode" id="gmFtMode">Отдых</div>
+  <div class="ft-clock" id="gmFtClock">01:30</div>
+  <div class="ft-sub" id="gmFtSub"></div>
+  <div class="ft-progress"><i id="gmFtProgress"></i></div>
+  <div class="ft-actions">
+    <button class="btn" type="button" id="gmFtStart" onclick="GM.timers.toggleFull()">▶ Старт</button>
+    <button class="btn ghost" type="button" onclick="GM.timers.closeFull()">Закрыть</button>
+  </div>
+</div>
+
+<!-- Тост нового рекорда -->
+<div class="gm-pr-toast" id="gmPrToast" role="status" aria-live="assertive"></div>
+
+<!-- Абонемент на весь экран -->
+<div class="gm-pass-full" id="gmPassFull" role="dialog" aria-modal="true" aria-label="Абонемент в зал"></div>
 
 </div><!-- /#appShell -->
 
@@ -1458,6 +1547,16 @@ window.switchView = function (name) {
   if (name === 'calendar') renderCalendar();
   if (name === 'programs') renderPrograms();
   if (name === 'exercises') renderExerciseLibrary();
+  if (name === 'progress' && window.GM && GM.ui) {
+    GM.ui.renderProgressPane();
+    if (typeof renderProgress === 'function') renderProgress();
+  }
+  if (name === 'settings' && window.GM && GM.ui) GM.ui.renderSettingsPane();
+  if (name === 'overview' && window.GM && GM.ui) {
+    GM.ui.renderTodayCard();
+    GM.ui.renderCheckin();
+  }
+  if (name === 'workout' && window.GM && GM.ui) GM.ui.renderActive();
 }
 
 function restoreView() {
@@ -3670,6 +3769,16 @@ function renderAll() {
   renderCalendar();
   renderPrograms();
   renderExerciseLibrary();
+  if (window.GM && GM.ui) {
+    GM.ui.renderTodayCard();
+    GM.ui.renderCheckin();
+    GM.ui.renderActive();
+    GM.ui.renderProgramsPane();
+    GM.ui.renderTimersPane();
+    GM.ui.renderProgressPane();
+    GM.ui.renderSettingsPane();
+    GM.ui.decorateCalendar();
+  }
 }
 
 document.addEventListener('click', function (e) {
