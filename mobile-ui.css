@@ -122,23 +122,6 @@ html[data-theme="light"] #appShell .gm-stepper button {
   border-color: rgba(2, 132, 199, 0.22);
 }
 html[data-theme="light"] #appShell .gm-stepper input { background: #ffffff; color: #0f2942; }
-html[data-theme="light"] #appShell .gm-rest-bar {
-  background: rgba(255, 255, 255, 0.98);
-  border-color: rgba(2, 132, 199, 0.28);
-  box-shadow: 0 14px 34px rgba(2, 132, 199, 0.18);
-}
-html[data-theme="light"] #appShell .gm-rest-bar .rb-time { color: #0284c7; }
-html[data-theme="light"] #appShell .gm-rest-bar .rb-label { color: #5b7391; }
-html[data-theme="light"] #appShell .gm-rest-bar .rb-btn {
-  background: #e8f4fd;
-  color: #0f2942;
-  border-color: rgba(2, 132, 199, 0.22);
-}
-html[data-theme="light"] #appShell .gm-rest-bar .rb-btn.skip {
-  background: rgba(220, 38, 38, 0.1);
-  color: #b91c1c;
-  border-color: rgba(220, 38, 38, 0.28);
-}
 html[data-theme="light"] #appShell .gm-fullscreen-timer { background: rgba(240, 249, 255, 0.97); }
 html[data-theme="light"] #appShell .gm-fullscreen-timer .ft-clock { color: #0f2942; }
 html[data-theme="light"] #appShell .gm-fullscreen-timer .ft-mode,
@@ -242,7 +225,6 @@ html[data-theme="light"] .gm-privacy-close:hover { background: #dceefb; }
 #appShell .tb-btn,
 #appShell .gchip,
 #appShell .chip,
-#appShell .timer-preset,
 #appShell .quick-action,
 #appShell [role="button"] {
   min-height: var(--gm-tap);
@@ -489,10 +471,6 @@ html[data-theme="light"] #appShell .gm-subtabs {
   font-size: 12px;
   font-weight: 700;
 }
-
-/* Плавающая панель таймера отдыха перенесена в единую пилюлю #restPill
-   (design-system.css + rest-timer.js). Старые правила .gm-rest-bar удалены,
-   чтобы не оставалось мёртвого CSS. */
 
 /* Полноэкранный таймер */
 #appShell .gm-fullscreen-timer {
@@ -1111,36 +1089,6 @@ html[data-hide-ach] #appShell [data-view="ach"],
 html[data-hide-checkin] #appShell .gm-checkin-card,
 html[data-hide-supps] #appShell .gm-supps-card { display: none !important; }
 
-/* Быстрые пресеты длительности отдыха */
-#appShell .gm-rest-quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 10px;
-}
-#appShell .gm-rest-chip {
-  min-height: 40px;
-  padding: 8px 13px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--muted);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 750;
-  cursor: pointer;
-}
-#appShell .gm-rest-chip.on {
-  border-color: rgba(45, 212, 191, 0.5);
-  background: rgba(45, 212, 191, 0.16);
-  color: var(--accent);
-}
-html[data-theme="light"] #appShell .gm-rest-chip.on {
-  border-color: rgba(2, 132, 199, 0.45);
-  background: rgba(2, 132, 199, 0.12);
-  color: #0369a1;
-}
-
 /* ---------- 9. Уважение prefers-reduced-motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   #appShell *,
@@ -1151,7 +1099,6 @@ html[data-theme="light"] #appShell .gm-rest-chip.on {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  #appShell .gm-rest-bar.show { animation: none; }
   #appShell .gm-pane.active { animation: none; }
   #appShell .gm-anim-box .anim-figure,
   #appShell .gm-anim-box .anim-bar,
