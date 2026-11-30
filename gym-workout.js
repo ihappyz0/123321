@@ -282,10 +282,17 @@
     /* БАГ (исправлено): раньше здесь вызывался switchView('programs'), но
        раздела с таким id нет — «Программы» это ПОДТАБ внутри «Тренировки».
        switchView молча ничего не делал, и кнопка «Программы» в карточке
-       рекомендации была не кликабельной. Теперь открываем подтаб. */
+       рекомендации была не кликабельной. Теперь открываем подтаб.
+       Второй баг: openWorkoutTab падал на GM.switchView (undefined) и
+       обрывался ДО showSubtab — поэтому кнопка не работала и после первой
+       правки. Оставляем запасные пути на случай, если мост недоступен. */
     if (GM.ui && typeof GM.ui.openWorkoutTab === 'function') {
-      GM.ui.openWorkoutTab('programs');
-      return;
+      try {
+        GM.ui.openWorkoutTab('programs');
+        return;
+      } catch (e) {
+        if (global.console) console.warn('openPrograms:', e);
+      }
     }
     if (typeof global.switchView === 'function') global.switchView('workout');
     if (GM.ui && typeof GM.ui.showSubtab === 'function') GM.ui.showSubtab('programs');
