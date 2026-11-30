@@ -1623,7 +1623,7 @@ html[data-theme="light"] #appShell .gm-subtab.active {
 #appShell .vframe {
   border-radius: var(--r-sm);
   overflow: hidden;
-  background: #04121d;
+  background: var(--surface-3);
 }
 
 #appShell .vbody {
@@ -3226,7 +3226,7 @@ html[data-theme="light"] #appShell :is(
 }
 
 #appShell .muscle-map .label {
-  fill: #64748b;
+  fill: var(--text-muted, #64748b);
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 11px;
   text-anchor: middle;
