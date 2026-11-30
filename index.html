@@ -571,10 +571,10 @@ body.nav-open .nav-overlay{opacity:1}
 /* --- План дня (обзор) ---
    Раскладка: сверху две строки-«шапки» — калории и вода (одна схема,
    вода отделена синим), под ними кольцо прогресса с отдельной синей
-   дугой воды, затем лента метрик (калории / белки / жиры / углеводы)
+   дугой воды, затем компактная строка БЖУ (белки / жиры / углеводы)
    и быстрые кнопки воды. Такая вертикаль читается как «приборная
    панель»: сначала ключевые цифры, потом общий процент, потом
-   расшифровка по каждому показателю. */
+   расшифровка по каждому макросу. */
 .plan-card{margin-bottom:16px}
 .plan-split{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
 
@@ -731,12 +731,60 @@ html:not([data-theme="light"]) .plan-water-line{--water-grad:linear-gradient(90d
 .plan-card-top .plan-ring-wrap{overflow:visible}
 .plan-card-top .plan-ring-wrap .score-ring.plan-ring{overflow:visible}
 
+/* --- БЖУ под кольцом: три мини-колонки ---
+   Белки / жиры / углеводы стоят одной строкой под кольцом: название,
+   «факт / цель г» и мини-полоса прогресса в цвете макроса. Это
+   компактная замена прежней широкой ленты метрик — цифры видны сразу,
+   без раскрытия «Подробнее». */
+.plan-macros{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;width:100%;margin-top:2px;
+}
+.plan-macros:empty{display:none}
+.plan-macro{
+  min-width:0;padding:8px 9px 9px;border-radius:12px;
+  border:1px solid var(--line);background:var(--surface-2);
+  display:grid;gap:4px;
+}
+.plan-macro .pm-top{display:flex;align-items:center;gap:5px;min-width:0}
+.plan-macro .pm-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:var(--pm-color,var(--accent))}
+.plan-macro .pm-name{
+  font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+  color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.plan-macro .pm-val{
+  font-size:13px;font-weight:800;color:var(--text);line-height:1.1;
+  font-variant-numeric:tabular-nums;letter-spacing:-.3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.plan-macro .pm-val small{font-size:10px;font-weight:700;color:var(--text-faint);letter-spacing:0}
+.plan-macro .pm-track{position:relative;height:4px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.plan-macro .pm-track i{
+  position:absolute;inset:0 auto 0 0;display:block;height:100%;border-radius:999px;
+  width:var(--pm-p,0%);background:var(--pm-color,var(--accent));
+  transition:width .5s cubic-bezier(.22,1,.36,1);
+}
+.plan-macro.is-over .pm-val{color:var(--danger)}
+.plan-macro.is-over .pm-track i{background:var(--danger)}
+@media(prefers-reduced-motion:reduce){.plan-macro .pm-track i{transition:none}}
+/* На очень узких экранах (iPhone SE) три колонки остаются в строке,
+   но сжимаются: кегль и отступы уменьшаются, чтобы «Углеводы» и
+   «0 / 250 г» не обрезались. */
+@media(max-width:360px){
+  .plan-macros{gap:6px}
+  .plan-macro{padding:7px 7px 8px;gap:3px}
+  .plan-macro .pm-name{font-size:9px;letter-spacing:.2px}
+  .plan-macro .pm-val{font-size:12px}
+  .plan-macro .pm-val small{font-size:9px}
+}
+
 /* --- Метрики плана (лента калории / БЖУ) ---
-   Лента убрана из карточки «План дня»: калории показаны строкой над
-   кольцом, БЖУ — в блоке «Подробнее». Правило ниже — страховка от
-   старых сохранённых разметок: если такой блок где-то остался, он
-   не занимает места в интерфейсе. */
+   Широкая лента убрана из карточки «План дня»: калории показаны строкой
+   над кольцом, БЖУ — компактной строкой .plan-macros под кольцом.
+   Правило ниже — страховка от старых сохранённых разметок: если такой
+   блок где-то остался, он не занимает места в интерфейсе. */
 .plan-metrics{display:none!important}
+
 .plan-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .plan-chip{flex:1 1 auto;min-width:0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,transform .12s}
 .plan-chip:hover{border-color:var(--accent);color:var(--accent)}
@@ -753,7 +801,8 @@ html:not([data-theme="light"]) .plan-water-line{--water-grad:linear-gradient(90d
 .plan-ring-rows .row-water b{color:#0284c7}
 html:not([data-theme="light"]) .plan-ring-rows .row-water b{color:#7dd3fc}
 /* Узкий экран: строка калорий и воды над кольцом остаётся одной линией,
-   поэтому здесь только чуть уменьшаем кегль — ленты метрик больше нет. */
+   БЖУ — тремя мини-колонками под кольцом, поэтому здесь только чуть
+   уменьшаем кегль. */
 @media(max-width:520px){
   .plan-kcal-line{font-size:12.5px}
 }
@@ -1188,9 +1237,9 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <div class="page-heading"><h2>Сегодня</h2><p id="overviewSubtitle">Твоя тренировка, самочувствие и прогресс — в одном месте.</p></div>
 
     <!-- План дня — на самом верху: строки «калории» и «вода» (одна схема,
-         вода выделена синим), кольцо прогресса с отдельной синей дугой воды
-         и быстрые кнопки воды. Отдельной ленты метрик под кольцом нет:
-         калории читаются строкой сверху, БЖУ — в блоке «Подробнее». -->
+         вода выделена синим), кольцо прогресса с отдельной синей дугой воды,
+         под кольцом — компактная строка БЖУ (белки / жиры / углеводы)
+         и быстрые кнопки воды. -->
     <div class="card plan-card plan-card-top" id="planCard">
       <div class="plan-head">
         <h3><span class="ico">🎯</span> План дня</h3>
@@ -1200,8 +1249,7 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
         <div class="plan-ring-wrap">
           <!-- Калории — линией над кольцом: «🔥 съедено / цель ккал» + остаток.
                Внутри кольца только процент, чтобы центр читался мгновенно.
-               Калории показываются ТОЛЬКО здесь: отдельной ленты метрик
-               под кольцом больше нет, БЖУ живёт в блоке «Подробнее». -->
+               Калории показываются ТОЛЬКО здесь, БЖУ — строкой под кольцом. -->
           <div class="plan-kcal-line" id="planKcalLine" aria-live="polite">
             <span class="pk-ico" aria-hidden="true">🔥</span>
             <b class="pk-val" id="planKcalVal">0</b>
@@ -1247,6 +1295,11 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
             </div>
           </div>
           <p class="kpi-sub" id="planRingHint">—</p>
+          <!-- БЖУ — компактная строка под кольцом: три мини-колонки
+               «белки / жиры / углеводы» с фактом, целью и мини-полосой.
+               Заполняется из renderPlanRing(); если целей нет, колонка
+               просто остаётся пустой и не занимает места. -->
+          <div class="plan-macros" id="planMacros" role="group" aria-label="Белки, жиры и углеводы за сегодня"></div>
         </div>
       </div>
       <div class="plan-quick" role="group" aria-label="Быстрое добавление воды">
@@ -2331,8 +2384,8 @@ var planSig = '';
 
 /* Показатели плана дня. Вода сюда НЕ входит: она вынесена отдельной
    строкой под калориями и отдельной синей дугой кольца. Сами показатели
-   используются для расчёта процента кольца и для строк в «Подробнее» —
-   отдельной ленты метрик в карточке больше нет. */
+   используются для расчёта процента кольца, для строки БЖУ под кольцом
+   и для строк в «Подробнее». */
 function planItems() {
   var g = macroGoal(), t = sumFood(todayFood());
   return [
@@ -2469,15 +2522,40 @@ function renderPlanRing(force) {
              : 'осталось ' + fmt(Math.abs(Math.round(kcalItem.g - kcalItem.v)))));
   }
 
+  /* БЖУ под кольцом: белки / жиры / углеводы — три мини-колонки.
+     Берём показатели из planItems() (без калорий и воды), чтобы цифры
+     совпадали с блоком «Подробнее» и с расчётом кольца. */
+  var macrosBox = $('#planMacros');
+  if (macrosBox) {
+    var macroItems = items.slice(1);
+    /* Перезапись innerHTML — только при реальном изменении цифр: иначе
+       анимация полос перезапускалась бы на каждом тике рендера. */
+    var macroSig = macroItems.map(function (i) {
+      return Math.round(i.v) + '/' + Math.round(i.g);
+    }).join('|');
+    if (force || macroSig !== macrosBox.dataset.sig) {
+      macrosBox.dataset.sig = macroSig;
+      macrosBox.innerHTML = macroItems.map(function (i) {
+        var p = i.g ? Math.max(0, Math.min(100, Math.round(i.v / i.g * 100))) : 0;
+        var over = i.g > 0 && i.v > i.g;
+        return '<div class="plan-macro' + (over ? ' is-over' : '') + '"' +
+          ' style="--pm-color:' + i.color + ';--pm-p:' + p + '%"' +
+          ' aria-label="' + i.n + ': ' + fmt(i.v) + ' из ' + fmt(i.g) + ' ' + i.u + ', ' + p + '%">' +
+          '<span class="pm-top"><i class="pm-dot" aria-hidden="true"></i>' +
+          '<span class="pm-name">' + i.n + '</span></span>' +
+          '<span class="pm-val">' + fmt(i.v) + '<small> / ' + fmt(i.g) + ' ' + i.u + '</small></span>' +
+          '<span class="pm-track" aria-hidden="true"><i></i></span>' +
+          '</div>';
+      }).join('');
+    }
+  }
+
   if (!force && sig === planSig) return;
   planSig = sig;
 
-  /* Лента метрик (калории / БЖУ) из карточки убрана: те же цифры уже
-     показаны строкой калорий над кольцом и в блоке «Подробнее».
-     Сигнатура сохранена — она управляет перерисовкой подробностей. */
-
+  /* Сигнатура изменилась — перерисовываем блок «Подробнее»: строки
+     показателей (калории, БЖУ, вода) и советы тренера. */
   var rows = $('#planRingRows');
-
   if (rows) {
     /* В подробностях вода показывается последней строкой — там она уместна,
        хотя в компактной части карточки она вынесена отдельной строкой. */
@@ -2503,7 +2581,8 @@ function renderPlanRing(force) {
       var wd = new Date(); wd.setDate(wd.getDate() - wi);
       var wk = iso(wd);
       week2 += S.workouts.filter(function (w) { return w.date === wk; }).length;
-    }    var adviceHtml = coachAdvice(t2, g2, week2, S.profile.plan || 4);
+    }
+    var adviceHtml = coachAdvice(t2, g2, week2, S.profile.plan || 4);
     /* coachAdvice отдаёт обёртку .advice — вкладывать её внутрь списка нельзя,
        иначе получается вложенный список в блоке и маркеры едут.
        Забираем только элементы li и переносим их в наш список. */
