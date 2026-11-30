@@ -248,7 +248,7 @@
         (startedAt ? '<span>⏱ ' + esc(startedAt) + '</span>' : '') +
         '</div>' +
         '<div class="gtc-actions">' +
-        '<button class="btn" onclick="GM.ui.openWorkoutTab(\'active\')">▶ Продолжить</button>' +
+        '<button class="btn" onclick="GM.activeSession.open()">▶ Продолжить</button>' +
         '<button class="btn ghost" onclick="GM.ui.finishActive()">Завершить</button>' +
         '</div>';
       return;
@@ -558,40 +558,23 @@
       });
     });
 
-    var html = '<div class="card" style="margin-bottom:12px">' +
+    /* Вся работа с подходами (вес, повторы, отметки, таймер отдыха)
+       живёт ТОЛЬКО в полноэкранном режиме тренировки — там одно
+       упражнение на экран с демо-анимацией. Здесь, на вкладке
+       «Тренировка», дублировать поля ввода нельзя: это одна и та же
+       тренировка в двух местах. Поэтому карточка — только сводка
+       и кнопка возврата. */
+    var html = '<div class="card gm-active-card" style="margin-bottom:12px">' +
       '<h3><span class="ico">🔥</span> ' + esc(aw.title) + '</h3>' +
-      '<div class="kpi-sub" style="margin:4px 0 10px">Подходов: ' + doneSets + '/' + totalSets + ' · Объём: ' + fmt(volume) + ' кг</div>' +
+      '<div class="kpi-sub" style="margin:4px 0 10px">' +
+        'Подходов: ' + doneSets + '/' + totalSets + ' · Объём: ' + fmt(volume) + ' кг' +
+      '</div>' +
       '<div class="bar" style="height:7px"><i style="width:' + (totalSets ? (doneSets / totalSets * 100) : 0) + '%"></i></div>' +
       '<div class="gm-active-actions">' +
-      /* Возврат в полноэкранный режим: тренировка продолжает идти,
-         даже если пользователь свернул окно или ушёл в другой раздел. */
       '<button class="btn" onclick="GM.activeSession.open()">▶ Вернуться к тренировке</button>' +
       '<button class="btn ghost" onclick="GM.ui.finishActive()">✓ Завершить тренировку</button>' +
-      '<button class="btn ghost" onclick="GM.ui.addExerciseToActive()">+ Упражнение</button>' +
       '<button class="btn ghost btn-danger" onclick="GM.ui.cancelActive()">✕ Отменить</button>' +
       '</div></div>';
-
-    aw.exercises.forEach(function (ex, ei) {
-      var meta = ex.exId ? P().getExercise(ex.exId) : null;
-      var exDone = 0, exTotal = 0;
-      (ex.sets || []).forEach(function (st) {
-        exTotal += 1;
-        if (st.done) exDone += 1;
-      });
-      /* Ввод веса/повторов живёт ТОЛЬКО в полноэкранном режиме тренировки.
-         Здесь — компактная сводка, чтобы не дублировать одни и те же поля. */
-      html += '<div class="gm-ex-card gm-ex-summary">' +
-        '<header><div style="min-width:0">' +
-        '<b>' + esc(ex.name) + '</b>' +
-        '<div class="ec-meta">' + (ex.reps ? 'Повторы: ' + esc(ex.reps) + ' · ' : '') + 'Отдых ' + ex.rest + 'с' +
-        (ex.target && ex.target.hint ? ' · ' + esc(ex.target.hint) : '') + '</div>' +
-        '</div><div class="ec-actions">' +
-        '<span class="gm-ex-count">' + exDone + '/' + exTotal + '</span>' +
-        '</div></header>' +
-        '<div class="bar" style="height:5px;margin-top:8px"><i style="width:' +
-        (exTotal ? Math.round(exDone / exTotal * 100) : 0) + '%"></i></div>' +
-        '</div>';
-    });
 
     box.innerHTML = html;
   }
