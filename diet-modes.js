@@ -462,23 +462,21 @@
        Все правила ниже пишем с префиксом `#appShell` (1,2,1) — этого
        достаточно, чтобы выиграть каскад без !important. --- */
     /* ВАЖНО про вертикальный зазор.
-       Раньше здесь стоял `align-items:start` у ленты и `align-self:start`
-       у ячейки. Это давало пустую полосу сверху: ячейка сжималась по
-       контенту, а строка сетки оставалась высокой из-за соседней ячейки
-       с более высоким содержимым — и вся разница уходила в пустоту.
-       Теперь `align-items:stretch` (по умолчанию) + `justify-content:
-       space-between` у ячейки: ячейка занимает всю высоту строки, текст
-       прижат к верху, шкала — к низу, пустоты не остаётся ни сверху,
-       ни снизу. */
+       Пустая полоса сверху появлялась из-за `justify-content:space-between`
+       у ячейки: ячейка растягивалась на всю высоту строки сетки, а
+       свободное место уходило ВНУТРЬ — между подписью и шкалой. На
+       высоких экранах это давало 15–25px пустоты прямо над «БЕЛКИ».
+       Теперь контент прижат к верху (`justify-content:flex-start`),
+       а высоту строки задаёт самая высокая ячейка. Пустоты нет. */
     '#appShell .gmd-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 8px;padding:8px 6px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}' +
     '#appShell .gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 10px;padding:8px 6px}' +
     /* Ячейка: подпись / значение / единица / шкала.
-       justify-content:space-between распределяет контент по всей высоте
-       строки сетки: текст прижат к верху, шкала — к низу. Пустоты
-       не остаётся ни сверху, ни снизу.
+       justify-content:flex-start — контент идёт сверху вниз без
+       распределения свободного места. Шкала отделена фиксированным
+       margin-top, поэтому во всех ячейках она стоит на одном уровне.
        padding:0 10px даёт равные внутренние отступы у всех ячеек,
        поэтому левый край первой совпадает с краем карточки. */
-    '#appShell .gmd-cell{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:0;min-width:0;overflow:hidden;padding:0 10px;text-align:left}' +
+    '#appShell .gmd-cell{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0;overflow:hidden;padding:0 10px;text-align:left}' +
     /* Подпись: строго в одну строку. Перенос по слогам рвал «УГЛЕВОДЫ»
        на «УГЛЕ / ВОД / Ы» — на Pro Max это выглядело как обрезанный текст.
        letter-spacing:0 даёт запас по ширине. */
@@ -488,12 +486,11 @@
     '#appShell .gmd-cell.amber>b{background:linear-gradient(135deg,#fde68a,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}' +
     '#appShell .gmd-cell.pink>b{background:linear-gradient(135deg,#f9a8d4,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}' +
     /* Ячейка общего прогресса: процент на линии цифр, полоса под ним */
-    '#appShell .gmd-cell-bar{justify-content:space-between}' +
+    '#appShell .gmd-cell-bar{justify-content:flex-start}' +
     '#appShell .gmd-progress-cap{display:block;font-size:17px;font-weight:800;color:#5eead4;-webkit-text-fill-color:#5eead4;font-variant-numeric:tabular-nums;background:none;line-height:1.15;margin:0;text-align:left;letter-spacing:-.4px;white-space:nowrap}' +
-    /* Шкала: margin-top:6px — одинаковый зазор от текста во всех ячейках.
-       flex:0 0 auto не даёт полосе схлопнуться в 0px. Прижатие к низу
-       обеспечивает justify-content:space-between у родительской ячейки,
-       поэтому все шкалы встают на одну горизонталь. */
+    /* Шкала: margin-top:6px — одинаковый зазор от текста во всех ячейках,
+       поэтому все полосы встают на одну горизонталь.
+       flex:0 0 auto не даёт полосе схлопнуться в 0px. */
     '#appShell .gmd-mb{width:100%;height:3px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin:6px 0 0;flex:0 0 auto}' +
     '#appShell .gmd-mb-main{height:4px}' +
     '#appShell .gmd-mb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#2dd4bf);transition:width .45s}' +
@@ -502,6 +499,14 @@
        поэтому при одинаковом margin-top шкалы встают на одну линию. */
     '#appShell .gmd-cell.macro>b{font-size:12.5px;letter-spacing:-.1px;background:none;-webkit-text-fill-color:#dbe4f5;color:#dbe4f5;white-space:nowrap}' +
     '#appShell .gmd-cell.macro{padding-top:0}' +
+    /* Верхняя лента калорий: у ячейки «Прогресс» нет строки <em>, поэтому
+       она ниже остальных. min-height выравнивает все четыре ячейки по
+       высоте самой высокой — иначе строка сетки подстраивалась под
+       «Прогресс» и над текстом оставалась пустая полоса. */
+    '#appShell .gmd-strip:not(.gmd-strip-macro) .gmd-cell{min-height:44px}' +
+    /* Лента БЖУ — последний блок карточки перед аккордеоном. Нижний
+       margin у неё давал пустую полосу под шкалами. */
+    '#appShell .gmd-strip.gmd-strip-macro{margin-bottom:0}' +
     /* --- аккордеон советов: свёрнут по умолчанию, экономит экран --- */
     '.gmd-advice{display:flex;flex-direction:column;gap:8px;margin:0}' +
     '.gmd-acc{background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.22);border-radius:13px;overflow:hidden;transition:border-color .2s,background .2s}' +
@@ -521,6 +526,9 @@
     '.gmd-acc-body li:last-child{margin-bottom:0}' +
     /* --- компактная шапка: режим + калории в одну строку --- */
     '.gmd-head-row{display:flex;align-items:center;gap:8px;margin:0 0 8px}' +
+    /* Заголовок карточки: убираем дефолтный margin-bottom:14px из
+       style.css — он давал лишнюю пустую полосу над лентой калорий. */
+    '#appShell .gmd-card>h3{margin:0 0 8px}' +
     '.gmd-head-row .gmd-modes{flex:1 1 auto;min-width:0;margin:0}' +
     '.gmd-mode-trigger{padding:9px 11px;font-size:12.5px;border-radius:12px;box-shadow:0 4px 14px rgba(139,92,246,.18)}' +
     '.gmd-mode-trigger .gmd-mt-left b{font-size:14px}' +
