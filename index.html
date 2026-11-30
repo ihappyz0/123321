@@ -1311,24 +1311,10 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
   </div>
 </header>
 
-<div class="nav-overlay" id="navOverlay" onclick="closeNav()"></div>
-
-<nav class="tabs" id="navDrawer">
-  <div class="tabs-in" id="tabs">
-    <button type="button" class="tab active" data-view="overview">🏠 Обзор</button>
-    <span class="nav-divider" aria-hidden="true"></span>
-    <button type="button" class="tab" data-view="workout">🏋️ Тренировки</button>
-    <button type="button" class="tab" data-view="programs">📋 Программы</button>
-    <button type="button" class="tab" data-view="exercises">🔎 Упражнения</button>    <button type="button" class="tab" data-view="recovery">💪 Восстановление</button>
-    <span class="nav-divider" aria-hidden="true"></span>
-    <button type="button" class="tab" data-view="food">🥗 Питание</button>
-    <button type="button" class="tab" data-view="calendar">📅 Календарь</button>
-    <button type="button" class="tab" data-view="progress">📈 Прогресс</button>
-    <button type="button" class="tab" data-view="video">🎬 Видео</button>
-    <button type="button" class="tab" data-view="ach">🏆 Достижения</button>
-    <button type="button" class="tab" data-view="about">ℹ️ О проекте</button>
-  </div>
-</nav>
+<!-- Верхняя лента разделов (#navDrawer / #tabs) удалена: навигация
+     полностью перенесена в нижний Tab Bar (#tabBar) + меню «Ещё».
+     Один источник навигации — нет рассинхрона активного раздела между
+     двумя панелями и не нужен бургер на десктопе. -->
 
 <main class="wrap">
   <section class="view active" id="view-overview">
@@ -2862,10 +2848,19 @@ function closeSheet() {
     if (s.backdrop.parentNode) s.backdrop.parentNode.removeChild(s.backdrop);
     if (s.panel.parentNode) s.panel.parentNode.removeChild(s.panel);
   }, 260);
-  if (s.onClose) s.onClose();
+  /* onClose вызываем сразу, а не внутри setTimeout: если пользователь
+     открыл новую шторку за 260 мс (openSheet сначала зовёт closeSheet),
+     отложенный колбэк срабатывал уже поверх новой панели и мог её
+     перерисовать/закрыть. */
+  if (typeof s.onClose === 'function') {
+    try { s.onClose(); } catch (err) {
+      if (window.console && console.error) console.error('closeSheet.onClose:', err);
+    }
+  }
 }
 function openSheet(opts) {
   closeSheet();
+  opts = opts || {};
   var backdrop = document.createElement('div');
   backdrop.className = 'gm-sheet-backdrop';
   var panel = document.createElement('div');
@@ -2873,9 +2868,12 @@ function openSheet(opts) {
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true');
   panel.setAttribute('aria-label', opts.title || 'Ввод');
+  /* Заголовок — единственное место, куда попадает произвольный текст
+     (например, название блюда). Без esc() кавычка или < ломали разметку
+     шапки шторки. */
   panel.innerHTML =
     '<div class="gm-sheet-grip"></div>' +
-    '<div class="gm-sheet-head"><h3>' + (opts.title || '') + '</h3>' +
+    '<div class="gm-sheet-head"><h3>' + esc(opts.title || '') + '</h3>' +
     '<button type="button" class="gm-sheet-close" aria-label="Закрыть">✕</button></div>' +
     '<div class="gm-sheet-body">' + (opts.body || '') + '</div>';
   document.body.appendChild(backdrop);
@@ -2889,7 +2887,17 @@ function openSheet(opts) {
     backdrop.classList.add('open');
     panel.classList.add('open');
   });
-  if (opts.onMount) opts.onMount(panel);
+  /* onMount вызывался ДО того, как панель получала класс .open, и до
+     кадра анимации. Если внутри onMount стоял focus() — iOS Safari
+     отказывался поднимать клавиатуру, потому что элемент ещё не был
+     видимым. Переносим в requestAnimationFrame после добавления .open. */
+  if (typeof opts.onMount === 'function') {
+    requestAnimationFrame(function () {
+      try { opts.onMount(panel); } catch (err) {
+        if (window.console && console.error) console.error('openSheet.onMount:', err);
+      }
+    });
+  }
   return panel;
 }
 window.openSheet = openSheet;
