@@ -225,18 +225,35 @@
    4. НИЖНЯЯ ПАНЕЛЬ (Bottom Tab Bar)
    -------------------------------------------------------------------------- */
 #appShell .tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  pointer-events: auto;
   background: rgba(255, 255, 255, 0.86) !important;
   -webkit-backdrop-filter: saturate(180%) blur(24px);
   backdrop-filter: saturate(180%) blur(24px);
   border-top: 1px solid var(--line) !important;
   box-shadow: 0 -6px 26px rgba(2, 132, 199, 0.1);
+  padding-bottom: calc(6px + env(safe-area-inset-bottom));
 }
 
 #appShell .tb-btn {
   color: var(--muted-2);
   border-radius: 14px;
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
   transition: color var(--dur) var(--ease), background var(--dur) var(--ease),
     transform var(--dur) var(--ease-out);
+}
+
+#appShell .tb-btn:focus-visible {
+  outline: 2px solid var(--sky-600);
+  outline-offset: 2px;
 }
 
 #appShell .tb-btn:active {
@@ -2493,10 +2510,12 @@
   transform: scale(0.94);
 }
 
+/* Оверлей мобильного меню. z-index ниже таб-бара (50), иначе он накрывает
+   нижнюю панель и делает её кнопки некликабельными. */
 #appShell .nav-overlay {
   position: fixed;
   inset: 0;
-  z-index: 150;
+  z-index: 44;
   background: rgba(6, 32, 48, 0.4);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
@@ -2506,7 +2525,8 @@
 }
 
 #appShell .nav-overlay.open,
-#appShell .nav-overlay.show {
+#appShell .nav-overlay.show,
+body.nav-open #appShell .nav-overlay {
   opacity: 1;
   pointer-events: auto;
 }
