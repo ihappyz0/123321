@@ -300,6 +300,9 @@
 
   /* ---------- Запись прошедшей тренировки ---------- */
   function openQuickLog() {
+    /* БАГ (исправлено): строки списка заполнялись ПОСЛЕ открытия модалки,
+       поэтому первый рендер шёл по пустому массиву. Теперь данные
+       готовятся заранее, а модалка открывается уже с готовым списком. */
     var recent = [];
     var seen = {};
     workouts().slice(0, 10).forEach(function (w) {
@@ -309,6 +312,11 @@
       });
     });
     if (!recent.length) recent = ['h_squat_body', 'h_pushup_knee', 'h_plank'];
+
+    _qlRows = recent.slice(0, 5).map(function (id) {
+      var def = P() && P().getExercise(id);
+      return { exId: id, name: def ? def.name : id, sets: 3, reps: '10-12', weight: 0 };
+    });
 
     var html = '<div class="gm-modal-body">' +
       '<p class="kpi-sub" style="margin:0 0 12px">Выберите упражнения и укажите подходы. Тренировка сохранится в историю.</p>' +
@@ -325,10 +333,6 @@
     if (typeof GM.openModal === 'function') {
       GM.openModal('Записать прошедшую тренировку', html);
     }
-    _qlRows = recent.slice(0, 5).map(function (id) {
-      var def = P() && P().getExercise(id);
-      return { exId: id, name: def ? def.name : id, sets: 3, reps: '10-12', weight: 0 };
-    });
     renderQL();
   }
 
@@ -362,8 +366,21 @@
     var all = (P() && P().EXERCISES) || [];
     var html = '<div class="field"><label for="gmQLPick">Упражнение</label><select id="gmQLPick">' +
       all.slice(0, 400).map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.name) + '</option>'; }).join('') +
-      '</select></div><div class="gm-modal-foot"><button type="button" class="btn primary" onclick="GM.workout.qlAddConfirm()">Добавить</button></div>';
+      '</select></div><div class="gm-modal-foot">' +
+      '<button type="button" class="btn ghost" onclick="GM.workout.qlAddCancel()">Отмена</button>' +
+      '<button type="button" class="btn primary" onclick="GM.workout.qlAddConfirm()">Добавить</button></div>';
+    /* Запоминаем, что поверх открыт выбор упражнения — чтобы «Отмена»
+       вернула лист записи тренировки, а не закрыла всё. */
+    _qlPicking = true;
     if (typeof GM.openModal === 'function') GM.openModal('Добавить упражнение', html);
+  }
+
+  var _qlPicking = false;
+
+  function qlAddCancel() {
+    _qlPicking = false;
+    if (typeof GM.closeModal === 'function') GM.closeModal();
+    setTimeout(function () { openQuickLogRestore(); }, 60);
   }
 
   function qlAddConfirm() {
@@ -372,13 +389,18 @@
     var id = sel.value;
     var def = P() && P().getExercise(id);
     _qlRows.push({ exId: id, name: def ? def.name : id, sets: 3, reps: '10-12', weight: 0 });
+    _qlPicking = false;
     if (typeof GM.closeModal === 'function') GM.closeModal();
+    /* Возвращаемся в лист записи тренировки с обновлённым списком. */
     setTimeout(function () { openQuickLogRestore(); }, 60);
   }
 
   function openQuickLogRestore() {
-    /* после закрытия модалки перерисовываем список в открытом окне */
-    renderQL();
+    /* После закрытия вложенной модалки перерисовываем лист записи
+       заново — с сохранением уже введённых строк и названия. */
+    if (!_qlRows.length && !_qlPicking) return;
+    _qlPicking = false;
+    openQuickLog();
   }
 
   function qlSave() {
@@ -601,6 +623,7 @@
     qlDel: qlDel,
     qlAdd: qlAdd,
     qlAddConfirm: qlAddConfirm,
+    qlAddCancel: qlAddCancel,
     qlSave: qlSave,
     libFilter: libFilter,
     libSearch: libSearch,
