@@ -1,197 +1,88 @@
-<div align="center">
-
-<img src="docs/banner.svg" alt="GymMind — ИИ-тренер и дневник зала" width="100%" />
-
-# ⚡ GymMind
-
-**Тренировки, питание, восстановление и прогресс — в одном приложении.**
-Работает офлайн, ставится на телефон как PWA, собирается в нативное приложение для Android и iOS через Capacitor.
-
-<p>
-  <a href="https://ihappyz0.github.io/123321/"><img src="https://img.shields.io/badge/Открыть_приложение-0284c7?style=for-the-badge&logo=safari&logoColor=white" alt="Открыть приложение" /></a>
-  <a href="https://github.com/ihappyz0/123321/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/Скачать_ZIP-10b981?style=for-the-badge&logo=github&logoColor=white" alt="Скачать ZIP" /></a>
+<p align="center">
+  <img src="docs/banner.svg" alt="123321" width="100%" />
 </p>
 
-<p>
-  <img src="https://img.shields.io/badge/PWA-offline--first-0284c7?style=flat-square" alt="PWA" />
-  <img src="https://img.shields.io/badge/Android-Capacitor-3ddc84?style=flat-square&logo=android&logoColor=white" alt="Android" />
-  <img src="https://img.shields.io/badge/iOS-Capacitor-000000?style=flat-square&logo=apple&logoColor=white" alt="iOS" />
-  <img src="https://img.shields.io/badge/JavaScript-ES2020-f7df1e?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript" />
-  <img src="https://img.shields.io/badge/React-18-61dafb?style=flat-square&logo=react&logoColor=black" alt="React" />
-  <img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="MIT" />
+<p align="center">
+  <img src="https://img.shields.io/badge/HTML5-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="HTML5" /> <img src="https://img.shields.io/badge/CSS3-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="CSS3" /> <img src="https://img.shields.io/badge/JavaScript-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="JavaScript" /> <img src="https://img.shields.io/badge/React-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="React" />
+  <a href="https://ihappyz0.github.io/123321/"><img src="https://img.shields.io/badge/Открыть_сайт-10b981?style=for-the-badge" alt="Открыть сайт"/></a>
+  <a href="https://github.com/ihappyz0/123321/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/Скачать_ZIP-38bdf8?style=for-the-badge" alt="Скачать ZIP"/></a>
 </p>
 
-</div>
+# 123321
 
----
+## О проекте
 
-## 🎯 О проекте
+**GymMind** — это прогрессивное веб-приложение (PWA) для фитнеса, которое работает полностью офлайн. Все данные хранятся на устройстве пользователя (localStorage / IndexedDB), без сервера и регистрации. Приложение упаковывается в нативные оболочки для iOS и Android через Capacitor.
 
-**GymMind** — прогрессивное веб-приложение (PWA) для комплексного контроля фитнес-активности. Оно объединяет тренировки, питание и восстановление в едином интерфейсе, работающем офлайн.
+## Возможности
 
-- 🔒 **Без регистрации** — все данные хранятся локально на устройстве
-- 📴 **Офлайн-режим** — полноценная работа без интернета благодаря Service Worker
-- 📱 **Кроссплатформенность** — браузер, Android и iOS (через Capacitor)
-- 🎨 **Дизайн** — Clean Health & Fitness: светлый бирюзовый фон `#f0f9ff`, акценты `#0284c7` и `#10b981`
+- 🏋️ **Тренировки** — создание тренировок, добавление упражнений и отметка подходов
+- ⏱️ **Таймер отдыха** — автоматический запуск таймера отдыха после подхода
+- 🍎 **Питание** — добавление приёмов пищи и расчёт КБЖУ
+- 💪 **Восстановление** — карта мышц с цветовой индикацией готовности
+- 🎨 **Темы оформления** — светлая, тёмная, системная и OLED
+- 📱 **PWA и нативные сборки** — установка как приложение или сборка APK/IPA
+- 🔒 **Приватность** — все данные локальны, без внешних ИИ-сервисов
 
----
+## Как установить и пользоваться
 
-## ✨ Возможности
+1. **Клонируйте репозиторий** и установите зависимости:
+   ```bash
+   git clone https://github.com/gymmind-app/gymmind.git
+   cd gymmind
+   npm install
+   ```
+2. **Запустите веб-версию** для разработки:
+   ```bash
+   npm run web
+   ```
+3. **Соберите нативное приложение** (опционально):
+   - Android: `npm run add:android && npm run sync && npm run android`
+   - iOS (macOS): `npm run add:ios && npm run sync && npm run ios`
+4. **Установите как PWA** — откройте приложение в браузере и выберите «Установить приложение» (Chrome) или «На экран Домой» (Safari).
+5. **Пользуйтесь** — создавайте тренировки, добавляйте питание и следите за восстановлением прямо в приложении.
 
-| | Возможность | Описание |
-|---|---|---|
-| 🏋️ | **Тренировки** | Создание программ, отслеживание подходов и весов, авто-подстановка прошлых результатов |
-| ⏱ | **Таймер отдыха** | Пилюля-таймер + полноэкранный режим, настраиваемая длительность |
-| 🍎 | **Питание** | Дневник приёмов пищи с расчётом калорий и БЖУ, режимы питания |
-| 💪 | **Восстановление** | Интерактивная карта мышц с цветовой индикацией готовности (React + `react-body-highlighter`) |
-| 📊 | **Аналитика** | Графики прогресса, статистика по упражнениям и объёму нагрузки |
-| 🎬 | **Видео-библиотека** | Уроки техники, доступные офлайн |
-| 🌓 | **Темы оформления** | Светлая, тёмная, системная и OLED — без вспышки при загрузке |
-| 🧭 | **Нижняя навигация** | 4 таба + «Ещё» + центральная FAB-кнопка с быстрыми действиями |
-| 📱 | **Safe-area** | Корректная работа на iPhone с «вырезом» и жестами |
-| ♿ | **Доступность** | ARIA-атрибуты, `prefers-reduced-motion`, haptic-отклик |
+<p align="center">
+  <img src="docs/features.svg" alt="Ключевые возможности" width="100%" />
+</p>
 
----
+## 📦 Быстрое скачивание
 
-## 🧱 Технологии
-
-| Слой | Технологии |
-|---|---|
-| **UI** | Vanilla JS (ES-модули), CSS (`design-system.css`, `mobile-ui.css`), SVG |
-| **PWA** | `manifest.webmanifest`, `sw.js` (Service Worker) |
-| **Мобильные обёртки** | Capacitor 6 (Android / iOS) |
-| **Карта восстановления** | React 18 + `react-body-highlighter` (собирается в IIFE через esbuild) |
-| **Сборка** | Node.js 18+, esbuild (`scripts/build-web.mjs`) |
-| **CI/CD** | GitHub Actions — автоборка debug APK при пуше в `main` |
-
----
-
-## 🚀 Быстрый старт
-
-### Веб-версия (PWA)
-
-```bash
-# Клонировать репозиторий
-git clone https://github.com/ihappyz0/123321.git
-cd 123321
-
-# Запустить локальный сервер (любой из вариантов)
-npx serve .
-# или
-python -m http.server 8080
-```
-
-Откройте `http://localhost:8080` в браузере.
-
-**Установка на телефон:**
-- **Android / Chrome:** меню ⋮ → «Установить приложение»
-- **iOS / Safari:** «Поделиться» → «На экран Домой»
-
-### Сборка для Android
-
-```bash
-npm install
-npm run web          # собрать www/
-npm run add:android  # добавить платформу (один раз)
-npm run sync         # синхронизировать
-npm run android      # открыть в Android Studio
-npm run android:apk  # собрать debug APK
-```
-
-### Сборка для iOS (только macOS)
-
-```bash
-npm install
-npm run web
-npm run add:ios
-npm run sync
-npm run ios          # открыть в Xcode
-```
-
-> Требуется Xcode 15+ и CocoaPods.
-
-### Автоматическая сборка APK
-
-При пуше в `main` GitHub Actions собирает debug APK. Скачайте артефакт **`gymmind-debug-apk`** из раздела **Actions**.
-
----
-
-## 📱 Использование
-
-1. Запустите приложение — откроется главный экран **«Обзор»**.
-2. Переключайтесь между разделами через нижнюю панель: **Тренировка**, **Питание**, **Восстановление**, **Ещё**.
-3. Нажмите центральную **FAB-кнопку `+`** для быстрых действий: новая тренировка, приём пищи, замер тела, таймер отдыха, карта восстановления.
-4. Настройте тему и параметры в разделе **«Профиль и настройки»**.
-
-> 💡 Все данные хранятся только на вашем устройстве. Для переноса используйте экспорт/импорт в настройках.
-
----
+- **Прямой архив:** [Скачать последнюю версию (.zip)](https://github.com/ihappyz0/123321/archive/refs/heads/main.zip)
+- **Git:** `git clone https://github.com/ihappyz0/123321.git`
 
 ## 📁 Структура проекта
 
-```
-123321/
-├── index.html                  # Точка входа PWA
-├── manifest.webmanifest        # Манифест PWA
-├── sw.js                       # Service Worker (офлайн-кэш)
-├── capacitor.config.json       # Конфигурация Capacitor
-├── package.json                # Скрипты сборки и зависимости
-│
-├── design-system.css           # Дизайн-токены и компоненты
-├── style.css                   # Базовые стили
-├── mobile-ui.css               # Мобильная адаптация
-├── recovery-map.css            # Стили карты восстановления
-│
-├── theme.js                    # Система тем (light/dark/system/oled)
-├── bottom-nav.js               # Нижняя навигация + FAB
-├── gym-ui.js                   # UI-логика тренировок
-├── gym-programs.js             # Программы тренировок
-├── gym-timers.js               # Таймеры
-├── gym-analytics.js            # Аналитика и графики
-├── gym-settings.js             # Настройки
-├── rest-timer.js               # Таймер отдыха
-├── diet-modes.js               # Режимы питания
-├── diet-mode-sync.js           # Синхронизация режимов питания
-├── collections.js              # Коллекции упражнений
-├── video-library.js            # Видео-библиотека
-├── github-view.js              # Просмотр GitHub-контента
-│
-├── src/
-│   └── recovery-map.jsx        # React-компонент карты мышц
-│
-├── scripts/
-│   └── build-web.mjs           # Сборка www/ через esbuild
-│
-├── icons/                      # Иконки PWA (192, 512, maskable, svg)
-├── resources/                  # Исходники иконок и splash
-├── docs/                       # Баннер и иллюстрации для README
-│
-└── .github/workflows/
-    └── android.yml             # CI: сборка debug APK
-```
-
----
-
-## 🎨 Дизайн-система
-
-| Токен | Значение | Назначение |
-|---|---|---|
-| Фон | `#f0f9ff` | Светлый бирюзовый фон |
-| Акцент 1 | `#0284c7` | Основной синий |
-| Акцент 2 | `#10b981` | Зелёный (успех, прогресс) |
-| Тёмная тема | `#0b0d10` | Фон dark |
-| OLED | `#000000` | Чистый чёрный |
-
----
+- `.app-review-readiness.json`
+- `.gitignore`
+- `LICENSE`
+- `MOBILE.md`
+- `README.md`
+- `REVIEW_NOTES.md`
+- `bottom-nav.js`
+- `capacitor.config.json`
+- `collections.js`
+- `design-system.css`
+- `diet-mode-sync.js`
+- `diet-modes.js`
+- `github-view.js`
+- `gym-analytics.js`
+- `gym-programs.js`
+- `gym-settings.js`
+- `gym-timers.js`
+- `gym-ui.js`
+- `index.html`
+- `manifest.webmanifest`
+- `mobile-ui.css`
+- `package.json`
+- `recovery-map.css`
+- `rest-timer.js`
+- `style.css`
+- `sw.js`
+- `theme.js`
+- `video-library.js`
+- `.github/workflows/android.yml`
 
 ## 📄 Лицензия
 
-Проект распространяется под лицензией **MIT** — см. файл [`LICENSE`](LICENSE).
-
----
-
-<div align="center">
-
-**GymMind** — тренируйся умнее, а не больше 💪
-
-</div>
+Проект распространяется под лицензией MIT (`LICENSE`).
