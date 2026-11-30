@@ -202,9 +202,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #appShell .tc-head b{display:block;font-size:13.5px;line-height:1.25;color:var(--text)}
 #appShell .tc-sub{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
 #appShell .tc-desc{margin:6px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted)}
-#appShell .plan-ring-rows{display:flex;flex-direction:column;gap:5px;width:100%;margin-top:10px}
-#appShell .plan-ring-rows .row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;padding:5px 8px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line)}
-#appShell .plan-ring-rows .row b{font-size:11px;font-weight:800;color:var(--text);white-space:nowrap}
+#appShell .plan-ring-rows{display:grid;grid-template-columns:1fr;gap:6px;width:100%;margin-top:10px}
+#appShell .plan-ring-rows .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:11.5px;padding:7px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);min-width:0}
+#appShell .plan-ring-rows .row span{flex:1 1 auto;min-width:0;color:var(--muted)}
+#appShell .plan-ring-rows .row b{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:480px){
   #appShell .tc-ico{width:30px;height:30px;font-size:15px}
   #appShell .tc-head b{font-size:12.5px}
@@ -212,7 +213,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 </style>
 <style>
-#appShell .banner{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px;border:1px solid var(--accent-soft);border-radius:16px;background:linear-gradient(115deg,var(--accent-soft),var(--accent-soft))}#appShell .banner .b-ico{font-size:22px}#appShell .banner b,#appShell .banner span{display:block}#appShell .banner span{margin-top:2px;color:var(--muted);font-size:11px}#appShell .divider{height:1px;margin:14px 0;background:var(--line)}#appShell .empty{padding:16px;color:var(--muted);text-align:center;font-size:12px}#appShell .list{max-height:320px;overflow:auto}#appShell .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}#appShell .row b{font-size:12px}#appShell .muted{color:var(--muted)}#appShell .small,#appShell .tiny{font-size:11px}#appShell .tag{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px}#appShell .tag.teal{color:var(--accent)}#appShell .advice{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}#appShell .advice h4{margin-bottom:8px;color:var(--accent);font-size:12px}#appShell .advice ul,#appShell .advice-list{display:grid;gap:7px;padding-left:18px;color:var(--text);font-size:11px;line-height:1.55}
+#appShell .banner{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px;border:1px solid var(--accent-soft);border-radius:16px;background:linear-gradient(115deg,var(--accent-soft),var(--accent-soft))}#appShell .banner .b-ico{font-size:22px}#appShell .banner b,#appShell .banner span{display:block}#appShell .banner span{margin-top:2px;color:var(--muted);font-size:11px}#appShell .divider{height:1px;margin:14px 0;background:var(--line)}#appShell .empty{padding:16px;color:var(--muted);text-align:center;font-size:12px}#appShell .list{max-height:320px;overflow:auto}#appShell .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}#appShell .row b{font-size:12px}#appShell .muted{color:var(--muted)}#appShell .small,#appShell .tiny{font-size:11px}#appShell .tag{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:10px}#appShell .tag.teal{color:var(--accent)}#appShell .advice{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}#appShell .advice h4{margin-bottom:8px;color:var(--accent);font-size:12px}#appShell .advice ul,#appShell .advice-list{display:grid;gap:8px;padding-left:0;margin:0;list-style:none;color:var(--text);font-size:11.5px;line-height:1.55;align-content:start}
 #appShell .ex-s-item{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}#appShell .es-ico{flex:0 0 auto}#appShell .es-body{flex:1;min-width:0}#appShell .es-body b{font-size:12px}#appShell .es-meta{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px;color:var(--muted);font-size:10px}#appShell .ex-tag{color:var(--accent)}#appShell .exercise-tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-bottom:12px}#appShell .exercise-tools .field{flex:1 1 180px;margin:0}#appShell .exercise-tools>select{flex:0 1 190px}
 </style>
 <style>
@@ -406,16 +407,21 @@ textarea{resize:vertical;min-height:74px}
 .ach b{font-size:13px;display:block;margin-bottom:3px}
 .ach p{font-size:11px;color:var(--muted);line-height:1.45}
 .ach .bar{height:6px;margin-top:8px}
+/* Рекомендации: единая сетка, маркер выровнен по первой строке текста */
 .advice{background:var(--warning-soft);border:1px solid var(--warning);border-radius:16px;padding:16px 18px;box-sizing:border-box;width:100%;margin:0;display:block}
-.advice h4{font-size:13px;color:var(--warning);margin:0 0 11px;letter-spacing:.3px}
-.advice ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 20px;width:100%;box-sizing:border-box;justify-content:stretch}
-@media(max-width:640px){.advice ul{grid-template-columns:1fr}}
-.advice li{font-size:12.5px;line-height:1.6;color:var(--text);padding-left:16px;position:relative;margin:0;box-sizing:border-box;width:100%}
-.advice li::before{content:'▸';position:absolute;left:0;top:0;color:var(--warning);font-weight:800}
-.advice-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px 20px;width:100%;box-sizing:border-box}
-@media(max-width:640px){.advice-list{grid-template-columns:1fr}}
-.advice-list li{font-size:12.5px;line-height:1.6;color:var(--text);padding-left:16px;position:relative;margin:0;box-sizing:border-box;width:100%}
-.advice-list li::before{content:'▸';position:absolute;left:0;top:0;color:var(--warning);font-weight:800}
+.advice h4{font-size:13px;color:var(--warning);margin:0 0 12px;letter-spacing:.3px;line-height:1.3}
+.advice ul,.advice-list{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr;gap:10px;width:100%;box-sizing:border-box;align-content:start}
+@media(min-width:900px){.advice ul,.advice-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}}
+.advice li,.advice-list li{
+  font-size:12.5px;line-height:1.55;color:var(--text);
+  padding-left:18px;position:relative;margin:0;box-sizing:border-box;
+  width:100%;min-width:0;overflow-wrap:break-word;
+  text-align:left;
+}
+.advice li::before,.advice-list li::before{
+  content:'▸';position:absolute;left:2px;top:0;
+  color:var(--warning);font-weight:800;font-size:12.5px;line-height:1.55;
+}
 .ex-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .ex-row:last-child{border-bottom:none}
 .ex-row .n{font-size:13px;font-weight:700}
@@ -2157,9 +2163,18 @@ function renderPlanRing(force) {
       var wk = iso(wd);
       week2 += S.workouts.filter(function (w) { return w.date === wk; }).length;
     }
-    adviceHost.innerHTML = coachAdvice(t2, g2, week2, S.profile.plan || 4);
-    var inner = adviceHost.querySelector('.advice');
-    if (inner) { inner.style.margin = '0'; inner.style.width = '100%'; }
+    var adviceHtml = coachAdvice(t2, g2, week2, S.profile.plan || 4);
+    /* coachAdvice отдаёт обёртку .advice — внутрь <ul> её вкладывать нельзя,
+       иначе получается <ul><div><ul>… и маркеры едут. Забираем только <li>. */
+    var tmp = document.createElement('div');
+    tmp.innerHTML = adviceHtml;
+    var items = tmp.querySelectorAll('li');
+    adviceHost.innerHTML = '';
+    for (var ai = 0; ai < items.length; ai++) {
+      var li = document.createElement('li');
+      li.textContent = items[ai].textContent;
+      adviceHost.appendChild(li);
+    }
   }
 
   if (typeof renderOverviewStats === 'function') renderOverviewStats();
