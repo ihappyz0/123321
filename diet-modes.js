@@ -455,18 +455,20 @@
       '<div id="gmdLogList"></div>' +
       '<div class="gmd-hint" id="gmdLeftHint"></div>' +
     '</div>' +
-    '<div class="card gmd-card">' +
-      '<h3><span class="ico">🍽</span> Рецепты под твой режим</h3>' +
-      '<div class="gmd-sub" id="gmdRecDesc"></div>' +
-      '<div class="seg" id="gmdMealSeg">' +
+    '<div class="card gmd-card gmd-rec-card">' +
+      '<div class="gmd-rec-head">' +
+        '<h3><span class="ico">🍽</span> Рецепты под режим</h3>' +
+        '<span class="gmd-rec-count" id="gmdRecCount"></span>' +
+      '</div>' +
+      '<div class="gmd-mealchips" id="gmdMealSeg">' +
         '<button class="on" data-gmd="meal" data-meal="all">Все</button>' +
         '<button data-gmd="meal" data-meal="b">Завтрак</button>' +
         '<button data-gmd="meal" data-meal="l">Обед</button>' +
         '<button data-gmd="meal" data-meal="d">Ужин</button>' +
         '<button data-gmd="meal" data-meal="s">Перекус</button>' +
       '</div>' +
-      '<div class="gmd-grid" id="gmdGrid"></div>' +
-      '<button class="btn full" id="gmdMore" data-gmd="more" style="margin-top:14px">Показать ещё</button>' +
+      '<div class="gmd-rlist" id="gmdGrid"></div>' +
+      '<button class="gmd-more" id="gmdMore" data-gmd="more">Показать ещё</button>' +
     '</div>';
 
   var CSS =
@@ -647,14 +649,35 @@
     '.gmd-search-list{margin-top:8px}' +
     '.gmd-search-empty{line-height:1.6}' +
     '.gmd-sub{font-size:12px;color:#8b9ab5;margin-bottom:12px;line-height:1.55}' +
-    '.gmd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}' +
-    '.gmd-rc{background:#0f1728;border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;cursor:pointer;transition:.22s;display:flex;flex-direction:column}' +
-    '.gmd-rc:hover{transform:translateY(-3px);border-color:rgba(139,92,246,.5);box-shadow:0 14px 34px rgba(0,0,0,.42)}' +
-    '.gmd-cover{aspect-ratio:16/10;display:grid;place-items:center;font-size:40px;position:relative;background:linear-gradient(135deg,rgba(139,92,246,.34),rgba(45,212,191,.2))}' +
-    '.gmd-kcalbadge{position:absolute;right:8px;bottom:8px;font-size:10px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(5,8,14,.8);color:#fcd34d}' +
-    '.gmd-tagmode{position:absolute;left:8px;top:8px;font-size:9px;font-weight:800;padding:3px 7px;border-radius:8px;background:rgba(5,8,14,.72);color:#5eead4;text-transform:uppercase;letter-spacing:.5px}' +
-    '.gmd-rb{padding:11px 12px 13px}' +
-    '.gmd-rb b{font-size:12.5px;display:block;line-height:1.35;margin-bottom:4px}' +
+    /* --- Рецепты: компактный минималистичный список ---
+       Было: сетка крупных карточек с «обложкой» 16:10, эмодзи 40px,
+       двумя бейджами поверх и подписью БЖУ — на экран влезало 2–4
+       позиции, а сам блок занимал почти весь экран.
+       Стало: плотный список строк. Слева эмодзи-плитка 34px, в центре
+       название и одна строка метаданных, справа калории. Высота строки
+       ~52px, на экран влезает 8–10 рецептов, прокрутка не нужна. --- */
+    '.gmd-rec-card{padding-bottom:14px}' +
+    '.gmd-rec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}' +
+    '.gmd-rec-head h3{margin:0}' +
+    '.gmd-rec-count{font-size:11px;font-weight:700;color:#6b7a94;white-space:nowrap;font-variant-numeric:tabular-nums}' +
+    /* Чипы приёмов пищи: горизонтальная прокрутка, без переноса.
+       Заменяют громоздкий .seg с рамкой — экономит ~20px высоты. */
+    '.gmd-mealchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -2px 10px;padding:2px}' +
+    '.gmd-mealchips::-webkit-scrollbar{display:none}' +
+    '.gmd-mealchips button{flex:0 0 auto;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);color:#8b9ab5;font-family:inherit;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:99px;cursor:pointer;transition:.16s;white-space:nowrap}' +
+    '.gmd-mealchips button:hover{color:#dbe4f5;border-color:rgba(139,92,246,.4)}' +
+    '.gmd-mealchips button.on{background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(45,212,191,.22));border-color:rgba(139,92,246,.55);color:#e8eefc}' +
+    '.gmd-rlist{display:flex;flex-direction:column;gap:2px}' +
+    '.gmd-rc{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:11px;cursor:pointer;transition:background .15s;border:1px solid transparent;min-width:0}' +
+    '.gmd-rc:hover,.gmd-rc:active{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.22)}' +
+    '.gmd-cover{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;line-height:1;background:linear-gradient(135deg,rgba(139,92,246,.26),rgba(45,212,191,.16))}' +
+    '.gmd-rb{flex:1 1 auto;min-width:0}' +
+    '.gmd-rb b{display:block;font-size:12.5px;font-weight:700;line-height:1.3;color:#e8eefc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.gmd-rmeta{display:block;font-size:10.5px;font-weight:600;color:#6b7a94;line-height:1.3;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}' +
+    '.gmd-kcalbadge{flex:0 0 auto;font-size:11px;font-weight:800;color:#fcd34d;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:4px}' +
+    '.gmd-kcalbadge em{font-style:normal;font-size:9px;font-weight:700;color:#6b7a94;margin-left:2px}' +
+    '.gmd-more{width:100%;margin-top:10px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);color:#8b9ab5;font-family:inherit;font-size:11.5px;font-weight:700;padding:9px;border-radius:11px;cursor:pointer;transition:.16s}' +
+    '.gmd-more:hover{color:#dbe4f5;border-color:rgba(139,92,246,.4);background:rgba(139,92,246,.1)}' +
     '.gmd-rowright{display:flex;align-items:center;gap:8px}' +
     '.gmd-x{width:26px;height:26px;border-radius:9px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.12);color:#fca5a5;font-size:11px;cursor:pointer;font-family:inherit;flex:0 0 auto}' +
     '.gmd-overlay{position:fixed;inset:0;z-index:120;background:rgba(5,8,14,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0}' +
@@ -743,7 +766,10 @@
 
   /* ==================== ЛОГИКА РЕЦЕПТОВ ==================== */
   var mealFilter = 'all';
-  var visible = 4;
+  /* Компактный список: строка ~52px, поэтому стартуем с 8 позиций
+     (раньше 4 крупные карточки занимали столько же места). */
+  var visible = 8;
+  var VISIBLE_STEP = 12;
 
   function recipesFor(mode, meal) {
     var out = [];
@@ -918,27 +944,27 @@
     var h = '';
     for (var i = 0; i < shown.length; i++) {
       var r = shown[i];
-      var own = r.md.indexOf(state.mode) >= 0;
+      /* Строка списка: эмодзи-плитка · название + метаданные · калории.
+         Режим в строке не подписываем — блок и так называется «под режим»,
+         а бейдж «универсально» на половине карточек был визуальным шумом. */
       h += '<div class="gmd-rc" data-gmd="open" data-i="' + R.indexOf(r) + '">' +
-        '<div class="gmd-cover">' + r.e +
-          '<span class="gmd-tagmode">' + (own ? MODES[state.mode].name : 'универсально') + '</span>' +
-          '<span class="gmd-kcalbadge">' + r.k + ' ккал</span>' +
-        '</div>' +
+        '<div class="gmd-cover" aria-hidden="true">' + r.e + '</div>' +
         '<div class="gmd-rb"><b>' + esc(r.n) + '</b>' +
-          '<div class="tiny muted">' + MEALS[r.m] + ' · ' + r.t + ' мин · Б ' + r.p + ' Ж ' + r.f + ' У ' + r.c + '</div>' +
-        '</div></div>';
+          '<span class="gmd-rmeta">' + MEALS[r.m] + ' · ' + r.t + ' мин · Б ' + r.p + ' Ж ' + r.f + ' У ' + r.c + '</span>' +
+        '</div>' +
+        '<span class="gmd-kcalbadge">' + r.k + '<em>ккал</em></span>' +
+      '</div>';
     }
     el.innerHTML = h;
     var more = document.getElementById('gmdMore');
     if (list.length > visible) {
       more.style.display = '';
-      more.textContent = 'Показать ещё (' + (list.length - visible) + ')';
+      more.textContent = 'Показать ещё ' + Math.min(visible, list.length - visible) + ' из ' + (list.length - visible);
     } else {
       more.style.display = 'none';
     }
-    var sub = document.getElementById('gmdRecDesc');
-    sub.innerHTML = 'Подобрано под режим <b>' + MODES[state.mode].name + '</b>: ' + list.length +
-      ' рецептов. Каждый — с точными граммами и ложками, калориями и видео, как готовить.';
+    var cnt = document.getElementById('gmdRecCount');
+    if (cnt) cnt.textContent = list.length + ' шт.';
   }
 
   function renderAll() {
@@ -2511,7 +2537,7 @@
       if (MODES[m]) {
         state.mode = m;
         save();
-        visible = 4;
+        visible = 8;
         var boxM = document.getElementById('gmdModes');
         if (boxM) boxM.classList.remove('open');
         renderModes();
@@ -2523,14 +2549,14 @@
     }
     if (act === 'meal') {
       mealFilter = btn.getAttribute('data-meal');
-      visible = 4;
+      visible = 8;
       var segs = document.querySelectorAll('#gmdMealSeg button');
       for (var i = 0; i < segs.length; i++) segs[i].classList.toggle('on', segs[i] === btn);
       renderGrid();
       return;
     }
     if (act === 'more') {
-      visible += 8;
+      visible += VISIBLE_STEP;
       renderGrid();
       return;
     }
