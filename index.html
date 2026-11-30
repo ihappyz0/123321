@@ -1258,9 +1258,37 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <div class="top-actions">
       <span class="chip" id="streakChip">🔥 0</span>
       <span class="chip grad" id="goalChip">Масса</span>
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему оформления" title="Тема: системная" onclick="GMTheme.toggle()">
-        <span id="themeToggleIco" aria-hidden="true">🌗</span>
-      </button>
+      <div class="theme-picker" id="themePicker">
+        <button class="theme-toggle" id="themeToggle" type="button"
+                aria-label="Тема оформления: Системная" aria-haspopup="listbox"
+                aria-expanded="false" aria-controls="themeMenu" title="Тема: Системная"
+                onclick="GMThemeUI.open(event)">
+          <span id="themeToggleIco" aria-hidden="true">🌗</span>
+        </button>
+        <div class="theme-menu" id="themeMenu" role="listbox" aria-label="Тема оформления" hidden>
+          <div class="theme-menu-head">Тема оформления</div>
+          <button class="theme-opt" type="button" role="option" data-theme-opt="light" aria-selected="false">
+            <span class="theme-opt-ico" aria-hidden="true">☀️</span>
+            <span class="theme-opt-txt"><b>Светлая</b><small>Светло-бирюзовый фон</small></span>
+            <span class="theme-opt-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="theme-opt" type="button" role="option" data-theme-opt="dark" aria-selected="false">
+            <span class="theme-opt-ico" aria-hidden="true">🌙</span>
+            <span class="theme-opt-txt"><b>Тёмная</b><small>Приглушённые поверхности</small></span>
+            <span class="theme-opt-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="theme-opt" type="button" role="option" data-theme-opt="oled" aria-selected="false">
+            <span class="theme-opt-ico" aria-hidden="true">⚫</span>
+            <span class="theme-opt-txt"><b>Чёрная (OLED)</b><small>Чистый чёрный, экономит батарею</small></span>
+            <span class="theme-opt-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="theme-opt" type="button" role="option" data-theme-opt="system" aria-selected="false">
+            <span class="theme-opt-ico" aria-hidden="true">🌗</span>
+            <span class="theme-opt-txt"><b>Как в системе</b><small>Следовать настройкам iPhone</small></span>
+            <span class="theme-opt-check" aria-hidden="true">✓</span>
+          </button>
+        </div>
+      </div>
       <button class="hamburger" id="menuBtn" aria-label="Меню" aria-expanded="false" onclick="toggleNav()">
         <i></i><i></i><i></i>
       </button>
@@ -5031,23 +5059,115 @@ restoreView();
 renderAll();
 restoreScroll();
 
-/* ---------- Синхронизация иконки переключателя темы в шапке ---------- */
+/* ---------- Выпадающий список выбора темы в шапке ---------- */
 (function () {
   var ICONS = { light: '☀️', dark: '🌙', system: '🌗', midnight: '🌙', oled: '⚫' };
   var LABELS = { light: 'Светлая', dark: 'Тёмная', system: 'Системная', midnight: 'Тёмная', oled: 'OLED' };
-  function syncThemeButton() {
-    var btn = document.getElementById('themeToggle');
-    var ico = document.getElementById('themeToggleIco');
-    if (!btn || !window.GMTheme) return;
-    var pref = GMTheme.current();
-    var actual = GMTheme.actual();
-    if (ico) ico.textContent = ICONS[pref] || ICONS[actual] || '🌗';
-    btn.setAttribute('title', 'Тема: ' + (LABELS[pref] || pref));
-    btn.setAttribute('aria-label', 'Тема: ' + (LABELS[pref] || pref) + '. Нажмите, чтобы переключить');
+
+  var picker = document.getElementById('themePicker');
+  var btn = document.getElementById('themeToggle');
+  var menu = document.getElementById('themeMenu');
+  var ico = document.getElementById('themeToggleIco');
+  if (!picker || !btn || !menu) return;
+
+  var opts = Array.prototype.slice.call(menu.querySelectorAll('[data-theme-opt]'));
+
+  function currentPref() {
+    if (!window.GMTheme) return 'system';
+    var p = GMTheme.current();
+    return (p === 'midnight') ? 'dark' : p;
   }
-  window.addEventListener('gm:themechange', syncThemeButton);
-  document.addEventListener('DOMContentLoaded', syncThemeButton);
-  syncThemeButton();
+
+  /* Подсветка выбранного пункта + иконка/подписи на кнопке. */
+  function sync() {
+    var pref = currentPref();
+    opts.forEach(function (o) {
+      var on = o.getAttribute('data-theme-opt') === pref;
+      o.setAttribute('aria-selected', on ? 'true' : 'false');
+      o.classList.toggle('is-active', on);
+    });
+    if (ico) ico.textContent = ICONS[pref] || '🌗';
+    var label = LABELS[pref] || pref;
+    btn.setAttribute('title', 'Тема: ' + label);
+    btn.setAttribute('aria-label', 'Тема оформления: ' + label + '. Открыть список тем');
+  }
+
+  function isOpen() { return !menu.hidden; }
+
+  function open() {
+    if (isOpen()) return;
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    picker.classList.add('is-open');
+    /* Позиционируем меню по правому краю кнопки, не вылезая за экран. */
+    menu.style.right = '0';
+    menu.style.left = 'auto';
+    var r = menu.getBoundingClientRect();
+    if (r.left < 8) {
+      menu.style.right = 'auto';
+      menu.style.left = '0';
+    }
+    var active = menu.querySelector('[aria-selected="true"]');
+    if (active && active.focus) active.focus({ preventScroll: true });
+  }
+
+  function close(focusBtn) {
+    if (!isOpen()) return;
+    menu.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    picker.classList.remove('is-open');
+    if (focusBtn) btn.focus({ preventScroll: true });
+  }
+
+  function choose(pref) {
+    if (window.GMTheme) GMTheme.set(pref);
+    sync();
+    close(true);
+  }
+
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (isOpen()) close(false); else open();
+  });
+
+  opts.forEach(function (o) {
+    o.addEventListener('click', function (e) {
+      e.stopPropagation();
+      choose(o.getAttribute('data-theme-opt'));
+    });
+  });
+
+  /* Клик вне меню закрывает его. */
+  document.addEventListener('click', function (e) {
+    if (!isOpen()) return;
+    if (picker.contains(e.target)) return;
+    close(false);
+  });
+
+  /* Escape закрывает, стрелки перемещают фокус по пунктам. */
+  menu.addEventListener('keydown', function (e) {
+    var idx = opts.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      var dir = (e.key === 'ArrowDown') ? 1 : -1;
+      var next = (idx < 0) ? 0 : (idx + dir + opts.length) % opts.length;
+      opts[next].focus({ preventScroll: true });
+      return;
+    }
+    if (e.key === 'Home') { e.preventDefault(); opts[0].focus({ preventScroll: true }); return; }
+    if (e.key === 'End') { e.preventDefault(); opts[opts.length - 1].focus({ preventScroll: true }); }
+  });
+
+  /* Закрываем при скролле контента и при смене раздела. */
+  var main = document.querySelector('main.wrap');
+  if (main) main.addEventListener('scroll', function () { close(false); }, { passive: true });
+
+  window.addEventListener('gm:themechange', sync);
+  document.addEventListener('DOMContentLoaded', sync);
+  sync();
+
+  window.GMThemeUI = { open: open, close: close, sync: sync };
 })();
 })();
 </script>
