@@ -91,6 +91,10 @@ html[data-theme="light"] {
 
   /* Навигация */
   --nav-h: 64px;
+  /* Вертикальные отступы нижней панели — единый источник истины.
+     --nav-pad-b учитывает home indicator (safe-area-inset-bottom). */
+  --nav-pad-t: 4px;
+  --nav-pad-b: calc(4px + env(safe-area-inset-bottom, 0px));
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -343,37 +347,61 @@ body {
 /* ---------- 6. Нижняя панель + FAB ---------- */
 /* --nav-h публикуется из bottom-nav.js по фактической высоте панели,
    поэтому пилюля отдыха и отступы всегда точные. */
+/* ЕДИНАЯ МОДЕЛЬ РАСКЛАДКИ ПАНЕЛИ.
+   Панель — grid из 5 колонок: 2 таба · FAB · 2 таба.
+   Все правила ниже (padding, min-height, safe-area) заданы ОДИН раз здесь,
+   чтобы style.css / mobile-ui.css / inline-стили не перебивали высоту. */
 #appShell .tab-bar {
-  position: relative;
+  /* Панель обязана оставаться fixed: раньше здесь стоял position:relative,
+     который перебивал inline-правила (design-system.css подключается последним)
+     и «отклеивал» панель от низа экрана — она сжималась по содержимому. */
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) 72px repeat(2, minmax(0, 1fr));
+  /* Центральная колонка ровно под FAB (56px) + воздух по 4px с каждой стороны.
+     minmax(0,1fr) у табов — чтобы «Тренировка»/«Питание» не выдавливали «Ещё». */
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 64px repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   align-items: center;
+  justify-items: stretch;
   gap: 0;
-  padding-bottom: calc(var(--space-1) + var(--safe-bottom));
-  padding-left: max(var(--space-1), var(--safe-left));
-  padding-right: max(var(--space-1), var(--safe-right));
+  /* Отступы панели берутся из токенов --nav-pad-t / --nav-pad-b,
+     объявленных в :root (см. блок «Навигация»). Это единственный
+     источник истины для нижнего отступа панели. */
+  padding: var(--nav-pad-t) max(var(--space-1), var(--safe-right)) var(--nav-pad-b)
+    max(var(--space-1), var(--safe-left));
   background: var(--bg-elev);
   border-top: 1px solid var(--border);
   z-index: 60;
+  /* Страховка от переполнения: ни один таб не вылезает за панель */
+  overflow: visible;
+  box-sizing: border-box;
 }
 
-/* Слот под FAB — держит место, чтобы табы не съезжали */
+/* Слот под FAB существует ТОЛЬКО как распорка для flex-fallback.
+   В grid-режиме он полностью убран из потока — иначе занимает ячейку
+   колонки 3 и наезжает на саму кнопку. */
 #appShell .tb-fab-slot {
-  display: block;
-  width: 100%;
-  height: 1px;
+  display: none;
   pointer-events: none;
 }
 
 #appShell .tb-more-wrap {
   position: relative;
   display: flex;
+  align-items: stretch;
   justify-content: center;
   min-width: 0;
+  grid-column: auto;
 }
 
-#appShell .tab-bar.has-fab {
-  padding-right: max(var(--space-2), var(--safe-right));
+/* Все прямые потомки панели занимают ровно одну ячейку и не растягивают её */
+#appShell .tab-bar > .tb-btn,
+#appShell .tab-bar > .tb-more-wrap,
+#appShell .tab-bar > .nav-fab {
+  min-width: 0;
 }
 
 #appShell .tb-btn {
@@ -382,8 +410,10 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 48px;
-  min-height: 48px;
+  /* Тач-цель ≥44px по HIG, но не выше строки панели (иначе «Ещё» переносится) */
+  min-width: 44px;
+  min-height: 44px;
+  max-height: 100%;
   padding: var(--space-1) var(--space-2);
   border: 0;
   background: transparent;
@@ -392,6 +422,13 @@ body {
   line-height: 1.1;
   border-radius: var(--radius-sm);
   transition: color 0.16s ease, background-color 0.16s ease;
+  box-sizing: border-box;
+}
+
+/* Кнопка «Ещё» внутри обёртки — на всю её ширину */
+#appShell .tb-more-wrap > .tb-btn {
+  width: 100%;
+  flex: 1 1 auto;
 }
 
 #appShell .tb-btn .tb-ico {
@@ -417,12 +454,20 @@ body {
   transform: scale(0.94);
 }
 
-/* FAB — в центральной ячейке сетки, приподнят над панелью */
+/* FAB — центральная колонка сетки панели.
+   Кнопка позиционируется в потоке (grid-column: 3), поэтому всегда
+   стоит ровно по центру независимо от safe-area отступов.
+   Подъём над кромкой панели сделан через margin-top, а НЕ через
+   translateY(-50%): transform не влияет на layout, из-за чего
+   getBoundingClientRect().height панели считался вместе с «выступом»
+   и --nav-h оказывался завышенным (пилюля отдыха висела слишком высоко). */
 #appShell .nav-fab {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--space-3) + var(--safe-bottom));
-  transform: translateX(-50%);
+  position: relative;
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: center;
+  align-self: center;
+  margin-top: -22px;
   width: 56px;
   height: 56px;
   min-width: 56px;
@@ -447,20 +492,33 @@ body {
 }
 
 #appShell .nav-fab:active {
-  transform: translateX(-50%) scale(0.92);
+  transform: scale(0.92);
 }
 
 #appShell .nav-fab[aria-expanded="true"] .nav-fab-ico {
   transform: rotate(45deg);
 }
 
-/* На узких экранах подписи табов скрываем, оставляем иконки */
+/* На узких экранах подписи табов скрываем, оставляем иконки.
+   min-width снимаем: при 5 колонках на 320px 44px×5 = 220px + FAB 64px
+   уже не влезают вместе с отступами, поэтому колонки сжимаются свободно. */
 @media (max-width: 359px) {
   #appShell .tb-btn .tb-lbl {
     display: none;
   }
   #appShell .tb-btn {
-    min-width: 44px;
+    min-width: 0;
+    padding-inline: 2px;
+  }
+  #appShell .tab-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 56px repeat(2, minmax(0, 1fr));
+  }
+  #appShell .nav-fab {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    margin-top: -18px;
   }
 }
 
@@ -935,14 +993,21 @@ body.sheet-locked {
 /* ---------- 11. Landscape на телефоне ---------- */
 @media (max-height: 480px) and (orientation: landscape) {
   #appShell .tab-bar {
-    padding-bottom: var(--space-1);
+    /* В landscape safe-area снизу почти всегда 0 — фиксируем компактный отступ */
+    padding-top: 2px;
+    padding-bottom: calc(2px + var(--safe-bottom));
+  }
+  #appShell .tb-btn {
+    min-height: 40px;
+    flex-direction: row;
+    gap: 6px;
   }
   #appShell .nav-fab {
     width: 48px;
     height: 48px;
     min-width: 48px;
     min-height: 48px;
-    bottom: var(--space-2);
+    margin-top: -16px;
   }
   #appShell .rest-pill {
     bottom: calc(var(--nav-h) + var(--space-2));
@@ -970,7 +1035,7 @@ body.sheet-locked {
     animation: none !important;
   }
   #appShell .nav-fab:active {
-    transform: translateX(-50%);
+    transform: none;
   }
 }
 
