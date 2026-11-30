@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    GymMind · mobile-ui.css
    Мобильная система интерфейса: тач-размеры, bottom-sheet, темы, safe-area.
    Подключается после базовых стилей, работает только внутри #appShell.
@@ -268,7 +268,7 @@ html[data-theme="light"] .gm-privacy-close:hover { background: #dceefb; }
   border: 1px solid var(--line);
   border-radius: var(--gm-radius-sm);
   overflow: hidden;
-  background: #0b1220;
+  background: var(--surface-2);
 }
 #appShell .gm-stepper input {
   min-height: 40px;
@@ -383,13 +383,13 @@ html[data-theme="light"] .gm-privacy-close:hover { background: #dceefb; }
 }
 #appShell .gm-subtab.active {
   background: linear-gradient(120deg, rgba(45, 212, 191, 0.18), rgba(139, 92, 246, 0.16));
-  color: #5eead4;
+  color: var(--accent);
 }
 #appShell .gm-pane { display: none; }
 #appShell .gm-pane.active { display: block; animation: gmPaneIn 0.18s ease; }
 @keyframes gmPaneIn { from { opacity: 0.5; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-/* Светлая тема: активный подраздел должен быть читаемым (был #5eead4 на белом) */
+/* Светлая тема: активный подраздел должен быть читаемым (был var(--accent) на белом) */
 html[data-theme="light"] #appShell .gm-subtab.active {
   background: rgba(2, 132, 199, 0.12);
   color: #0369a1;
@@ -418,7 +418,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   padding: 3px 9px;
   border-radius: 999px;
   background: rgba(45, 212, 191, 0.18);
-  color: #5eead4;
+  color: var(--accent);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.4px;
@@ -475,7 +475,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
 #appShell .gm-scale button.on {
   border-color: rgba(45, 212, 191, 0.5);
   background: rgba(45, 212, 191, 0.16);
-  color: #5eead4;
+  color: var(--accent);
 }
 #appShell .gm-checkin-done {
   display: flex;
@@ -506,7 +506,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   gap: 18px;
   padding: calc(20px + var(--gm-safe-t)) 18px calc(20px + var(--gm-safe-b));
   background: radial-gradient(circle at 50% 20%, #10203a, #05080e 70%);
-  color: #e8eefc;
+  color: var(--text);
 }
 #appShell .gm-fullscreen-timer.show { display: flex; }
 #appShell .gm-fullscreen-timer .ft-mode {
@@ -514,7 +514,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   font-weight: 800;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #5eead4;
+  color: var(--accent);
 }
 #appShell .gm-fullscreen-timer .ft-clock {
   font-variant-numeric: tabular-nums;
@@ -554,7 +554,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   height: 100%;
   width: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, #2dd4bf, #8b5cf6);
+  background: linear-gradient(90deg, var(--accent), var(--accent-alt));
   transition: width 0.25s linear;
 }
 
@@ -678,7 +678,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   height: 40px;
   border-radius: 50%;
   border: 2px solid rgba(0, 0, 0, 0.35);
-  color: #0b0f19;
+  color: var(--accent-contrast);
   font-size: 10px;
   font-weight: 900;
   flex: 0 0 auto;
@@ -768,7 +768,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--line);
-  background: #0b1220;
+  background: var(--surface-2);
   aspect-ratio: 3 / 4;
 }
 #appShell .gm-photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -806,7 +806,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   overflow: hidden;
   border: 1px solid var(--line);
   aspect-ratio: 3 / 4;
-  background: #0b1220;
+  background: var(--surface-2);
   touch-action: pan-y;
 }
 #appShell .gm-compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -818,7 +818,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   left: 50%;
   width: 3px;
   margin-left: -1.5px;
-  background: #5eead4;
+  background: var(--accent);
   box-shadow: 0 0 12px rgba(94, 234, 212, 0.8);
   pointer-events: none;
 }
@@ -833,7 +833,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   height: 34px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: #5eead4;
+  background: var(--accent);
   color: #04120c;
   font-size: 15px;
   font-weight: 900;
@@ -875,7 +875,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   gap: 16px;
   padding: 24px;
   background: #ffffff;
-  color: #0b0f19;
+  color: var(--accent-contrast);
 }
 #appShell .gm-pass-full.show { display: flex; }
 #appShell .gm-pass-full img { max-width: 100%; max-height: 62vh; object-fit: contain; }
@@ -892,7 +892,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   padding: 12px 26px;
   border: 0;
   border-radius: 12px;
-  background: #0b0f19;
+  background: var(--accent-contrast);
   color: #fff;
   font: inherit;
   font-size: 14px;
@@ -958,7 +958,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
 #appShell .gm-theme-btn.on {
   border-color: rgba(45, 212, 191, 0.5);
   background: rgba(45, 212, 191, 0.14);
-  color: #5eead4;
+  color: var(--accent);
 }
 
 /* Календарь: отметки */
@@ -1039,7 +1039,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   margin-bottom: 7px;
 }
 #appShell .gm-challenge .ch-top b { font-size: 12.5px; }
-#appShell .gm-challenge .ch-top span { color: #5eead4; font-size: 11px; font-weight: 800; white-space: nowrap; }
+#appShell .gm-challenge .ch-top span { color: var(--accent); font-size: 11px; font-weight: 800; white-space: nowrap; }
 #appShell .gm-challenge .ch-desc { color: var(--muted); font-size: 10.5px; margin-bottom: 8px; line-height: 1.45; }
 #appShell .gm-challenge.done { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.08); }
 
@@ -1063,7 +1063,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
 }
 #appShell .gm-level .lv-badge.lv-1 { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
 #appShell .gm-level .lv-badge.lv-2 { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-#appShell .gm-level .lv-badge.lv-3 { background: rgba(45, 212, 191, 0.2); color: #5eead4; }
+#appShell .gm-level .lv-badge.lv-3 { background: rgba(45, 212, 191, 0.2); color: var(--accent); }
 #appShell .gm-level .lv-badge.lv-4 { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
 #appShell .gm-level .lv-badge.lv-5 { background: rgba(251, 191, 36, 0.22); color: #fcd34d; }
 
@@ -1133,7 +1133,7 @@ html[data-hide-supps] #appShell .gm-supps-card { display: none !important; }
 #appShell .gm-rest-chip.on {
   border-color: rgba(45, 212, 191, 0.5);
   background: rgba(45, 212, 191, 0.16);
-  color: #5eead4;
+  color: var(--accent);
 }
 html[data-theme="light"] #appShell .gm-rest-chip.on {
   border-color: rgba(2, 132, 199, 0.45);
@@ -1162,7 +1162,7 @@ html[data-theme="light"] #appShell .gm-rest-chip.on {
 
 /* ---------- 10. Видимый фокус для клавиатуры ---------- */
 #appShell :is(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #2dd4bf;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 html[data-theme="light"] #appShell :is(button, a, input, select, textarea, [tabindex]):focus-visible {
