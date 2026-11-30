@@ -740,8 +740,13 @@
     }
     h += '</div>';
     box.innerHTML = h;
-    document.getElementById('gmdDesc').textContent = MODES[state.mode].desc;
-    var tips = MODES[state.mode].tips, th = '';
+    /* БАГ (исправлено): MODES[state.mode] мог не существовать (режим из
+       старой версии localStorage после переименования), и обращение к
+       .desc падало с TypeError — панель режимов оставалась пустой. */
+    var cur = MODES[state.mode] || MODES[MODE_ORDER[0]];
+    var descEl = document.getElementById('gmdDesc');
+    if (descEl) descEl.textContent = cur.desc;
+    var tips = cur.tips || [], th = '';
     for (var j = 0; j < tips.length; j++) th += li(tips[j]);
     var tipsBox = document.getElementById('gmdTips');
     if (tipsBox) tipsBox.innerHTML = th;
@@ -778,20 +783,34 @@
     var leftP = Math.max(0, tg.p - eat.p);
     var leftF = Math.max(0, tg.f - eat.f);
     var leftC = Math.max(0, tg.c - eat.c);
-    var pct = Math.min(100, Math.round(eat.k / tg.kcal * 100));
+    /* БАГ (исправлено): при tg.kcal === 0 (профиль не заполнен, вес/рост/
+       возраст = 0) получалось 0/0 = NaN, и в полосу уходило width:NaN% —
+       полоса исчезала, а подпись показывала «NaN%». */
+    var pct = tg.kcal > 0 ? Math.min(100, Math.round(eat.k / tg.kcal * 100)) : 0;
+    if (!isFinite(pct)) pct = 0;
 
-    document.getElementById('gmdTarget').textContent = tg.kcal;
-    document.getElementById('gmdLeft').textContent = leftK;
-    document.getElementById('gmdEaten').textContent = eat.k;
-    document.getElementById('gmdBar').style.width = pct + '%';
+    /* БАГ (исправлено): все записи шли через getElementById(...).textContent
+       без проверки на null. Любой отсутствующий узел (панель ещё не
+       смонтирована, разметку перерисовали) ронял renderKpi целиком —
+       переставали обновляться ВСЕ показатели, включая уже найденные.
+       Теперь пишем только в существующие узлы. */
+    var setText = function (id, val) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    setText('gmdTarget', tg.kcal);
+    setText('gmdLeft', leftK);
+    setText('gmdEaten', eat.k);
+    var bar = document.getElementById('gmdBar');
+    if (bar) bar.style.width = pct + '%';
     var cap = document.getElementById('gmdBarCap');
     if (cap) cap.textContent = pct + '%';
     /* БЖУ: «съедено / цель г» одной строкой. Строка <em> с подписью
        «граммы» убрана — единица измерения уже есть в самом значении,
        а лишняя строка ломала вертикальный ритм лент. */
-    document.getElementById('gmdPv').textContent = Math.round(eat.p) + ' / ' + tg.p + ' г';
-    document.getElementById('gmdFv').textContent = Math.round(eat.f) + ' / ' + tg.f + ' г';
-    document.getElementById('gmdCv').textContent = Math.round(eat.c) + ' / ' + tg.c + ' г';
+    setText('gmdPv', Math.round(eat.p) + ' / ' + tg.p + ' г');
+    setText('gmdFv', Math.round(eat.f) + ' / ' + tg.f + ' г');
+    setText('gmdCv', Math.round(eat.c) + ' / ' + tg.c + ' г');
 
     /* Шкалы только там, где они что-то измеряют.
        «Цель» — это 100% по определению, «Осталось» — разница, а не
@@ -818,7 +837,8 @@
       hint = 'Осталось добрать <b>' + leftK + ' ккал</b> · Б ' + leftP + ' г · Ж ' + leftF + ' г · У ' + leftC + ' г.';
       if (s) hint += ' Ближе всего по калориям — «' + esc(s.n) + '» (' + s.k + ' ккал).';
     }
-    document.getElementById('gmdLeftHint').innerHTML = hint;
+    var hintEl = document.getElementById('gmdLeftHint');
+    if (hintEl) hintEl.innerHTML = hint;
   }
 
   function renderLog() {
@@ -2281,24 +2301,37 @@
 
   function fillProfileForm() {
     var p = activeProfile() || {};
+    /* БАГ (исправлено): проверялся только #gmdW, а остальные четыре поля
+       читались без проверки — если форма профиля не смонтирована целиком
+       (или смонтирована частично), вызов падал с TypeError. */
     var w = document.getElementById('gmdW');
     if (!w) return;
+    var setVal = function (id, val) {
+      var el = document.getElementById(id);
+      if (el) el.value = val;
+    };
     w.value = p.weight || '';
-    document.getElementById('gmdH').value = p.height || '';
-    document.getElementById('gmdA').value = p.age || '';
+    setVal('gmdH', p.height || '');
+    setVal('gmdA', p.age || '');
     var sex = String(p.sex || 'm').toLowerCase();
-    document.getElementById('gmdS').value = /^(f|ж|жен)/.test(sex) ? 'f' : 'm';
+    setVal('gmdS', /^(f|ж|жен)/.test(sex) ? 'f' : 'm');
     var act = parseFloat(p.activity);
-    if (!isNaN(act)) document.getElementById('gmdAct').value = String(act);
+    if (!isNaN(act)) setVal('gmdAct', String(act));
   }
 
   function saveProfile() {
+    /* БАГ (исправлено): прямое чтение .value без проверки на null —
+       отсутствие любого поля роняло сохранение профиля целиком. */
+    var readVal = function (id, fallback) {
+      var el = document.getElementById(id);
+      return el ? el.value : fallback;
+    };
     var p = {
-      weight: Number(document.getElementById('gmdW').value) || 0,
-      height: Number(document.getElementById('gmdH').value) || 0,
-      age: Number(document.getElementById('gmdA').value) || 0,
-      sex: document.getElementById('gmdS').value,
-      activity: document.getElementById('gmdAct').value
+      weight: Number(readVal('gmdW', 0)) || 0,
+      height: Number(readVal('gmdH', 0)) || 0,
+      age: Number(readVal('gmdA', 0)) || 0,
+      sex: readVal('gmdS', 'm'),
+      activity: readVal('gmdAct', '1.375')
     };
     state.profile = p;
     save();
