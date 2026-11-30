@@ -1,0 +1,134 @@
+======================================================================
+A. Как объявляется GM и его подобъекты
+======================================================================
+  gym-analytics.js: var GM = global.GM = global.GM || {};
+  gym-analytics.js: GM.analytics = {
+  gym-programs.js: var GM = global.GM = global.GM || {};
+  gym-programs.js: GM.programs = {
+  gym-settings.js: var GM = global.GM = global.GM || {};
+  gym-settings.js: GM.settings = {
+  gym-timers.js: var GM = global.GM = global.GM || {};
+  gym-timers.js: GM.timers = {
+  gym-ui.js: var GM = global.GM = global.GM || {};
+  gym-ui.js: GM.ui = {
+  index.html: window.GM = window.GM || {};
+
+======================================================================
+B. Как определяются методы GM.ui.* (Object.assign? литерал?)
+======================================================================
+  gym-ui.js: GM.ui.X= 6, ui.X=function 0, GM.ui={ 1
+
+======================================================================
+C. GM.closeModal / GM.openModal / GM.settings.* определения
+======================================================================
+
+======================================================================
+D. GM.timers.* определения
+======================================================================
+  gym-timers.js: GM.timers = { ... }
+
+======================================================================
+E. Порядок подключения скриптов в index.html
+======================================================================
+   video-library.js
+   diet-mode-sync.js
+   diet-modes.js
+   collections.js
+   gym-programs.js
+   gym-timers.js
+   gym-analytics.js
+   gym-settings.js
+   gym-ui.js
+
+======================================================================
+F. Инлайн on* обработчики (полный список)
+======================================================================
+   toggleNav()
+   closeNav()
+   window.startWorkout()
+   switchView(
+   switchView(
+   switchView(
+   addWater(200)
+   addWater(250)
+   addWater(500)
+   resetWater()
+   addWater(200)
+   addWater(250)
+   addWater(500)
+   resetWater()
+   GM.ui.showSubtab(
+   GM.ui.showSubtab(
+   GM.ui.showSubtab(
+   GM.ui.showSubtab(
+   GM.ui.showSubtab(
+   window.startWorkout()
+   switchView(
+   switchView(
+   switchView(
+   exSearchInput(this.value)
+   addExRow()
+   finishWorkout()
+   cancelWorkout()
+   togglePlanCard()
+   planExSearchInput(this.value)
+   addPlanExRow()
+   savePlannedWorkout()
+   window.saveCustomProgram()
+   window.renderExerciseLibrary(this.value)
+   window.renderExerciseLibrary()
+   shiftMonth(-1)
+   shiftMonth(1)
+   handleVideoUpload(event)
+   GM.ui.showProgressTab(
+   GM.ui.showProgressTab(
+   addWeight()
+   saveProfile()
+   if(event.target===this)closeModal()
+   window.toggleMobileMore()
+   GM.timers.adjustRest(-15)
+   GM.timers.adjustRest(15)
+   GM.timers.stopRest()
+   GM.timers.toggleFull()
+   GM.timers.closeFull()
+   addWater(250)
+   switchView(\
+   if(window.GMD&&GMD.gotoQuick)GMD.gotoQuick();
+   planExPick(
+   togglePlanGroup(\
+   startPlanned(\
+   removePlanned(\
+   pickSplit(\
+   startProgram(\
+   previewProgram(\
+   startCustomProgram(
+   removeCustomProgram(
+   startPlanned(\
+   removePlanned(\
+   closeModal();startProgram(\
+   exPick(
+   exPick(
+   toggleGroup(\
+   openWorkoutDetails(\
+   event.stopPropagation();removeWorkout(\
+   closeModal()
+   removeWorkout(\
+   openDay(\
+   closeModal();exPick(
+   closeModal()
+   closeModal()
+   toggleSupp(\
+   toggleSupp(\
+   closeModal()
+   saveLessonLink(\
+   toggleLessonDone(\
+   setVideoCat(\
+   openLesson(\
+   playMyVideo(\
+   removeMyVideo(\
+   closeModal()
+   closeModal()
+   modalAddWeight()
+   openWeightModal()
+   openLesson(\
+   switchView(\
