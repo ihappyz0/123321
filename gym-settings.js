@@ -32,14 +32,17 @@
 
   function applyTheme(id) {
     var theme = id || 'system';
-    /* Делегируем единой системе тем, если она доступна: она умеет
-       'system' (по prefers-color-scheme) и синхронизирует meta/color-scheme. */
-    if (window.GMTheme && typeof GMTheme.apply === 'function') {
+    /* Делегируем единой системе тем (theme.js): она умеет 'system'
+       (по prefers-color-scheme), синхронизирует meta/color-scheme и
+       сохраняет выбор в localStorage('gm.theme') — без вспышки при старте. */
+    if (window.GMTheme && typeof GMTheme.set === 'function') {
+      GMTheme.set(theme);
+    } else if (window.GMTheme && typeof GMTheme.apply === 'function') {
       GMTheme.apply(theme);
     } else {
       if (document.documentElement) document.documentElement.setAttribute('data-theme', theme);
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', theme === 'light' ? '#f0f9ff' : theme === 'oled' ? '#000000' : '#0b1220');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#f0f9ff' : theme === 'oled' ? '#000000' : '#0b0d10');
     }
     var S = state();
     if (S.settings) { S.settings.theme = theme; save(); }
