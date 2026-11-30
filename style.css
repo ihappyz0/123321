@@ -281,8 +281,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1 1 0;
+  /* В grid-раскладке панели flex-параметры не нужны и мешают:
+     flex:1 1 0 заставлял обёртку растягиваться по высоте строки. */
   min-width: 0;
+  min-height: 0;
 }
 
 #appShell .mobile-more-menu {
@@ -2911,7 +2913,15 @@ html[data-theme="light"] #appShell :is(
 
 /* --- 30.4. Мобильные: тач-цели и safe-area --- */
 @media (max-width: 820px) {
-  #appShell :is(button, .btn, .chip, .gchip, .tab, .tb-btn, .cal-cell) {
+  #appShell :is(button, .btn, .chip, .gchip, .tab, .cal-cell) {
+    min-height: 44px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Табы панели — отдельно: у них фиксированная высота строки,
+     общий min-height здесь не применяем (см. design-system.css). */
+  #appShell .tab-bar .tb-btn {
     min-height: 44px;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
