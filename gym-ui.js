@@ -257,6 +257,18 @@
     var today = iso();
     var c = (S.checkins || {})[today];
 
+    // Обновляем сводку в свёрнутой карточке
+    var summary = el('gmCheckinSummary');
+    var openBtn = el('gmCheckinOpenBtn');
+    if (summary) {
+      if (c) {
+        summary.textContent = 'Сон ' + (c.sleep || '—') + ' ч · энергия ' + (c.energy || '—') + '/5 · восстановление ' + (c.recovery || '—') + '/5';
+      } else {
+        summary.textContent = 'Сон, энергия, восстановление — 10 секунд';
+      }
+    }
+    if (openBtn) openBtn.textContent = c ? 'Изменить' : 'Заполнить';
+
     if (c) {
       box.innerHTML =
         '<div class="gm-checkin-done">✓ Чек-ин за сегодня заполнен</div>' +
@@ -290,6 +302,73 @@
       '<input type="text" value="' + esc(draft.note) + '" placeholder="Как самочувствие?" oninput="GM.ui.setCheckin(\'note\', this.value)"></div>' +
       '<button class="btn" onclick="GM.ui.saveCheckin()">Сохранить чек-ин</button>' +
       '</div>';
+  }
+
+  /* Открывает чек-ин в шторке (bottom sheet) */
+  function openCheckinSheet() {
+    if (typeof window.openSheet !== 'function') {
+      // Fallback: раскрываем карточку на месте
+      var box = el('gmCheckin');
+      if (box) box.removeAttribute('hidden');
+      return;
+    }
+    var S = GM.state();
+    var today = iso();
+    var c = (S.checkins || {})[today];
+    var draft = c ? { sleep: c.sleep || 7, energy: c.energy || 3, recovery: c.recovery || 3, note: c.note || '' } : (GM.ui._checkinDraft || { sleep: 7, energy: 3, recovery: 3, note: '' });
+    GM.ui._checkinDraft = draft;
+
+    var scaleHtml = function (name, val) {
+      var h = '<div class="gm-scale">';
+      for (var i = 1; i <= 5; i++) {
+        h += '<button type="button" data-scale="' + name + '" data-val="' + i + '" class="' + (val === i ? 'on' : '') + '">' + i + '</button>';
+      }
+      return h + '</div>';
+    };
+
+    var body =
+      '<div class="gm-sheet-field"><label for="ciSleep">Сон, часов</label>' +
+      '<input id="ciSleep" type="number" inputmode="numeric" min="0" max="16" step="0.5" value="' + draft.sleep + '" /></div>' +
+      '<div class="gm-sheet-field"><label>Энергия (1–5)</label>' + scaleHtml('energy', draft.energy) + '</div>' +
+      '<div class="gm-sheet-field"><label>Восстановление (1–5)</label>' + scaleHtml('recovery', draft.recovery) + '</div>' +
+      '<div class="gm-sheet-field"><label for="ciNote">Заметка дня</label>' +
+      '<input id="ciNote" type="text" value="' + esc(draft.note || '') + '" placeholder="Как самочувствие?" /></div>' +
+      '<div class="gm-sheet-actions">' +
+      '<button type="button" class="btn ghost" data-act="cancel">Отмена</button>' +
+      '<button type="button" class="btn primary" data-act="save">Сохранить</button>' +
+      '</div>';
+
+    window.openSheet({
+      title: '🌙 Ежедневный чек-ин',
+      body: body,
+      onMount: function (panel) {
+        panel.querySelectorAll('[data-scale]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var name = btn.getAttribute('data-scale');
+            var val = parseInt(btn.getAttribute('data-val'), 10);
+            draft[name] = val;
+            panel.querySelectorAll('[data-scale="' + name + '"]').forEach(function (b) {
+              b.classList.toggle('on', parseInt(b.getAttribute('data-val'), 10) === val);
+            });
+          });
+        });
+        panel.querySelector('[data-act="cancel"]').addEventListener('click', window.closeSheet);
+        panel.querySelector('[data-act="save"]').addEventListener('click', function () {
+          var sleep = parseFloat(panel.querySelector('#ciSleep').value);
+          if (!isFinite(sleep) || sleep < 0) sleep = 0;
+          if (sleep > 16) sleep = 16;
+          var note = panel.querySelector('#ciNote').value.trim();
+          var S2 = GM.state();
+          S2.checkins = S2.checkins || {};
+          S2.checkins[today] = { sleep: sleep, energy: draft.energy, recovery: draft.recovery, note: note, at: new Date().toISOString() };
+          if (typeof GM.save === 'function') GM.save();
+          GM.ui._checkinDraft = null;
+          window.closeSheet();
+          renderCheckin();
+          if (typeof window.toast === 'function') window.toast('Чек-ин сохранён');
+        });
+      }
+    });
   }
 
   /* ======================================================================
@@ -920,7 +999,9 @@
       delete (S.checkins || {})[iso()];
       GM.save();
       renderCheckin();
+      openCheckinSheet();
     },
+    openCheckinSheet: openCheckinSheet,
 
     /* Единая точка входа при смене основного раздела.
        Ядро (window.switchView в index.html) вызывает её после переключения
