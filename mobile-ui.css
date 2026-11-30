@@ -219,13 +219,19 @@ html[data-theme="light"] .gm-privacy-close:hover { background: #dceefb; }
 #appShell button,
 #appShell .btn,
 #appShell .tab,
-#appShell .tb-btn,
 #appShell .gchip,
 #appShell .chip,
 #appShell .quick-action,
 #appShell [role="button"] {
   min-height: var(--gm-tap);
   touch-action: manipulation;
+}
+
+/* ВАЖНО: табы нижней панели исключены из общего правила min-height.
+   Иначе min-height:48px перебивал height:48px из design-system.css и на
+   узких экранах/в landscape панель вырастала, а подписи обрезались. */
+#appShell .tab-bar .tb-btn {
+  min-height: 44px;
 }
 #appShell .btn.sm { min-height: 38px; }
 #appShell input,
