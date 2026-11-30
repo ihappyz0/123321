@@ -594,6 +594,7 @@
     '.gmd-hint b{color:#5eead4}' +
     '.gmd-quick{scroll-margin-top:84px}' +
     '.gmd-quick #gmdQuickBody{min-height:60px}' +
+    '.gmd-quick.gmd-flash{box-shadow:0 0 0 2px rgba(2,132,199,.55),0 10px 26px rgba(2,132,199,.18);transition:box-shadow .25s}' +
     '.gmd-quick #gmdSearchList{max-height:46vh}' +
     '.gmd-sub{font-size:12px;color:#8b9ab5;margin-bottom:12px;line-height:1.55}' +
     '.gmd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}' +
@@ -927,10 +928,38 @@
   function gotoQuick(tab) {
     if (tab && tab !== qTab) { qTab = tab; qFocus = true; renderQuickTab(); }
     else if (tab) { qFocus = true; renderQuickTab(); }
+    /* Если панель ещё не отрисована (модуль смонтировался позже) — рисуем. */
+    if (!document.getElementById('gmdQuickBody')) renderQuickTab();
     var card = document.getElementById('gmdQuickCard');
-    if (card && card.scrollIntoView) {
-      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      catch (e) { card.scrollIntoView(); }
+    if (!card) return;
+    /* Раздел «Питание» может быть скрыт: сначала показываем его, иначе
+       scrollIntoView не даёт видимого результата. */
+    var view = card.closest ? card.closest('.view') : null;
+    if (view && !view.classList.contains('active')) {
+      if (typeof window.switchView === 'function') {
+        try { window.switchView('food'); } catch (e) {}
+      }
+    }
+    var go = function () {
+      /* Скроллим контейнер раздела, а не window: в приложении прокручивается
+         main.wrap, поэтому scrollIntoView по карточке работает нестабильно. */
+      var scroller = card.closest ? card.closest('main.wrap, main, .wrap') : null;
+      if (scroller && scroller.scrollTo) {
+        var top = card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 12;
+        try { scroller.scrollTo({ top: top < 0 ? 0 : top, behavior: 'smooth' }); }
+        catch (e) { scroller.scrollTop = top < 0 ? 0 : top; }
+      } else if (card.scrollIntoView) {
+        try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        catch (e) { card.scrollIntoView(); }
+      }
+      /* Подсветка карточки — визуальный отклик на нажатие кнопки. */
+      card.classList.add('gmd-flash');
+      setTimeout(function () { card.classList.remove('gmd-flash'); }, 900);
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () { requestAnimationFrame(go); });
+    } else {
+      setTimeout(go, 60);
     }
   }
 
