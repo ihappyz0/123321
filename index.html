@@ -1415,7 +1415,7 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
           <b><span class="gm-ci-ico" aria-hidden="true">🌙</span><span class="gm-ci-title">Ежедневный чек-ин</span></b>
           <small id="gmCheckinSummary">Сон, энергия, восстановление — <b>10</b> секунд</small>
         </div>
-        <button type="button" class="btn sm" id="gmCheckinOpenBtn" onclick="GM.ui.openCheckinSheet()">Заполнить</button>
+        <button type="button" class="btn sm" id="gmCheckinOpenBtn" onclick="GM.ui.openCheckin()">Заполнить</button>
       </div>
       <div id="gmCheckin" hidden></div>
     </div>
@@ -1508,11 +1508,11 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
   <section class="view" id="view-workout">    <div class="page-heading"><h2>Тренировка</h2><p>Записывай подходы, повторения и рабочий вес. Последние результаты подставляются автоматически.</p></div>
 
     <div class="gm-subtabs" role="tablist" aria-label="Разделы тренировки">
-      <button type="button" class="gm-subtab active" data-subtab="active" role="tab" onclick="GM.ui.showSubtab('active', this)">🔥 Активная</button>
-      <button type="button" class="gm-subtab" data-subtab="programs" role="tab" onclick="GM.ui.showSubtab('programs', this)">📋 Программы</button>
-      <button type="button" class="gm-subtab" data-subtab="timers" role="tab" onclick="GM.ui.showSubtab('timers', this)">⏱ Таймеры</button>
-      <button type="button" class="gm-subtab" data-subtab="recovery" role="tab" onclick="GM.ui.showSubtab('recovery', this)">🧬 Восстановление</button>
-      <button type="button" class="gm-subtab" data-subtab="history" role="tab" onclick="GM.ui.showSubtab('history', this)">🗂 История</button>
+      <button type="button" class="gm-subtab active" data-subtab="active" role="tab" aria-selected="true" aria-controls="gmPane-active" onclick="GM.ui.showSubtab('active', this)">🔥 Активная</button>
+      <button type="button" class="gm-subtab" data-subtab="programs" role="tab" aria-selected="false" aria-controls="gmPane-programs" onclick="GM.ui.showSubtab('programs', this)">📋 Программы</button>
+      <button type="button" class="gm-subtab" data-subtab="timers" role="tab" aria-selected="false" aria-controls="gmPane-timers" onclick="GM.ui.showSubtab('timers', this)">⏱ Таймеры</button>
+      <button type="button" class="gm-subtab" data-subtab="recovery" role="tab" aria-selected="false" aria-controls="gmPane-recovery" onclick="GM.ui.showSubtab('recovery', this)">🧬 Восстановление</button>
+      <button type="button" class="gm-subtab" data-subtab="history" role="tab" aria-selected="false" aria-controls="gmPane-history" onclick="GM.ui.showSubtab('history', this)">🗂 История</button>
     </div>
 
     <div class="gm-pane active" id="gmPane-active" data-pane="active">      <div id="gmActivePane"></div>
@@ -1912,8 +1912,8 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <div class="page-heading"><h2>Мой прогресс</h2><p>Сила, объём, тело и челленджи — полная аналитика в одном месте.</p></div>
 
     <div class="gm-subtabs" role="tablist" aria-label="Разделы прогресса">
-      <button type="button" class="gm-subtab active" data-ptab="analytics" role="tab" onclick="GM.ui.showProgressTab('analytics', this)">📈 Аналитика</button>
-      <button type="button" class="gm-subtab" data-ptab="body" role="tab" onclick="GM.ui.showProgressTab('body', this)">⚖️ Вес и профиль</button>
+      <button type="button" class="gm-subtab active" data-ptab="analytics" role="tab" aria-selected="true" aria-controls="gmPane-analytics" onclick="GM.ui.showProgressTab('analytics', this)">📈 Аналитика</button>
+      <button type="button" class="gm-subtab" data-ptab="body" role="tab" aria-selected="false" aria-controls="gmPane-body" onclick="GM.ui.showProgressTab('body', this)">⚖️ Вес и профиль</button>
     </div>
 
     <div class="gm-pane active" id="gmPane-analytics" data-pane="analytics">
@@ -2259,6 +2259,12 @@ window.toggleMobileMore = function () {
   }
 };
 
+/* Примечание: делегирование кликов по пунктам меню «Ещё» уже реализовано
+   ниже (обработчик «Пункты выпадающего меню "Ещё"», строка ~5075) — он
+   вызывает switchView и закрывает меню. Дублирующий слушатель здесь не
+   нужен: два обработчика подряд давали двойной вызов switchView и двойной
+   рендер раздела. */
+
 /* Закрытие меню «Ещё»: клик вне, Escape, смена ориентации/размера.
    Раньше меню закрывалось только повторным тапом по кнопке — на телефоне
    это неочевидно, а при повороте экрана оно «висело» поверх контента. */
@@ -2285,6 +2291,10 @@ window.addEventListener('orientationchange', closeMobileMore);
 var toastTimer;
 function toast(msg) {
   var t = $('#toast');
+  /* #toast живёт вне #appShell; если разметку пересобрали или узел удалён,
+     прежний код падал с TypeError на t.textContent и обрывал вызывающую
+     функцию (например, сохранение веса). Теперь просто выходим. */
+  if (!t) return;
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
@@ -2326,6 +2336,12 @@ window.switchView = function (name) {
     }
     if (name === 'settings' && window.GM && GM.ui) GM.ui.renderSettingsPane();
     if (name === 'collections' && window.GymMindCollections) GymMindCollections.mount();
+    /* «О проекте»: github-view.js монтирует карточку один раз на
+       DOMContentLoaded. Если раздел открыли позже (или узел пересобрали),
+       карточка оставалась пустой — перерисовываем при входе. */
+    if (name === 'about' && window.GM && GM.github && typeof GM.github.reload === 'function') {
+      GM.github.reload();
+    }
     if (name === 'overview' && window.GM && GM.ui) {
       GM.ui.renderTodayCard();
       GM.ui.renderCheckin();
@@ -2379,8 +2395,10 @@ document.addEventListener('visibilitychange', function () { if (document.hidden)
 /* ---------- модалка ---------- */
 var objURL = null;
 window.closeModal = function () {
-  $('#modal').classList.remove('open');
-  $('#modalBox').innerHTML = '';
+  var modal = $('#modal');
+  var box = $('#modalBox');
+  if (modal) modal.classList.remove('open');
+  if (box) box.innerHTML = '';
   if (objURL) { URL.revokeObjectURL(objURL); objURL = null; }
 };
 /* closeModal объявлен как window.closeModal, поэтому в области видимости
@@ -2393,11 +2411,84 @@ var closeModal = window.closeModal;
    разметке заголовка «Запланированная тренировка» вызывается голой
    функцией: onclick="togglePlanCard()". В строгом режиме ('use strict',
    строка 2028) и в мобильных WebView это давало ReferenceError —
-   заголовок не раскрывал блок #planCardBody. Тот же алиас, что и выше. */
+   заголовок не раскрывал блок #planCardBody. Тот же алиас, что и выше.
+   Объявлен на строке 2224, то есть ВЫШЕ этого места — прямая ссылка
+   здесь уже валидна. */
 var togglePlanCard = window.togglePlanCard;
+
+/* Тот же класс ошибки, что у closeModal/togglePlanCard: функции ниже
+   объявлены как window.* (строки 2800–4900), но вызываются из инлайн-
+   обработчиков разметки голыми именами. В строгом режиме инлайн-скоуп
+   видит только глобальные свойства через window, поэтому нужны локальные
+   алиасы — иначе кнопки падают с ReferenceError.
+   ВАЖНО: этот блок стоит в самом начале IIFE (строка ~2417), а функции
+   window.openWaterSheet / window.addExRow / window.exPick и остальные
+   объявляются НИЖЕ (строки 2800–4900). На момент выполнения присваивания
+   они ещё undefined, поэтому прямые алиасы получали undefined и инлайн-
+   обработчики падали с «... is not a function».
+   Решение: ленивые обёртки — они читают window.* в момент вызова, когда
+   ядро уже всё опубликовало. */
+function lazyAlias(name) {
+  return function () {
+    var fn = window[name];
+    if (typeof fn !== 'function') {
+      if (window.console) console.warn('Обработчик ' + name + ' ещё не готов');
+      return undefined;
+    }
+    return fn.apply(this, arguments);
+  };
+}
+var openWaterSheet = lazyAlias('openWaterSheet');
+var togglePlanDetails = lazyAlias('togglePlanDetails');
+var openFoodQuickAdd = lazyAlias('openFoodQuickAdd');
+var addWater = lazyAlias('addWater');
+var resetWater = lazyAlias('resetWater');
+var addExRow = lazyAlias('addExRow');
+var togglePlanGroup = lazyAlias('togglePlanGroup');
+var addPlanExRow = lazyAlias('addPlanExRow');
+var planExSearchInput = lazyAlias('planExSearchInput');
+var planExPick = lazyAlias('planExPick');
+var savePlannedWorkout = lazyAlias('savePlannedWorkout');
+var removePlanned = lazyAlias('removePlanned');
+var startPlanned = lazyAlias('startPlanned');
+var pickSplit = lazyAlias('pickSplit');
+var startProgram = lazyAlias('startProgram');
+var previewProgram = lazyAlias('previewProgram');
+var saveCustomProgram = lazyAlias('saveCustomProgram');
+var startCustomProgram = lazyAlias('startCustomProgram');
+var removeCustomProgram = lazyAlias('removeCustomProgram');
+var exPick = lazyAlias('exPick');
+var exSearchInput = lazyAlias('exSearchInput');
+var toggleGroup = lazyAlias('toggleGroup');
+var finishWorkout = lazyAlias('finishWorkout');
+var cancelWorkout = lazyAlias('cancelWorkout');
+var shiftMonth = lazyAlias('shiftMonth');
+var addWeight = lazyAlias('addWeight');
+var saveProfile = lazyAlias('saveProfile');
+var openWorkoutDetails = lazyAlias('openWorkoutDetails');
+var removeWorkout = lazyAlias('removeWorkout');
+var openDay = lazyAlias('openDay');
+var toggleSupp = lazyAlias('toggleSupp');
+var saveLessonLink = lazyAlias('saveLessonLink');
+var toggleLessonDone = lazyAlias('toggleLessonDone');
+var setVideoCat = lazyAlias('setVideoCat');
+var openLesson = lazyAlias('openLesson');
+/* Кнопки «▶» и «×» в списке собственных видео (renderMyVideos, строка ~4823)
+   вызывают playMyVideo/removeMyVideo голыми именами. Обе объявлены как
+   window.* НИЖЕ этого места (строки 4885/4897), поэтому прямой алиас был бы
+   undefined — используем ту же ленивую обёртку. */
+var playMyVideo = lazyAlias('playMyVideo');
+var removeMyVideo = lazyAlias('removeMyVideo');
+/* onchange="handleVideoUpload(event)" в разметке загрузчика видео —
+   функция тоже объявлена как window.* ниже по файлу. */
+var handleVideoUpload = lazyAlias('handleVideoUpload');
+
 function openModal(html) {
-  $('#modalBox').innerHTML = html;
-  $('#modal').classList.add('open');
+  var box = $('#modalBox');
+  var modal = $('#modal');
+  if (!box || !modal) return;
+  box.innerHTML = html;
+  modal.classList.add('open');
 }
 
 function esc(s) {
@@ -2686,6 +2777,43 @@ function renderPlanRing(force) {
   if (typeof renderFoodProgress === 'function') renderFoodProgress();
 }
 window.renderPlanRing = renderPlanRing;
+
+/* ---------- Публикация рендереров для модулей GM.* ----------
+   ВАЖНО: этот блок стоит сразу после renderPlanRing (строка ~2770), то
+   есть ПОСЛЕ объявления renderWater/renderPlanRing/renderFoodProgress/
+   renderFoodHost, но ДО renderPrograms/renderExerciseLibrary/renderVideo/
+   renderProgress/renderAch/renderOverview/renderMuscles/renderSupps.
+   Прямые ссылки на ещё не объявленные function declaration дали бы
+   undefined (hoisting поднимает имя, но не значение), поэтому публикуем
+   ленивые обёртки: coreFn('renderXxx') в gym-ui.js получает рабочую
+   функцию, которая в момент вызова уже указывает на реальный рендерер. */
+function publishCore(name) {
+  window.GM = window.GM || {};
+  window.GM.core = window.GM.core || {};
+  window.GM.core[name] = function () {
+    /* Ищем реализацию по трём каналам: window.* (публикуется ниже по
+       файлу), затем локальная function declaration в этой IIFE (доступна
+       по имени через eval-скоуп невозможно, поэтому используем карту
+       локальных ссылок, заполняемую в конце файла), затем GM.core. */
+    var fn = window[name];
+    if (typeof fn !== 'function') fn = localRenderers[name];
+    if (typeof fn !== 'function') return undefined;
+    return fn.apply(this, arguments);
+  };
+}
+/* Карта локальных рендереров: заполняется сразу после объявления всех
+   function declaration (в конце IIFE), чтобы обёртки выше могли вызывать
+   их напрямую, не дожидаясь публикации в window. */
+var localRenderers = {};
+['renderWater', 'renderPlanRing', 'renderFoodProgress', 'renderFoodHost',
+ 'renderMuscles', 'renderSupps', 'renderVideo', 'renderProgress',
+ 'renderPrograms', 'renderExerciseLibrary', 'renderAch', 'renderOverview',
+ 'renderRecovery', 'renderCalendar', 'renderWorkout', 'renderAll'
+].forEach(publishCore);
+
+/* Часть рендереров ядро публикует и как window.* (см. строки 2953, 2995,
+   3702). Модули (diet-modes.js, gym-ui.js) ищут их через coreFn(), который
+   смотрит сначала GM.core, потом window — обёртки выше закрывают оба пути. */
 /* ---------- Шторка ввода (bottom sheet) ---------- */
 var _sheet = null;
 function closeSheet() {
@@ -3594,6 +3722,9 @@ function renderExerciseLibrary(query) {
   }).join('');
 }
 window.renderExerciseLibrary = renderExerciseLibrary;
+/* Дублируем в карту локальных рендереров: publishCore('renderExerciseLibrary')
+   создан выше и ищет реализацию именно здесь, если window.* ещё не задан. */
+localRenderers.renderExerciseLibrary = renderExerciseLibrary;
 
 function exNorm(s) {
   return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -3803,10 +3934,22 @@ window.GM.closeModal = window.closeModal;
 /* Рендереры, которые модули зовут через global.renderXxx */
 window.GM.core.renderAch = renderAch;
 window.GM.core.renderOverview = renderOverview;
+/* Остальные рендереры (renderWater, renderPlanRing, renderFoodProgress,
+   renderFoodHost, renderMuscles, renderSupps, renderVideo, renderProgress,
+   renderPrograms, renderExerciseLibrary) публикуются ленивыми обёртками
+   сразу после renderPlanRing — см. publishCore() выше. Здесь дублировать
+   не нужно: прямые ссылки на функции, объявленные ниже по файлу, дали бы
+   undefined. */
+window.GM.core.addWater = window.addWater;
+window.GM.core.resetWater = window.resetWater;
 
 function renderWorkout() {
   renderSplit();
   var chips = $('#groupChips');
+  /* #groupChips живёт в разделе «Тренировка»; если разметку пересобрали
+     или узел отсутствует, прежний код падал на chips.dataset и обрывал
+     весь renderAll() — остальные разделы оставались неотрисованными. */
+  if (!chips) return;
   if (!chips.dataset.built) {
     chips.innerHTML = GROUPS.map(function (g) {
       return '<button class="gchip" data-m="' + g.k + '" onclick="toggleGroup(\'' + g.k + '\')">' + g.n + '</button>';
@@ -4656,7 +4799,9 @@ function renderVideo() {
   }).join('');
 
   var list = LESSONS.filter(function (l) { return videoCat === 'Все' || l.cat === videoCat; });
-  $('#lessonGrid').innerHTML = list.map(function (l) {
+  var grid = $('#lessonGrid');
+  if (!grid) return;
+  grid.innerHTML = list.map(function (l) {
     var done = !!S.lessons[l.id];
     var has = !!lessonUrl(l.id);
     return '<div class="vcard" onclick="openLesson(\'' + l.id + '\')">' +
@@ -4667,17 +4812,24 @@ function renderVideo() {
       '</div></div>';
   }).join('');
 
-  $('#lessonCount').textContent = LESSONS.length;
+  /* Все узлы ниже опциональны: renderVideo вызывается и из switchView, и из
+     обработчиков фильтров. Раньше любой отсутствующий узел давал TypeError
+     и обрывал отрисовку всей вкладки — теперь пишем только в существующие. */
+  var total = LESSONS.length || 1;
   var doneCount = Object.keys(S.lessons).length;
-  $('#lessonKpi').textContent = doneCount;
-  $('#lessonUnit').textContent = '/ ' + LESSONS.length + ' уроков';
-  $('#lessonBar').style.width = Math.min(100, Math.round(doneCount / LESSONS.length * 100)) + '%';
+  var setText = function (sel, val) { var n = $(sel); if (n) n.textContent = val; };
+  setText('#lessonCount', LESSONS.length);
+  setText('#lessonKpi', doneCount);
+  setText('#lessonUnit', '/ ' + LESSONS.length + ' уроков');
+  var bar = $('#lessonBar');
+  if (bar) bar.style.width = Math.min(100, Math.round(doneCount / total * 100)) + '%';
 
   renderMyVideos();
 }
 
 function renderMyVideos() {
   var el = $('#myVideoList');
+  if (!el) return;
   if (!S.myVideos.length) {
     el.innerHTML = '<div class="empty">Своих видео пока нет.</div>';
     return;
@@ -4686,8 +4838,8 @@ function renderMyVideos() {
     return '<div class="row"><div><b>' + esc(v.name) + '</b>' +
       '<div class="tiny muted">' + v.date + ' · ' + (v.size / 1048576).toFixed(1) + ' МБ</div></div>' +
       '<div style="display:flex;gap:7px">' +
-      '<button class="btn sm" onclick="playMyVideo(\'' + v.id + '\')">▶</button>' +
-      '<button class="del" onclick="removeMyVideo(\'' + v.id + '\')">×</button></div></div>';
+      '<button class="btn sm" onclick="playMyVideo(\'' + esc(v.id) + '\')">▶</button>' +
+      '<button class="del" onclick="removeMyVideo(\'' + esc(v.id) + '\')">×</button></div></div>';
   }).join('');
 }
 
@@ -4737,15 +4889,18 @@ var idb = (function () {
 })();
 
 window.handleVideoUpload = function (ev) {
-  var file = ev.target.files && ev.target.files[0];
+  var input = ev && ev.target;
+  var file = input && input.files && input.files[0];
   if (!file) return;
-  if (file.size > 300 * 1048576) { toast('Файл больше 300 МБ'); return; }
+  if (file.size > 300 * 1048576) { toast('Файл больше 300 МБ'); if (input) input.value = ''; return; }
   var id = uid();
   idb.put(id, file).then(function () {
     S.myVideos.push({ id: id, name: file.name, size: file.size, date: iso() });
     save(); renderMyVideos(); toast('Видео сохранено на устройстве');
   }).catch(function () { toast('Не удалось сохранить видео'); });
-  ev.target.value = '';
+  /* Сброс input нужен, чтобы повторный выбор того же файла снова дал change.
+     Выполняем в finally-стиле: и при успехе, и при ошибке. */
+  if (input) input.value = '';
 };
 
 window.playMyVideo = function (id) {
@@ -4757,11 +4912,14 @@ window.playMyVideo = function (id) {
       '<h3 style="font-size:15px">🎥 Запись</h3><button class="btn sm ghost" onclick="closeModal()">✕</button></div>' +
       '<div class="vframe"><video controls autoplay playsinline src="' + objURL + '"></video></div>' +
       '<p class="kpi-sub">Офлайн-просмотр: файл хранится в IndexedDB устройства.</p>');
-  });
+  }).catch(function () { toast('Не удалось открыть видео'); });
 };
 
 window.removeMyVideo = function (id) {
   idb.del(id).catch(function () {});
+  /* Если удаляемое видео сейчас открыто в модалке — освобождаем blob-URL,
+     иначе он висит в памяти до следующего playMyVideo/closeModal. */
+  if (objURL) { URL.revokeObjectURL(objURL); objURL = null; }
   S.myVideos = S.myVideos.filter(function (v) { return v.id !== id; });
   save(); renderMyVideos(); toast('Видео удалено');
 };
@@ -4986,16 +5144,55 @@ function renderAll() {
   renderPrograms();
   renderExerciseLibrary();
   if (window.GM && GM.ui) {
-    GM.ui.renderTodayCard();
-    GM.ui.renderCheckin();
-    GM.ui.renderActive();
-    GM.ui.renderProgramsPane();
-    GM.ui.renderTimersPane();
-    GM.ui.renderProgressPane();
-    GM.ui.renderSettingsPane();
-    GM.ui.decorateCalendar();
+    /* Каждый вызов в своём try: падение одной панели GM.* не должно
+       обрывать renderAll() и оставлять остальные разделы неотрисованными. */
+    ['renderTodayCard', 'renderCheckin', 'renderActive', 'renderProgramsPane',
+     'renderTimersPane', 'renderProgressPane', 'renderSettingsPane',
+     'decorateCalendar'].forEach(function (fnName) {
+      if (typeof GM.ui[fnName] !== 'function') return;
+      try { GM.ui[fnName](); } catch (err) {
+        if (window.console) console.warn('renderAll → GM.ui.' + fnName + ':', err);
+      }
+    });
   }
 }
+
+/* Заполняем карту локальных рендереров — к этому моменту все function
+   declaration уже подняты и имеют значения. publishCore()-обёртки в
+   GM.core начинают отдавать реальные функции. */
+localRenderers.renderWater = renderWater;
+localRenderers.renderPlanRing = renderPlanRing;
+localRenderers.renderFoodProgress = renderFoodProgress;
+localRenderers.renderFoodHost = renderFoodHost;
+localRenderers.renderMuscles = renderMuscles;
+localRenderers.renderSupps = renderSupps;
+localRenderers.renderVideo = renderVideo;
+localRenderers.renderProgress = renderProgress;
+localRenderers.renderPrograms = renderPrograms;
+localRenderers.renderExerciseLibrary = renderExerciseLibrary;
+localRenderers.renderAch = renderAch;
+localRenderers.renderOverview = renderOverview;
+localRenderers.renderRecovery = renderRecovery;
+localRenderers.renderCalendar = renderCalendar;
+localRenderers.renderWorkout = renderWorkout;
+localRenderers.renderAll = renderAll;
+
+/* Публикуем и в window — часть модулей (diet-modes.js, video-library.js)
+   вызывает рендереры через global.renderXxx, а не через GM.core. */
+window.renderWater = renderWater;
+window.renderFoodProgress = renderFoodProgress;
+window.renderFoodHost = renderFoodHost;
+window.renderMuscles = renderMuscles;
+window.renderSupps = renderSupps;
+window.renderVideo = renderVideo;
+window.renderProgress = renderProgress;
+window.renderPrograms = renderPrograms;
+window.renderAch = renderAch;
+window.renderOverview = renderOverview;
+window.renderRecovery = renderRecovery;
+window.renderCalendar = renderCalendar;
+window.renderWorkout = renderWorkout;
+window.renderAll = renderAll;
 
 /* Делегирование кликов по навигации: и верхние .tab, и нижний .tab-bar (.tb-btn).
    Раньше обрабатывались только .tab — кнопки нижней панели были «мёртвыми». */
@@ -5021,6 +5218,9 @@ document.addEventListener('click', function (e) {
   var item = e.target.closest('#mobileMoreMenu [data-view]');
   if (!item) return;
   e.preventDefault();
+  /* Меню должно закрыться сразу: раньше оно оставалось открытым поверх
+     нового раздела, пока пользователь не тапнет мимо. */
+  closeMobileMore();
   switchView(item.dataset.view);
 });
 /* Закрытие меню «Ещё» по тапу вне его */
