@@ -2902,6 +2902,11 @@ window.removeWorkout = function (id) {
    поэтому явно публикуем ядро рендера в GM.core */
 window.GM = window.GM || {};
 window.GM.core = window.GM.core || {};
+/* Состояние: S объявлен через var внутри IIFE и в window не попадает.
+   GM.state() в gym-ui.js читает именно global.S, поэтому публикуем ссылку
+   на живой объект (не копию) — модули GM.* увидят все мутации ядра. */
+window.S = S;
+window.GM.core.state = function () { return S; };
 window.GM.core.renderWorkout = renderWorkout;
 window.GM.core.renderAll = renderAll;
 window.GM.core.renderRecovery = renderRecovery;
