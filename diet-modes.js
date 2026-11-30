@@ -457,11 +457,11 @@
     '<div class="card gmd-card gmd-quick" id="gmdQuickCard">' +
       '<h3><span class="ico">➕</span> Что ты съел? Добавь за 5 секунд</h3>' +
       '<div class="gmd-sub">Четыре способа: найти блюдо, снять фото, отсканировать штрихкод или вписать вручную. Везде можно указать вес порции — калории и БЖУ пересчитаются.</div>' +
-      '<div class="gmd-tabs" id="gmdQuickTabs">' +
-        '<button data-gmd="qtab" data-tab="search">🔍 Поиск</button>' +
-        '<button data-gmd="qtab" data-tab="photo">📷 Фото блюда</button>' +
-        '<button data-gmd="qtab" data-tab="barcode">🏷 Штрихкод</button>' +
-        '<button data-gmd="qtab" data-tab="manual">✍️ Вручную</button>' +
+      '<div class="gmd-tabs" id="gmdQuickTabs" role="tablist" aria-label="Способ добавить блюдо">' +
+        '<button role="tab" aria-selected="true" data-gmd="qtab" data-tab="search">🔍 Поиск</button>' +
+        '<button role="tab" aria-selected="false" data-gmd="qtab" data-tab="photo">📷 Фото блюда</button>' +
+        '<button role="tab" aria-selected="false" data-gmd="qtab" data-tab="barcode">🏷 Штрихкод</button>' +
+        '<button role="tab" aria-selected="false" data-gmd="qtab" data-tab="manual">✍️ Вручную</button>' +
       '</div>' +
       '<div id="gmdQuickBody"></div>' +
     '</div>' +
@@ -726,11 +726,20 @@
     '.gmd-qrow .tiny{overflow-wrap:break-word;word-break:normal;white-space:normal;line-height:1.45}' +
     '.gmd-qrow input.gmd-g{flex:0 0 62px;width:62px;min-width:62px;max-width:62px}' +
     '.gmd-qrow .btn{flex:0 0 auto;white-space:nowrap;min-width:38px}' +
-    '.gmd-tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:2px;scrollbar-width:none}' +
-    '.gmd-tabs::-webkit-scrollbar{display:none}' +
-    '.gmd-tabs button{flex:0 0 auto;padding:8px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.08);background:#0f1728;color:#8b9ab5;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;white-space:nowrap}' +
+    /* Вкладки «Поиск / Фото / Штрихкод / Вручную».
+       Раньше это была горизонтальная лента с overflow-x:auto. На iPhone
+       четвёртая кнопка («Вручную») уезжала за правый край, а прокрутка
+       ленты неочевидна — пользователь видел три кнопки и не мог выбрать
+       ручной ввод. Теперь сетка 2×2: все четыре способа видны сразу,
+       ничего не скрыто и не требует свайпа. */
+    '.gmd-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px 0 12px}' +
+    '.gmd-tabs button{width:100%;padding:9px 8px;border-radius:11px;border:1px solid rgba(255,255,255,.08);background:#0f1728;color:#8b9ab5;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}' +
     '.gmd-tabs button:hover{color:#e8eefc}' +
     '.gmd-tabs button.on{background:linear-gradient(135deg,#c4b5fd,#5eead4);color:#0b0f19;border-color:transparent}' +
+    /* Внутри вкладки «Вручную» переключатель из двух пунктов — ему нужна одна строка,
+       а не сетка 2×2, иначе кнопки растягиваются на пол-экрана каждая. */
+    '.gmd-tabs.gmd-tabs-2{grid-template-columns:repeat(2,minmax(0,1fr))}' +
+    '.gmd-tabs.gmd-tabs-2 button{white-space:normal;line-height:1.3;font-size:11px;padding:8px 6px}' +
     '.gmd-upload{display:block;border:1.5px dashed rgba(139,92,246,.5);border-radius:16px;padding:18px;text-align:center;background:rgba(139,92,246,.07);cursor:pointer;transition:.2s}' +
     '.gmd-upload:hover{background:rgba(139,92,246,.13)}' +
     '.gmd-upload input{display:none}' +
@@ -1170,6 +1179,9 @@
     if (!document.getElementById('gmdQuickBody')) renderQuickTab();
     var card = document.getElementById('gmdQuickCard');
     if (!card) return;
+    /* Прокручиваем к карточке, но НЕ к её низу: при переходе на вкладку
+       «Вручную» поле ввода оказывается под липкой шапкой, если карточка
+       высокая. Поэтому скроллим к карточке, а затем доводим до поля. */
     var go = function () {
       /* Скроллим контейнер раздела, а не window: в приложении прокручивается
          main.wrap, поэтому scrollIntoView по карточке работает нестабильно. */
@@ -1185,6 +1197,12 @@
       /* Подсветка карточки — визуальный отклик на нажатие кнопки. */
       card.classList.add('gmd-flash');
       setTimeout(function () { card.classList.remove('gmd-flash'); }, 900);
+      /* На вкладке «Вручную» сразу ставим курсор в название блюда —
+         иначе пользователь видит пустую форму и не понимает, с чего начать. */
+      if (qTab === 'manual') {
+        var mn = document.getElementById('gmdMn');
+        if (mn) { try { mn.focus({ preventScroll: true }); } catch (e) { mn.focus(); } }
+      }
     };
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(function () { requestAnimationFrame(go); });
@@ -1196,7 +1214,11 @@
   function renderQuickTab() {
     var tabs = document.querySelectorAll('#gmdQuickTabs button');
     for (var i = 0; i < tabs.length; i++) {
-      tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === qTab);
+      var on = tabs[i].getAttribute('data-tab') === qTab;
+      tabs[i].classList.toggle('on', on);
+      /* aria-selected нужен и для доступности, и для тестов: раньше активная
+         вкладка определялась только по классу .on. */
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
     if (qTab !== 'barcode') stopBarcode();
     if (qTab === 'search') renderSearchPane(qFocus);
@@ -2531,7 +2553,7 @@
     box.innerHTML =
       '<div class="field" style="margin-top:4px"><label>Название блюда</label><input id="gmdMn" placeholder="Шаурма с курицей"></div>' +
       '<div class="field"><label>Вес порции, г</label><input id="gmdMg" type="number" inputmode="numeric" placeholder="250"></div>' +
-      '<div class="gmd-tabs" id="gmdManualMode" style="margin:4px 0 10px">' +
+      '<div class="gmd-tabs gmd-tabs-2" id="gmdManualMode" style="margin:4px 0 10px">' +
         '<button class="on" data-gmd="manmode" data-m="portion">КБЖУ на всю порцию</button>' +
         '<button data-gmd="manmode" data-m="100">КБЖУ на 100 г</button>' +
       '</div>' +
