@@ -501,12 +501,19 @@
     var S = GM.state();
     var aw = S.activeWorkout;
     if (!aw) {
+      /* БАГ (исправлено): раньше пустое состояние отправляло пользователя
+         «в Обзор» и предлагало две кнопки, дублирующие подтабы сверху
+         («Тренировка дня» = пресеты, «Программы» = подтаб). Теперь текст
+         объясняет ситуацию, а кнопки ведут на существующие обработчики
+         быстрого старта — без перехода в другой раздел. */
       box.innerHTML =
-        '<div class="gm-empty">Активной тренировки нет.<br>Запустите программу или начните тренировку дня из Обзора.</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
-        '<button class="btn" onclick="GM.ui.startToday()">▶ Тренировка дня</button>' +
-        '<button class="btn ghost" onclick="GM.ui.openWorkoutTab(\'programs\')">📋 Программы</button>' +
-        '</div>';
+        '<div class="gm-empty">' +
+        '<div class="gm-empty-ico" aria-hidden="true">🏋️</div>' +
+        '<p>Активной тренировки нет.<br>Начните новую или выберите готовую программу.</p>' +
+        '<div class="gm-empty-actions">' +
+        '<button type="button" class="btn" onclick="GM.workout.startBlank()">➕ Начать тренировку</button>' +
+        '<button type="button" class="btn ghost" onclick="GM.ui.openWorkoutTab(\'programs\')">📋 Выбрать программу</button>' +
+        '</div></div>';
       return;
     }
 
