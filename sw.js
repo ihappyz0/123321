@@ -2,7 +2,7 @@
    Офлайн-режим: precache всего приложения при установке,
    мгновенная отдача из кэша, фоновая догрузка обновлений. */
 
-const VERSION = 'gymmind-v14';
+const VERSION = 'gymmind-v15';
 const CACHE = VERSION;
 
 /* Ядро приложения — обязательный precache.
@@ -82,7 +82,7 @@ self.addEventListener('fetch', (event) => {
           .then((c) => c || caches.match('./'))
           .then((c) => c || new Response(
             '<!doctype html><meta charset="utf-8"><title>GymMind</title>' +
-            '<body style="font-family:system-ui;background:#0b0f19;color:#e8eefc;padding:40px;text-align:center">' +
+            '<body style="font-family:system-ui;background:#0b0d10;color:#e6e8eb;padding:40px;text-align:center">' +
             '<h1>Нет подключения</h1><p>Откройте приложение при наличии сети — далее оно работает офлайн.</p>',
             { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
           )))
