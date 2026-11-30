@@ -348,7 +348,11 @@
      верхняя — 4 счётчика калорий, нижняя — 3 макроса БЖУ.
      Каждая ячейка — «подпись / значение / шкала». Шкала есть у ВСЕХ
      ячеек, поэтому лента читается как приборная панель, а не как
-     набор разрозненных цифр. */
+     набор разрозненных цифр.
+     Порядок блоков важен: лента БЖУ идёт последней из лент, сразу за
+     ней — аккордеон советов. Верхний отступ советов задаётся только
+     у .gmd-advice, у ленты БЖУ margin-bottom:0 — иначе отступы
+     складывались и над «Советы по режиму» появлялась двойная полоса. */
   var HTML =
     '<div class="card gmd-card">' +
       '<h3><span class="ico">🎯</span> Режим питания и калории на день</h3>' +
@@ -467,16 +471,19 @@
        свободное место уходило ВНУТРЬ — между подписью и шкалой. На
        высоких экранах это давало 15–25px пустоты прямо над «БЕЛКИ».
        Теперь контент прижат к верху (`justify-content:flex-start`),
-       а высоту строки задаёт самая высокая ячейка. Пустоты нет. */
-    '#appShell .gmd-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 8px;padding:8px 6px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}' +
-    '#appShell .gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 10px;padding:8px 6px}' +
+       а высоту строки задаёт самая высокая ячейка. Пустоты нет.
+       `align-content:start` — страховка: если контейнер когда-нибудь
+       окажется выше своего содержимого, ряды прижмутся к верху, а не
+       распределятся по высоте. */
+    '#appShell .gmd-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;align-items:start;gap:0;margin:0 0 8px;padding:8px 6px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}' +
+    '#appShell .gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;align-items:start;gap:0;margin:0;padding:8px 6px}' +
     /* Ячейка: подпись / значение / единица / шкала.
        justify-content:flex-start — контент идёт сверху вниз без
        распределения свободного места. Шкала отделена фиксированным
        margin-top, поэтому во всех ячейках она стоит на одном уровне.
        padding:0 10px даёт равные внутренние отступы у всех ячеек,
        поэтому левый край первой совпадает с краем карточки. */
-    '#appShell .gmd-cell{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0;overflow:hidden;padding:0 10px;text-align:left}' +
+    '#appShell .gmd-cell{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;align-self:start;gap:0;min-width:0;overflow:hidden;padding:0 10px;text-align:left}' +
     /* Подпись: строго в одну строку. Перенос по слогам рвал «УГЛЕВОДЫ»
        на «УГЛЕ / ВОД / Ы» — на Pro Max это выглядело как обрезанный текст.
        letter-spacing:0 даёт запас по ширине. */
@@ -507,8 +514,11 @@
     /* Лента БЖУ — последний блок карточки перед аккордеоном. Нижний
        margin у неё давал пустую полосу под шкалами. */
     '#appShell .gmd-strip.gmd-strip-macro{margin-bottom:0}' +
-    /* --- аккордеон советов: свёрнут по умолчанию, экономит экран --- */
-    '.gmd-advice{display:flex;flex-direction:column;gap:8px;margin:0}' +
+    /* --- аккордеон советов: свёрнут по умолчанию, экономит экран ---
+       Отступ СВЕРХУ обязателен: без него «Советы по режиму» прилипали
+       к шкалам БЖУ и карточка читалась как один слипшийся блок.
+       Отступ СНИЗУ не нужен: ниже идёт .btn-row со своим margin-top. */
+    '.gmd-advice{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}' +
     '.gmd-acc{background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.22);border-radius:13px;overflow:hidden;transition:border-color .2s,background .2s}' +
     '.gmd-acc[open]{background:rgba(45,212,191,.09);border-color:rgba(45,212,191,.38)}' +
     '.gmd-acc>summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none;font-family:inherit;user-select:none;-webkit-tap-highlight-color:transparent}' +
@@ -547,6 +557,10 @@
          row-gap, а горизонтальные отступы остаются у ячеек. */
       '#appShell .gmd-strip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;padding:8px 6px}' +
       '#appShell .gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:0}' +
+      /* В режиме 2×2 ячейки стоят в двух рядах — min-height:44px из
+         десктопного правила растягивал каждый ряд и добавлял воздух.
+         Здесь высоту задаёт контент. */
+      '#appShell .gmd-strip:not(.gmd-strip-macro) .gmd-cell{min-height:0}' +
       '#appShell .gmd-cell{padding:0 9px}' +
       '#appShell .gmd-cell>b{font-size:16px}' +
       '#appShell .gmd-progress-cap{font-size:16px}' +
