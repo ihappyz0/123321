@@ -2,13 +2,13 @@
   "appId": "com.gymmind.app",
   "appName": "GymMind",
   "webDir": "www",
-  "backgroundColor": "#0b0f19",
+  "backgroundColor": "#f0f9ff",
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#0b0f19"
+    "backgroundColor": "#f0f9ff"
   },
   "ios": {
-    "backgroundColor": "#0b0f19",
+    "backgroundColor": "#f0f9ff",
     "contentInset": "always",
     "limitsNavigationsToAppBoundDomains": false
   },
