@@ -62,7 +62,7 @@
 }
 .rec-figure-label{
   font-size:10px;font-weight:700;letter-spacing:1.4px;
-  text-transform:uppercase;color:#64748b;
+  text-transform:uppercase;color:var(--text-muted,#64748b);
 }
 .rec-svg{
   width:100%;height:auto;max-height:360px;display:block;
@@ -117,7 +117,7 @@
   font-size:12px;font-weight:700;color:#f1f5f9;letter-spacing:.2px;
 }
 .rec-list-head span{
-  font-size:10.5px;color:#64748b;font-weight:600;
+  font-size:10.5px;color:var(--text-muted,#64748b);font-weight:600;
   text-transform:uppercase;letter-spacing:.8px;
 }
 .rec-list{
@@ -156,7 +156,7 @@
 }
 .rec-track .fill{
   position:absolute;top:0;left:0;height:100%;
-  border-radius:99px;background:#64748b;
+  border-radius:99px;background:var(--text-faint,#64748b);
   transition:width .45s cubic-bezier(.2,.8,.2,1);
 }
 .rec-item.st-trained .fill{background:linear-gradient(90deg,#ef4444,#f87171)}
