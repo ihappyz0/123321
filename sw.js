@@ -2,7 +2,7 @@
    Офлайн-режим: precache всего приложения при установке,
    мгновенная отдача из кэша, фоновая догрузка обновлений. */
 
-const VERSION = 'gymmind-v47';
+const VERSION = 'gymmind-v48';
 const CACHE = VERSION;
 
 /* Ядро приложения — обязательный precache.
@@ -32,7 +32,11 @@ const CORE_ASSETS = [
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon-512-maskable.png'
+  './icons/icon-512-maskable.png',
+  /* Публичные правовые страницы: должны открываться офлайн,
+     иначе ссылка на политику внутри приложения «мертва» без сети. */
+  './privacy.html',
+  './delete-account.html'
 ];
 
 /* Установка: кладём в кэш всё ядро. */
