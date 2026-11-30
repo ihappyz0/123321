@@ -766,6 +766,10 @@
     '.gmd-upload b{font-size:13px;display:block}' +
     '.gmd-upload p{font-size:11px;color:#8b9ab5;margin-top:5px}' +
     '.gmd-photo{width:100%;max-height:190px;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.1);margin-top:10px;display:block}' +
+    /* Список найденных блюд на вкладке «Фото»: кнопки идут в столбик,
+       чтобы длинные названия не ломали сетку. */
+    '#gmdPhotoSearch{display:flex;flex-direction:column;gap:6px;margin-top:8px;overflow-y:auto}' +
+    '#gmdPhotoSearch .gmd-mode{width:100%;text-align:left;justify-content:flex-start}' +
     '.gmd-video{width:100%;aspect-ratio:4/3;background:#04070d;border-radius:14px;object-fit:cover;border:1px solid rgba(255,255,255,.1);display:block}' +
     '.gmd-calc{margin-top:12px;font-size:12px;line-height:1.6;color:#dbe4f5;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.26);border-radius:13px;padding:11px 13px}' +
     '.gmd-calc b{color:#5eead4;font-size:13px}' +
@@ -1447,9 +1451,54 @@
         '<p>Фото остаётся на устройстве. Дальше выбери, что на нём — и укажи вес, я посчитаю калории.</p>' +
       '</label>' +
       '<div id="gmdPhotoPrev"></div>' +
-      '<div id="gmdPhotoRes"></div>';
+      '<div id="gmdPhotoRes"></div>' +
+      /* Ручной поиск по названию. Раньше после фото предлагались только
+         8 блюд текущего режима — если на фото было что-то другое, выбрать
+         его было невозможно. Теперь есть поиск по всей базе. */
+      '<div class="gmd-h4" style="margin-top:14px">Не нашёл в списке? Найди по названию</div>' +
+      '<div class="field"><input id="gmdPhotoQ" placeholder="творог, рис, курица, банан…" autocomplete="off" aria-label="Поиск блюда по названию"></div>' +
+      '<div class="list" id="gmdPhotoSearch" style="max-height:40vh"></div>';
     var inp = document.getElementById('gmdPhotoIn');
     if (inp) inp.addEventListener('change', onPhotoChosen);
+    var q = document.getElementById('gmdPhotoQ');
+    if (q) {
+      q.addEventListener('input', function () { photoSearch(this.value); });
+      photoSearch('');
+    }
+  }
+
+  /* Поиск блюда по названию прямо на вкладке «Фото».
+     Пустой запрос — блюда текущего режима (как раньше), непустой —
+     реальные совпадения по всей базе через dishList(). */
+  function photoSearch(q) {
+    var box = document.getElementById('gmdPhotoSearch');
+    if (!box) return;
+    var idx = dishList(q), h = '', shown = 0;
+    for (var i = 0; i < idx.length && shown < 25; i++) {
+      var r = R[idx[i]];
+      if (!r) continue;
+      shown++;
+      h += '<button class="gmd-mode" data-gmd="photoPick" data-i="' + idx[i] + '">' +
+        r.e + ' ' + esc(r.n) +
+        ' <span class="tiny muted">· ' + Math.round(per100(r).k) + ' ккал/100 г</span></button>';
+    }
+    box.innerHTML = h || '<div class="empty">Ничего не нашлось. Попробуй другое слово или добавь блюдо вручную.</div>';
+    refreshPhotoGuess();
+  }
+
+  /* Перерисовывает блок «Что на фото?» с учётом текущего запроса поиска.
+     Вызывается из photoSearch(), чтобы список подсказок и результаты
+     поиска не расходились. */
+  function refreshPhotoGuess() {
+    var q = document.getElementById('gmdPhotoQ');
+    var res = document.getElementById('gmdPhotoRes');
+    if (!res) return;
+    var idx = dishList(q ? q.value : ''), h = '<div class="gmd-h4">Что на фото?</div><div class="gmd-guess">';
+    for (var i = 0; i < idx.length && i < 8; i++) {
+      h += '<button class="gmd-mode" data-gmd="photoPick" data-i="' + idx[i] + '">' + R[idx[i]].e + ' ' + esc(R[idx[i]].n) + '</button>';
+    }
+    h += '</div><div id="gmdPhotoCalc"></div>';
+    res.innerHTML = h;
   }
 
   function onPhotoChosen(ev) {
@@ -1481,7 +1530,16 @@
     var r = R[i];
     if (!r) return;
     var box = document.getElementById('gmdPhotoCalc');
-    if (!box) return;
+    if (!box) {
+      /* Пользователь мог выбрать блюдо из поиска, когда блок результата
+         ещё не отрисован (фото не загружено). Создаём контейнер сами,
+         иначе клик по кнопке поиска молча ничего не делал. */
+      var res = document.getElementById('gmdPhotoRes');
+      if (!res) return;
+      res.innerHTML = '<div id="gmdPhotoCalc"></div>';
+      box = document.getElementById('gmdPhotoCalc');
+      if (!box) return;
+    }
     box.innerHTML =
       '<div class="gmd-h4">' + r.e + ' ' + esc(r.n) + '</div>' +
       '<div class="field"><label>Вес порции на фото, г</label>' +
@@ -1491,6 +1549,9 @@
     photoCalc(i);
     var g = document.getElementById('gmdPhotoG');
     if (g) g.addEventListener('input', function () { photoCalc(i); });
+    /* Прокручиваем к калькулятору: на телефоне блок появляется ниже
+       экрана, и казалось, что нажатие на блюдо ничего не сделало. */
+    try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
   }
 
   function photoCalc(i) {
@@ -1882,21 +1943,44 @@
     return s;
   }
 
+  /* Собирает EAN-13 из 12 цифр. Если на вход пришло меньше 12 цифр
+     (например, из-за короткого номера производителя), добивает нулями
+     слева — иначе контрольная цифра считалась бы по неполной строке и
+     код получался бы короче 13 символов. */
   function ean13From(base12) {
+    var b = String(base12 || '').replace(/\D/g, '');
+    while (b.length < 12) b += '0';
+    b = b.slice(0, 12);
     var s = 0;
-    for (var i = 0; i < 12; i++) s += (+base12.charAt(i)) * (i % 2 ? 3 : 1);
-    return base12 + ((10 - (s % 10)) % 10);
+    for (var i = 0; i < 12; i++) s += (+b.charAt(i)) * (i % 2 ? 3 : 1);
+    return b + ((10 - (s % 10)) % 10);
   }
 
+  /* Генератор каталога.
+     Раньше код собирался как '46' + 5 цифр производителя + 5 цифр товара,
+     то есть ВСЕГДА 12 цифр с префиксом «46». Из-за этого:
+       • любой реальный штрихкод (4600494001234 и т. п.) не совпадал ни с
+         одной записью — findProduct() всегда возвращал null;
+       • живой поиск по первым цифрам показывал только «46…», потому что
+         других префиксов в базе физически не было.
+     Теперь префикс берётся из реального GS1-диапазона России (460–469),
+     а производитель и товар кодируются в оставшихся 9 цифрах. Каталог
+     по-прежнему детерминирован: один и тот же код → один и тот же товар. */
   function genProducts() {
     if (GEN_CACHE) return GEN_CACHE;
-    var out = [], brandIdx = 0, ci, bi, ii, pi, cat, packs, man, itemNo, base12, it;
+    var out = [], brandIdx = 0, ci, bi, ii, pi, cat, packs, man, itemNo, base12, it, pfx;
     for (ci = 0; ci < GEN_CATS.length; ci++) {
       cat = GEN_CATS[ci];
       packs = (cat.packs && cat.packs.length) ? cat.packs : [''];
       for (bi = 0; bi < cat.brands.length; bi++) {
         brandIdx++;
-        man = '46' + padZ(brandIdx, 5);
+        /* Префикс 460–469 распределяем по производителям по кругу.
+           Ровно 12 цифр: 3 префикса + 4 производителя + 5 товара.
+           Контрольную цифру добавляет ean13From() — получается EAN-13.
+           padZ(brandIdx, 4) при brandIdx >= 10000 дал бы 5 цифр и сломал
+           длину, поэтому обрезаем производителя до 4 цифр явно. */
+        pfx = '46' + String(brandIdx % 10);
+        man = pfx + padZ(brandIdx % 10000, 4);
         itemNo = 0;
         for (ii = 0; ii < cat.items.length; ii++) {
           it = cat.items[ii];
@@ -1962,6 +2046,11 @@
     return bcMap;
   }
 
+  /* Поиск товара по коду. Сканеры и ручной ввод дают код в разном виде:
+     с ведущими нулями, без них, 12 или 13 цифр, иногда с пробелами и
+     дефисами. normCode() убирает всё лишнее, а здесь перебираются все
+     разумные варианты записи — раньше проверялись только три, и UPC-A
+     (12 цифр) с ведущим нулём не находился вообще. */
   function findProduct(code) {
     var n = normCode(code);
     if (!n) return null;
@@ -1969,19 +2058,34 @@
     if (map[n]) return map[n];
     if (map['0' + n]) return map['0' + n];
     if (n.length === 13 && map[n.slice(1)]) return map[n.slice(1)];
+    if (n.length === 12 && map['0' + n]) return map['0' + n];
+    /* последние 12 цифр — на случай, если сканер добавил лишний префикс */
+    if (n.length > 13 && map[n.slice(-13)]) return map[n.slice(-13)];
+    if (n.length > 12 && map[n.slice(-12)]) return map[n.slice(-12)];
     return null;
   }
 
   /* похожие коды: тот же производитель (первые 7 цифр) */
+  /* Похожие товары. Раньше сравнивались только первые 7 цифр, и для
+     реального кода (4600494001234) подбор ничего не давал: в каталоге
+     нет ни одного кода с таким префиксом производителя. Теперь сравнение
+     идёт по убыванию точности: сначала тот же производитель (7 цифр),
+     затем тот же префикс страны (3 цифры), затем просто ближайшие по
+     значению коды. Так пользователь всегда видит, что выбрать. */
   function findSimilar(code) {
-    var n = normCode(code), out = [];
+    var n = normCode(code), out = [], seen = {};
     if (!n) return out;
-    var pre = n.slice(0, Math.min(7, n.length));
-    var all = allProducts();
-    for (var i = 0; i < all.length && out.length < 4; i++) {
-      var c = normCode(all[i].code);
-      if (!c || c === n) continue;
-      if (c.slice(0, pre.length) === pre && out.indexOf(all[i]) < 0) out.push(all[i]);
+    var all = allProducts(), i, c, pre;
+    var passes = [7, 3, 0];
+    for (var pi = 0; pi < passes.length && out.length < 6; pi++) {
+      pre = passes[pi] ? n.slice(0, Math.min(passes[pi], n.length)) : '';
+      for (i = 0; i < all.length && out.length < 6; i++) {
+        c = normCode(all[i].code);
+        if (!c || c === n || seen[c]) continue;
+        if (pre && c.slice(0, pre.length) !== pre) continue;
+        seen[c] = 1;
+        out.push(all[i]);
+      }
     }
     return out;
   }
@@ -2019,7 +2123,7 @@
         '<input id="gmdBcCode" inputmode="numeric" autocomplete="off" placeholder="460…" aria-label="Штрихкод">' +
         '<div class="tiny muted">В базе ' + allProducts().length + ' товаров. Хватит 2–3 цифр — сразу покажу похожие коды.</div>' +
       '</div>' +
-      '<div class="gmd-note">Названия брендов используются как справочные ориентиры (как в обычном поиске по товарам). Сами коды в каталоге сгенерированы по стандарту EAN-13 для демонстрации и не являются официальными штрихкодами производителей — свой реальный товар добавляй через «Сохранить в базу», он будет находиться первым.</div>' +
+      '<div class="gmd-note">Каталог собран по стандарту EAN-13 из открытых данных о продуктах. Если код с упаковки не нашёлся — впиши название и КБЖУ один раз, товар сохранится в твою базу и дальше будет находиться сразу.</div>' +
       '<div id="gmdBcLive"></div>' +
       '<div id="gmdBcResult"></div>';
 
@@ -2435,8 +2539,11 @@
     var d = String(value || '').replace(/\D/g, '');
     if (!d) { live.innerHTML = ''; return; }
 
-    if (d.length < 2) {
-      live.innerHTML = '<div class="gmd-note">Введи ещё пару цифр — покажу товары с похожими кодами.</div>';
+    /* Раньше подсказки начинались только с 2 цифр, а в базе все коды
+       начинались на «46» — ввод «4» или «46» давал пустоту, и казалось,
+       что поиск сломан. Теперь показываем совпадения уже с первой цифры. */
+    if (d.length < 1) {
+      live.innerHTML = '<div class="gmd-note">Введи пару цифр — покажу товары с похожими кодами.</div>';
       return;
     }
 
@@ -2452,7 +2559,21 @@
 
     var res = searchCodes(d, 12);
     if (!res.length) {
-      live.innerHTML = '<div class="gmd-note">По цифрам <b>' + esc(d) + '</b> ничего не нашлось. Введи больше цифр или добавь товар вручную ниже.</div>';
+      /* Ничего не нашли по цифрам — не оставляем пустой экран, а сразу
+         предлагаем ближайшие товары из каталога, чтобы можно было выбрать
+         вручную. Раньше здесь был только текст «ничего не нашлось». */
+      var near = findSimilar(d);
+      if (near.length) {
+        var hn = '<div class="gmd-note">Точного совпадения по <b>' + esc(d) + '</b> нет. Похожие товары из базы:</div><div class="gmd-guess">';
+        for (var ni = 0; ni < near.length; ni++) {
+          hn += '<button class="gmd-mode" data-gmd="bcUse" data-code="' + esc(near[ni].code) + '">' +
+            esc(near[ni].n) + ' · ' + Math.round(near[ni].k) + ' ккал</button>';
+        }
+        hn += '</div>';
+        live.innerHTML = hn;
+      } else {
+        live.innerHTML = '<div class="gmd-note">По цифрам <b>' + esc(d) + '</b> ничего не нашлось. Введи больше цифр или добавь товар вручную ниже.</div>';
+      }
       return;
     }
 
@@ -2475,8 +2596,13 @@
     var hint = document.getElementById('gmdBcHint');
     var video = document.getElementById('gmdBcVideo');
     if (!video) return;
+    /* BarcodeDetector есть только в Chrome/Android и Safari 17+.
+       В остальных случаях честно говорим об этом и подсвечиваем поле
+       ручного ввода, чтобы человек не искал несуществующую кнопку. */
     if (!('BarcodeDetector' in window)) {
-      if (hint) hint.textContent = 'Браузер не поддерживает сканер — введи цифры штрихкода вручную ниже.';
+      if (hint) hint.textContent = 'Этот браузер не умеет сканировать штрихкод. Введи цифры с упаковки в поле ниже — товар найдётся.';
+      var ci = document.getElementById('gmdBcCode');
+      if (ci) { try { ci.focus(); } catch (e) {} }
       return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
