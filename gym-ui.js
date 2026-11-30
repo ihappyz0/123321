@@ -490,7 +490,8 @@
     renderActive();
     renderTodayCard();
     /* Перекидываем в полноэкранный режим активной тренировки:
-       подходы в реальном времени + таймер отдыха. */
+       подходы в реальном времени + таймер отдыха.
+       Окно можно свернуть — тогда снизу появится пилюля «К тренировке». */
     if (GM.activeSession && typeof GM.activeSession.open === 'function') {
       GM.activeSession.open();
     } else {
@@ -562,7 +563,10 @@
       '<div class="kpi-sub" style="margin:4px 0 10px">Подходов: ' + doneSets + '/' + totalSets + ' · Объём: ' + fmt(volume) + ' кг</div>' +
       '<div class="bar" style="height:7px"><i style="width:' + (totalSets ? (doneSets / totalSets * 100) : 0) + '%"></i></div>' +
       '<div class="gm-active-actions">' +
-      '<button class="btn" onclick="GM.ui.finishActive()">✓ Завершить тренировку</button>' +
+      /* Возврат в полноэкранный режим: тренировка продолжает идти,
+         даже если пользователь свернул окно или ушёл в другой раздел. */
+      '<button class="btn" onclick="GM.activeSession.open()">▶ Вернуться к тренировке</button>' +
+      '<button class="btn ghost" onclick="GM.ui.finishActive()">✓ Завершить тренировку</button>' +
       '<button class="btn ghost" onclick="GM.ui.addExerciseToActive()">+ Упражнение</button>' +
       '<button class="btn ghost btn-danger" onclick="GM.ui.cancelActive()">✕ Отменить</button>' +
       '</div></div>';
