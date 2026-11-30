@@ -595,7 +595,8 @@ body.nav-open .nav-overlay{opacity:1}
 .gm-checkin-summary{display:flex;align-items:center;gap:12px;min-width:0}
 .gm-checkin-summary-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
 .gm-checkin-summary-text > b{display:block;font-size:14px;font-weight:800;color:var(--text);line-height:1.3;letter-spacing:-.1px}
-.gm-ci-ico{display:inline-block;margin-right:6px;font-size:15px;line-height:1;vertical-align:-1px}
+.gm-ci-ico{display:inline-block;margin-right:8px;font-size:15px;line-height:1;vertical-align:-1px}
+.gm-ci-title{display:inline-block;vertical-align:middle}
 .gm-checkin-summary-text small{display:block;font-size:12px;color:var(--text-muted);line-height:1.4}
 /* Цифры в сводке — табличные, чтобы не «прыгали» и читались как метрика */
 .gm-checkin-summary-text small b,
@@ -626,6 +627,30 @@ body.nav-open .nav-overlay{opacity:1}
 .gm-sheet-field label{font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px}
 .gm-sheet-field input{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-size:15px}
 .gm-sheet-field input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+
+/* Шкала 1–5 внутри шторки: крупные цифры, равные ячейки, читаемый контраст */
+.gm-sheet .gm-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}
+.gm-sheet .gm-scale button{
+  display:grid;place-items:center;
+  min-width:0;min-height:48px;padding:0;
+  border:1px solid var(--line);border-radius:12px;
+  background:var(--surface-2);color:var(--text);
+  font:inherit;font-size:17px;font-weight:800;line-height:1;
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
+  transition:background .16s,border-color .16s,color .16s,transform .1s;
+}
+.gm-sheet .gm-scale button:hover{border-color:var(--accent);color:var(--accent)}
+.gm-sheet .gm-scale button:active{transform:scale(.95)}
+.gm-sheet .gm-scale button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gm-sheet .gm-scale button.on{
+  border-color:var(--accent);
+  background:var(--accent);
+  color:var(--accent-contrast,#04121f);
+  box-shadow:0 4px 14px rgba(2,132,199,.28);
+}
+html[data-theme="light"] .gm-sheet .gm-scale button{background:#f7fcff;color:#0f2942;border-color:rgba(2,132,199,.22)}
+html[data-theme="light"] .gm-sheet .gm-scale button.on{background:#0284c7;color:#ffffff;border-color:#0284c7}
 @media(min-width:768px){
   .gm-sheet{left:50%;right:auto;transform:translate(-50%,100%);width:min(520px,92vw);border-radius:20px;bottom:24px;border-bottom:1px solid var(--line)}
   .gm-sheet.open{transform:translate(-50%,0)}
@@ -1003,7 +1028,7 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <div class="card gm-checkin-card gm-checkin-collapsed" id="gmCheckinCard">
       <div class="gm-checkin-summary">
         <div class="gm-checkin-summary-text">
-          <b><span class="gm-ci-ico" aria-hidden="true">🌙</span>Ежедневный чек-ин</b>
+          <b><span class="gm-ci-ico" aria-hidden="true">🌙</span><span class="gm-ci-title">Ежедневный чек-ин</span></b>
           <small id="gmCheckinSummary">Сон, энергия, восстановление — <b>10</b> секунд</small>
         </div>
         <button type="button" class="btn sm" id="gmCheckinOpenBtn" onclick="GM.ui.openCheckinSheet()">Заполнить</button>
