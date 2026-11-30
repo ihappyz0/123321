@@ -577,77 +577,114 @@
 .gmas-demo-svg {
   display: block;
   width: 100%;
-  max-width: 220px;
+  max-width: 300px;
   height: auto;
-  max-height: 168px;
+  max-height: 200px;
 }
+
+/* --- Опора: пол, скамья, стойки, коврик, рама блока --- */
 .gmas-demo-floor { fill: var(--surface-3, #e8f4fd); }
-.gmas-demo-head { fill: var(--accent, #0284c7); opacity: .85; }
-.gmas-demo-torso,
-.gmas-demo-leg,
-.gmas-demo-arms path {
-  stroke: var(--accent, #0284c7);
-  stroke-width: 5;
-  stroke-linecap: round;
-  fill: none;
-  opacity: .85;
+.gmas-demo-bench rect {
+  fill: var(--surface-3, #e8f4fd);
+  stroke: var(--border-strong, rgba(2, 132, 199, .28));
+  stroke-width: 1.5;
 }
-.gmas-demo-gear rect,
-.gmas-demo-gear circle {
-  fill: var(--accent-2, #10b981);
-  stroke: var(--accent-2, #10b981);
-  stroke-width: 2;
+.gmas-demo-rack rect {
+  fill: var(--surface-3, #e8f4fd);
+  stroke: var(--border-strong, rgba(2, 132, 199, .28));
+  stroke-width: 1.5;
+}
+.gmas-demo-mat rect {
+  fill: var(--accent-soft, rgba(2, 132, 199, .10));
+  stroke: var(--border-strong, rgba(2, 132, 199, .28));
+  stroke-width: 1.5;
+}
+.gmas-demo-frame rect {
+  fill: var(--surface-3, #e8f4fd);
+  stroke: var(--border-strong, rgba(2, 132, 199, .28));
+  stroke-width: 1.5;
+}
+
+/* --- Тело --- */
+.gmas-demo-head { fill: var(--accent, #0284c7); opacity: .9; }
+.gmas-demo-limb {
+  stroke: var(--accent, #0284c7);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
   opacity: .9;
 }
-.gmas-demo-wheel { fill: none !important; stroke-width: 4 !important; }
+.gmas-demo-arms .gmas-demo-limb { stroke-width: 5; }
+
+/* --- Снаряд --- */
+.gmas-demo-bar rect {
+  fill: var(--accent-2, #10b981);
+  stroke: var(--accent-2, #10b981);
+  stroke-width: 1.5;
+  opacity: .95;
+}
+.gmas-demo-wheel { fill: none; stroke: var(--accent-2, #10b981); stroke-width: 5; }
 .gmas-demo-spoke { stroke: var(--accent-2, #10b981); stroke-width: 3; stroke-linecap: round; fill: none; }
 
-/* Анимации по типу движения */
-.gmas-demo-svg.is-press .gmas-demo-gear,
+/* --- Анимации: снаряд и руки движутся вместе --- */
+.gmas-demo-svg.is-bench .gmas-demo-bar,
+.gmas-demo-svg.is-bench .gmas-demo-arms { animation: gmasBench 2.6s ease-in-out infinite; }
+.gmas-demo-svg.is-press .gmas-demo-bar,
 .gmas-demo-svg.is-press .gmas-demo-arms { animation: gmasPress 2.2s ease-in-out infinite; }
-.gmas-demo-svg.is-pull .gmas-demo-gear,
+.gmas-demo-svg.is-pull .gmas-demo-bar,
 .gmas-demo-svg.is-pull .gmas-demo-arms { animation: gmasPull 2.2s ease-in-out infinite; }
-.gmas-demo-svg.is-squat .gmas-demo-body { animation: gmasSquatBody 2.4s ease-in-out infinite; transform-origin: 60px 96px; }
-.gmas-demo-svg.is-squat .gmas-demo-gear { animation: gmasSquatGear 2.4s ease-in-out infinite; }
-.gmas-demo-svg.is-hinge .gmas-demo-body,
-.gmas-demo-svg.is-hinge .gmas-demo-arms { animation: gmasHinge 2.6s ease-in-out infinite; transform-origin: 60px 68px; }
-.gmas-demo-svg.is-hinge .gmas-demo-gear { animation: gmasHingeGear 2.6s ease-in-out infinite; }
-.gmas-demo-svg.is-curl .gmas-demo-gear { animation: gmasCurl 2s ease-in-out infinite; }
-.gmas-demo-svg.is-core .gmas-demo-body { animation: gmasCore 2.8s ease-in-out infinite; transform-origin: 60px 96px; }
+.gmas-demo-svg.is-pulldown .gmas-demo-bar,
+.gmas-demo-svg.is-pulldown .gmas-demo-arms { animation: gmasPulldown 2.4s ease-in-out infinite; }
+.gmas-demo-svg.is-squat .gmas-demo-body { animation: gmasSquatBody 2.6s ease-in-out infinite; transform-origin: 100px 128px; }
+.gmas-demo-svg.is-squat .gmas-demo-bar { animation: gmasSquatBar 2.6s ease-in-out infinite; }
+.gmas-demo-svg.is-hinge .gmas-demo-body { animation: gmasHingeBody 2.8s ease-in-out infinite; transform-origin: 100px 88px; }
+.gmas-demo-svg.is-hinge .gmas-demo-bar { animation: gmasHingeBar 2.8s ease-in-out infinite; }
+.gmas-demo-svg.is-curl .gmas-demo-bar,
+.gmas-demo-svg.is-curl .gmas-demo-arms { animation: gmasCurl 2s ease-in-out infinite; }
+.gmas-demo-svg.is-core .gmas-demo-body { animation: gmasCore 2.8s ease-in-out infinite; transform-origin: 120px 112px; }
 .gmas-demo-svg.is-cardio .gmas-demo-wheel,
-.gmas-demo-svg.is-cardio .gmas-demo-spoke { animation: gmasSpin 1.6s linear infinite; transform-origin: 60px 60px; }
+.gmas-demo-svg.is-cardio .gmas-demo-spoke { animation: gmasSpin 1.6s linear infinite; transform-origin: 100px 96px; }
 
+@keyframes gmasBench {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-20px); }
+}
 @keyframes gmasPress {
   0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-16px); }
+  50%      { transform: translateY(-22px); }
 }
 @keyframes gmasPull {
   0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(14px); }
+  50%      { transform: translateY(-16px); }
+}
+@keyframes gmasPulldown {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(26px); }
 }
 @keyframes gmasSquatBody {
   0%, 100% { transform: translateY(0) scaleY(1); }
-  50%      { transform: translateY(10px) scaleY(.86); }
+  50%      { transform: translateY(18px) scaleY(.84); }
 }
-@keyframes gmasSquatGear {
+@keyframes gmasSquatBar {
   0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(10px); }
+  50%      { transform: translateY(18px); }
 }
-@keyframes gmasHinge {
+@keyframes gmasHingeBody {
   0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(22deg); }
+  50%      { transform: rotate(26deg); }
 }
-@keyframes gmasHingeGear {
+@keyframes gmasHingeBar {
   0%, 100% { transform: translate(0, 0); }
-  50%      { transform: translate(0, -6px); }
+  50%      { transform: translate(6px, 14px); }
 }
 @keyframes gmasCurl {
   0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-14px); }
+  50%      { transform: translateY(-18px); }
 }
 @keyframes gmasCore {
   0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-4px); }
+  50%      { transform: translateY(-6px); }
 }
 @keyframes gmasSpin {
   from { transform: rotate(0deg); }
@@ -716,6 +753,111 @@
   font-weight: 600;
   color: var(--text-faint, #8aa3bb);
 }
+
+/* --- Блок техники выполнения --- */
+.gmas-tech {
+  border: 1px solid var(--border, rgba(2, 132, 199, .16));
+  border-radius: var(--radius-md, 14px);
+  background: var(--surface, #ffffff);
+  overflow: hidden;
+}
+.gmas-tech-sum {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text, #0f2942);
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gmas-tech-sum::-webkit-details-marker { display: none; }
+.gmas-tech-sum::after {
+  content: '▾';
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-faint, #8aa3bb);
+  transition: transform .18s ease;
+}
+.gmas-tech[open] .gmas-tech-sum::after { transform: rotate(180deg); }
+.gmas-tech-ico { font-size: 14px; line-height: 1; }
+.gmas-tech-eq {
+  margin-left: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft, rgba(2, 132, 199, .10));
+  color: var(--accent, #0284c7);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.gmas-tech-body {
+  padding: 0 12px 12px;
+  border-top: 1px solid var(--border, rgba(2, 132, 199, .16));
+}
+.gmas-tech-desc {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted, #5b7391);
+}
+.gmas-tech-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: gmasTech;
+}
+.gmas-tech-list li {
+  position: relative;
+  counter-increment: gmasTech;
+  padding-left: 26px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text, #0f2942);
+}
+.gmas-tech-list li:last-child { margin-bottom: 0; }
+.gmas-tech-list li::before {
+  content: counter(gmasTech);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-soft, rgba(2, 132, 199, .10));
+  color: var(--accent, #0284c7);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+.gmas-tech-mist {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 10px);
+  background: var(--warn-soft, rgba(245, 158, 11, .10));
+}
+.gmas-tech-mist-lbl {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--warn, #b45309);
+  margin-bottom: 6px;
+}
+.gmas-tech-mist ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text, #0f2942);
+}
+.gmas-tech-mist li { margin-bottom: 4px; }
+.gmas-tech-mist li:last-child { margin-bottom: 0; }
 
 /* --- Заголовок списка подходов --- */
 .gmas-sets-head {
