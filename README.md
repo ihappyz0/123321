@@ -19,17 +19,26 @@
 
 ## Как запустить
 
-1. Откройте файл `index.html` в любом современном браузере.
-1. Установите зависимости: `npm install`
-2. Запустите проект: `npm run dev` (или `npm start`)
-1. Установите зависимости (если есть `requirements.txt`): `pip install -r requirements.txt`
-2. Запустите: `python main.py`
+### Веб-версия (PWA)
+
+1. Откройте файл `index.html` в любом современном браузере — приложение работает без сборки и без сервера.
+2. Для установки как PWA раздайте папку по HTTPS (например, `npx serve .`) и выберите «Добавить на экран Домой».
+
+### Нативная сборка (Capacitor)
+
+```bash
+npm install        # зависимости Capacitor и esbuild
+npm run sync       # сборка www/ + синхронизация с нативными проектами
+npm run android    # открыть Android Studio
+npm run ios        # открыть Xcode
+```
+
+Подробности по мобильной упаковке — в `MOBILE.md`.
 
 ## Структура проекта
 
 - `.app-review-readiness.json`
 - `.gitignore`
-- `1]`
 - `LICENSE`
 - `MOBILE.md`
 - `README.md`
@@ -50,14 +59,12 @@
 - `recovery-map.css`
 - `style.css`
 - `sw.js`
-- `tmp_audit.py`
-- `tmp_audit_a.py`
-- `tmp_audit_b.py`
-- `tmp_audit_deep.py`
-- `tmp_check.py`
-- `tmp_check2.py`
-- `tmp_check3.py`
-- ...и ещё 51 файл(ов)
+- `video-library.js`
+- `scripts/build-web.mjs`
+- `src/recovery-map.jsx`
+- `icons/` — иконки PWA (192, 512, maskable, svg)
+- `resources/` — исходники иконки и сплэша для Capacitor
+- `docs/` — SVG-иллюстрации для README
 
 ## Лицензия
 
