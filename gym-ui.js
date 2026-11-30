@@ -1084,20 +1084,30 @@
     renderActive: renderActive,
     openWorkoutTab: function (tab) {
       GM.switchView('workout');
-      var btn = document.querySelector('#appShell .gm-subtab[data-subtab="' + tab + '"]');
-      if (btn) btn.click();
+      /* БАГ (исправлено): селектор '#appShell .gm-subtab[data-subtab=...]'
+         мог найти кнопку в скрытой панели и «кликнуть» её, не переключив
+         видимую вкладку. Вызываем showSubtab напрямую — он сам находит
+         нужную кнопку в пределах #view-workout и подсвечивает её. */
+      GM.ui.showSubtab(tab);
     },
     showSubtab: function (tab, btn) {
-      var panes = document.querySelectorAll('#appShell .gm-pane');
+      /* БАГ (исправлено): селектор '#appShell .gm-pane' захватывал панели
+         ВСЕХ подвкладок сразу — включая панели вкладки «Прогресс», у которых
+         тоже класс .gm-pane. При переключении подвкладки в «Тренировке»
+         панель «Вес и профиль» (#gmPane-body) получала/теряла .active,
+         из-за чего после возврата на «Прогресс» открывалась не та панель.
+         Ограничиваем область вкладкой «Тренировка». */
+      var root = document.getElementById('view-workout') || document;
+      var panes = root.querySelectorAll('.gm-pane[data-pane]');
       Array.prototype.forEach.call(panes, function (p) {
         p.classList.toggle('active', p.getAttribute('data-pane') === tab);
       });
-      var tabs = document.querySelectorAll('#appShell .gm-subtab');
+      var tabs = root.querySelectorAll('.gm-subtab[data-subtab]');
       Array.prototype.forEach.call(tabs, function (t) {
         t.classList.remove('active');
         t.setAttribute('aria-selected', 'false');
       });
-      var target = btn || document.querySelector('#appShell .gm-subtab[data-subtab="' + tab + '"]');
+      var target = btn || root.querySelector('.gm-subtab[data-subtab="' + tab + '"]');
       if (target) {
         target.classList.add('active');
         target.setAttribute('aria-selected', 'true');
