@@ -321,9 +321,10 @@
     GM.ui._checkinDraft = draft;
 
     var scaleHtml = function (name, val) {
-      var h = '<div class="gm-scale">';
+      var h = '<div class="gm-scale" role="radiogroup" aria-label="Оценка 1–5">';
       for (var i = 1; i <= 5; i++) {
-        h += '<button type="button" data-scale="' + name + '" data-val="' + i + '" class="' + (val === i ? 'on' : '') + '">' + i + '</button>';
+        h += '<button type="button" role="radio" aria-checked="' + (val === i ? 'true' : 'false') +
+          '" data-scale="' + name + '" data-val="' + i + '" class="' + (val === i ? 'on' : '') + '">' + i + '</button>';
       }
       return h + '</div>';
     };
@@ -350,7 +351,9 @@
             var val = parseInt(btn.getAttribute('data-val'), 10);
             draft[name] = val;
             panel.querySelectorAll('[data-scale="' + name + '"]').forEach(function (b) {
-              b.classList.toggle('on', parseInt(b.getAttribute('data-val'), 10) === val);
+              var isOn = parseInt(b.getAttribute('data-val'), 10) === val;
+              b.classList.toggle('on', isOn);
+              b.setAttribute('aria-checked', isOn ? 'true' : 'false');
             });
           });
         });
