@@ -2358,9 +2358,11 @@ html[data-theme="light"] #appShell .gm-subtab.active {
   }
 }
 
-/* Тёмная системная тема — мягкий ночной вариант «MedTech» */
+/* Тёмная системная тема — мягкий ночной вариант «MedTech».
+   ВАЖНО: применяется только когда пользователь НЕ выбрал светлую тему явно.
+   Иначе `prefers-color-scheme: dark` перебивал бы data-theme="light". */
 @media (prefers-color-scheme: dark) {
-  #appShell {
+  html:not([data-theme="light"]) #appShell {
     --bg: #071a26;
     --bg-2: #0a2231;
     --surface: #0d2b3d;
@@ -2387,176 +2389,176 @@ html[data-theme="light"] #appShell .gm-subtab.active {
       var(--bg);
   }
 
-  #appShell .topbar {
+  html:not([data-theme="light"]) #appShell .topbar {
     background: rgba(7, 26, 38, 0.82);
     border-bottom-color: var(--line);
   }
 
-  #appShell .tabs {
+  html:not([data-theme="light"]) #appShell .tabs {
     background: rgba(7, 26, 38, 0.7);
   }
 
-  #appShell .tab-bar {
+  html:not([data-theme="light"]) #appShell .tab-bar {
     background: rgba(7, 26, 38, 0.9) !important;
   }
 
-  #appShell .chip,
-  #appShell .btn,
-  #appShell .gchip,
-  #appShell .timer-preset,
-  #appShell .gm-rest-bar .rb-btn,
-  #appShell .ex-s-item,
-  #appShell .rec-item,
-  #appShell .cal-cell,
-  #appShell .vcard,
-  #appShell input,
-  #appShell select,
-  #appShell textarea,
-  #appShell .mobile-more-menu,
-  #appShell .modal-box,
-  .gm-privacy-box,
-  .gm-privacy-close,
-  .gm-privacy-link {
+  html:not([data-theme="light"]) #appShell .chip,
+  html:not([data-theme="light"]) #appShell .btn,
+  html:not([data-theme="light"]) #appShell .gchip,
+  html:not([data-theme="light"]) #appShell .timer-preset,
+  html:not([data-theme="light"]) #appShell .gm-rest-bar .rb-btn,
+  html:not([data-theme="light"]) #appShell .ex-s-item,
+  html:not([data-theme="light"]) #appShell .rec-item,
+  html:not([data-theme="light"]) #appShell .cal-cell,
+  html:not([data-theme="light"]) #appShell .vcard,
+  html:not([data-theme="light"]) #appShell input,
+  html:not([data-theme="light"]) #appShell select,
+  html:not([data-theme="light"]) #appShell textarea,
+  html:not([data-theme="light"]) #appShell .mobile-more-menu,
+  html:not([data-theme="light"]) #appShell .modal-box,
+  html:not([data-theme="light"]) .gm-privacy-box,
+  html:not([data-theme="light"]) .gm-privacy-close,
+  html:not([data-theme="light"]) .gm-privacy-link {
     background: var(--surface);
     color: var(--text);
     border-color: var(--line);
   }
 
-  #appShell .btn.ghost {
+  html:not([data-theme="light"]) #appShell .btn.ghost {
     background: transparent;
   }
 
-  #appShell .btn.primary,
-  #appShell .btn.teal,
-  #appShell .gchip.on,
-  #appShell .gm-subtab.active,
-  #appShell .tab.active,
-  #appShell .chip.grad {
+  html:not([data-theme="light"]) #appShell .btn.primary,
+  html:not([data-theme="light"]) #appShell .btn.teal,
+  html:not([data-theme="light"]) #appShell .gchip.on,
+  html:not([data-theme="light"]) #appShell .gm-subtab.active,
+  html:not([data-theme="light"]) #appShell .tab.active,
+  html:not([data-theme="light"]) #appShell .chip.grad {
     color: #fff;
   }
 
-  #appShell .score-ring {
+  html:not([data-theme="light"]) #appShell .score-ring {
     background:
       radial-gradient(closest-side, var(--surface) 76%, transparent 77% 100%),
       conic-gradient(from -90deg, #38bdf8 0%, #34d399 var(--p, 0%), rgba(125, 211, 252, 0.14) var(--p, 0%) 100%);
   }
 
-  #appShell .food-ring {
+  html:not([data-theme="light"]) #appShell .food-ring {
     background:
       radial-gradient(closest-side, var(--surface) 74%, transparent 75% 100%),
       conic-gradient(from -90deg, #38bdf8 0deg, #34d399 var(--p, 0deg), rgba(125, 211, 252, 0.14) var(--p, 0deg) 360deg);
   }
 
-  #appShell .chart,
-  #appShell .rec-body {
+  html:not([data-theme="light"]) #appShell .chart,
+  html:not([data-theme="light"]) #appShell .rec-body {
     background: linear-gradient(180deg, rgba(13, 43, 61, 0.9), rgba(10, 34, 49, 0.7));
   }
 
-  #appShell .food-legend > *,
-  #appShell .plan-ring-rows .row,
-  #appShell .advice,
-  #appShell .empty,
-  #appShell .upload {
+  html:not([data-theme="light"]) #appShell .food-legend > *,
+  html:not([data-theme="light"]) #appShell .plan-ring-rows .row,
+  html:not([data-theme="light"]) #appShell .advice,
+  html:not([data-theme="light"]) #appShell .empty,
+  html:not([data-theme="light"]) #appShell .upload {
     background: rgba(13, 43, 61, 0.72);
     border-color: var(--line);
   }
 
-  #appShell .gm-today-card {
+  html:not([data-theme="light"]) #appShell .gm-today-card {
     background:
       radial-gradient(600px 240px at 100% 0%, rgba(16, 185, 129, 0.14), transparent 62%),
       linear-gradient(150deg, #0d2b3d, #0a2231);
   }
 
-  #appShell .gm-checkin-card {
+  html:not([data-theme="light"]) #appShell .gm-checkin-card {
     background: linear-gradient(150deg, rgba(16, 185, 129, 0.1), rgba(13, 43, 61, 0.95));
   }
 
-  #appShell .muscle-map .body-base {
+  html:not([data-theme="light"]) #appShell .muscle-map .body-base {
     fill: #123a4f;
     stroke: #2a5f7d;
   }
 
-  #appShell .muscle-map .body-part {
+  html:not([data-theme="light"]) #appShell .muscle-map .body-part {
     fill: #1c4a63;
     stroke: #0a2231;
   }
 
-  #appShell .muscle-map .body-part.st-new {
+  html:not([data-theme="light"]) #appShell .muscle-map .body-part.st-new {
     fill: #1c4a63;
     stroke: #0a2231;
   }
 
-  #appShell .muscle-map .label {
+  html:not([data-theme="light"]) #appShell .muscle-map .label {
     fill: #6f95ab;
   }
 
-  #appShell .rec-tooltip {
+  html:not([data-theme="light"]) #appShell .rec-tooltip {
     background: rgba(13, 43, 61, 0.98);
     color: var(--text);
   }
 
-  #appShell .toast {
+  html:not([data-theme="light"]) #appShell .toast {
     background: rgba(230, 245, 255, 0.96);
     color: #071a26;
   }
 
-  #appShell .modal,
-  .gm-privacy-modal {
+  html:not([data-theme="light"]) #appShell .modal,
+  html:not([data-theme="light"]) .gm-privacy-modal {
     background: rgba(2, 12, 18, 0.66);
   }
 
-  #appShell .modal-box,
-  .gm-privacy-box {
+  html:not([data-theme="light"]) #appShell .modal-box,
+  html:not([data-theme="light"]) .gm-privacy-box {
     background: rgba(13, 43, 61, 0.98);
   }
 
-  #appShell .gm-rest-bar {
+  html:not([data-theme="light"]) #appShell .gm-rest-bar {
     background: rgba(13, 43, 61, 0.96);
   }
 
-  #appShell .gm-rest-bar .rb-time {
+  html:not([data-theme="light"]) #appShell .gm-rest-bar .rb-time {
     color: #7dd3fc;
   }
 
-  #appShell .ex-suggest {
+  html:not([data-theme="light"]) #appShell .ex-suggest {
     background: var(--surface);
   }
 
-  #appShell .cal-cell.done {
+  html:not([data-theme="light"]) #appShell .cal-cell.done {
     background: rgba(16, 185, 129, 0.16);
     color: #6ee7b7;
   }
 
-  #appShell .cal-cell.planned {
+  html:not([data-theme="light"]) #appShell .cal-cell.planned {
     background: rgba(99, 102, 241, 0.18);
     color: #c7d2fe;
   }
 
-  #appShell .cal-cell.today {
+  html:not([data-theme="light"]) #appShell .cal-cell.today {
     color: #7dd3fc;
   }
 
-  #appShell .ach.unlocked {
+  html:not([data-theme="light"]) #appShell .ach.unlocked {
     background: linear-gradient(150deg, rgba(16, 185, 129, 0.16), rgba(13, 43, 61, 0.95));
   }
 
-  #appShell .report-good {
+  html:not([data-theme="light"]) #appShell .report-good {
     background: rgba(16, 185, 129, 0.14);
   }
 
-  #appShell .report-issue {
+  html:not([data-theme="light"]) #appShell .report-issue {
     background: rgba(245, 158, 11, 0.14);
   }
 
-  #appShell .advice-list,
-  #appShell .steps,
-  .gm-privacy-box p,
-  .gm-privacy-box li {
+  html:not([data-theme="light"]) #appShell .advice-list,
+  html:not([data-theme="light"]) #appShell .steps,
+  html:not([data-theme="light"]) .gm-privacy-box p,
+  html:not([data-theme="light"]) .gm-privacy-box li {
     color: var(--text-2);
   }
 
-  #appShell main.wrap::-webkit-scrollbar-thumb,
-  #appShell .list::-webkit-scrollbar-thumb {
+  html:not([data-theme="light"]) #appShell main.wrap::-webkit-scrollbar-thumb,
+  html:not([data-theme="light"]) #appShell .list::-webkit-scrollbar-thumb {
     background: rgba(125, 211, 252, 0.28);
   }
 }
