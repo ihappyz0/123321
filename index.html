@@ -84,6 +84,52 @@
   #appShell .exf{grid-template-columns:minmax(0,1fr) repeat(3,minmax(42px,.55fr)) 32px;gap:4px}
 }
 </style>
+<!-- Нативная ценность (Apple 4.2): приложение должно ощущаться нативным,
+     а не страницей в браузере. Здесь — только то, что не влезает в CSS-файлы:
+     блокировка браузерных жестов (pull-to-refresh, double-tap zoom, long-press
+     меню), отключение выделения текста на элементах управления и запрет
+     контекстного меню на кнопках. Контент (текст политики, дневник) остаётся
+     выделяемым — это не ломает доступность. -->
+<style id="gymmind-native-feel">
+/* 1. Убираем «резинку» и обновление страницы свайпом вниз — в нативном
+      приложении такого жеста нет, а случайный свайп сбрасывал ввод. */
+html, body { overscroll-behavior-y: contain; overscroll-behavior-x: none; }
+/* 2. Double-tap zoom отключён через touch-action на интерактивных элементах:
+      нативное приложение не масштабируется двойным тапом. */
+#appShell button, #appShell .tab, #appShell .fab, #appShell .chip,
+#appShell .gm-switch, #appShell .theme-opt, #appShell [role="button"],
+#appShell .plan-more, #appShell .seg button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 3. Долгое нажатие на кнопке не должно открывать меню «Скопировать ссылку»
+      и не должно выделять подпись — ведёт себя как нативная кнопка. */
+#appShell button, #appShell .tab, #appShell .fab, #appShell .chip,
+#appShell .gm-switch, #appShell .theme-opt, #appShell [role="button"] {
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+/* 4. Поля ввода: без внутренней тени iOS и без автозума при фокусе
+      (шрифт >= 16px уже задан в mobile-ui.css, здесь страховка). */
+#appShell input, #appShell textarea, #appShell select { -webkit-appearance: none; appearance: none; }
+@media (max-width: 820px) {
+  #appShell input:not([type="checkbox"]):not([type="radio"]),
+  #appShell textarea, #appShell select { font-size: 16px; }
+}
+/* 5. Плавная прокрутка контента как в UIScrollView. */
+#appShell main.wrap { -webkit-overflow-scrolling: touch; }
+/* 6. Скрываем полосы прокрутки — нативная прокрутка их не показывает. */
+#appShell main.wrap::-webkit-scrollbar { width: 0; height: 0; }
+/* 7. prefers-reduced-motion: гасим все анимации переходов между экранами. */
+@media (prefers-reduced-motion: reduce) {
+  #appShell *, #appShell *::before, #appShell *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
 <title>GymMind — ИИ-тренер и дневник зала</title>
 <script>
@@ -107,6 +153,27 @@
     window.addEventListener('DOMContentLoaded', function () { offlineBadge(true); });
   }
 
+  /* Нативная ценность (Apple 4.2): контекстное меню по долгому нажатию на
+     кнопках — браузерное поведение, которого в нативном приложении нет.
+     Блокируем только на интерактивных элементах: текст дневника и политики
+     остаётся выделяемым и копируемым. */
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('#appShell button, #appShell .tab, #appShell .fab, #appShell .chip, #appShell [role="button"]')) {
+      e.preventDefault();
+    }
+  });
+  /* Двойной тап по кнопке не должен масштабировать страницу (iOS Safari
+     игнорирует touch-action в некоторых сборках — страхуемся вручную). */
+  var lastTap = 0;
+  document.addEventListener('touchend', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !t.closest('#appShell button, #appShell .tab, #appShell .fab')) return;
+    var now = Date.now();
+    if (now - lastTap < 320) e.preventDefault();
+    lastTap = now;
+  }, { passive: false });
+
   /* Политика конфиденциальности: открытие/закрытие модалки. */
   window.gmOpenPrivacy = function () {
     var m = document.getElementById('gmPrivacyModal');
@@ -124,16 +191,37 @@
     m.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   };
+  /* Условия использования: та же механика, отдельная модалка. */
+  window.gmOpenTerms = function () {
+    var m = document.getElementById('gmTermsModal');
+    if (!m) return;
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    var c = document.getElementById('gmTermsClose');
+    if (c) c.focus();
+  };
+  window.gmCloseTerms = function () {
+    var m = document.getElementById('gmTermsModal');
+    if (!m) return;
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('[data-gm-privacy]')) { e.preventDefault(); window.gmOpenPrivacy(); return; }
+    if (t.closest('[data-gm-privacy]')) { e.preventDefault(); window.gmCloseTerms(); window.gmOpenPrivacy(); return; }
+    if (t.closest('[data-gm-terms]')) { e.preventDefault(); window.gmOpenTerms(); return; }
     if (t.closest('#gmPrivacyClose')) { e.preventDefault(); window.gmClosePrivacy(); return; }
+    if (t.closest('#gmTermsClose')) { e.preventDefault(); window.gmCloseTerms(); return; }
     var modal = document.getElementById('gmPrivacyModal');
     if (modal && modal.classList.contains('open') && t === modal) window.gmClosePrivacy();
+    var tmodal = document.getElementById('gmTermsModal');
+    if (tmodal && tmodal.classList.contains('open') && t === tmodal) window.gmCloseTerms();
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') window.gmClosePrivacy();
+    if (e.key === 'Escape') { window.gmClosePrivacy(); window.gmCloseTerms(); }
   });
 
   if (!('serviceWorker' in navigator)) return;
@@ -1229,14 +1317,60 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <p>Ни имя, ни вес, ни дневник питания, ни история тренировок не передаются. Перед первым запросом приложение показывает отдельное окно с названием провайдера и адресом; без вашего согласия запросы не выполняются. Согласие отзывается в любой момент: <strong>Питание → Добавить → Штрихкод → Отключить</strong>. После отзыва приложение продолжает работать полностью офлайн.</p>
     <p>Политика провайдера: <a href="https://world.openfoodfacts.org/privacy" target="_blank" rel="noopener noreferrer">world.openfoodfacts.org/privacy</a></p>
 
-    <h3>5. Разрешения</h3>    <p>Приложение запрашивает доступ к камере только для съёмки видео техники и к уведомлениям только для напоминаний о тренировках. Оба разрешения необязательны и отключаются в настройках iOS.</p>    <h3>6. Удаление данных</h3>
+    <h3>5. Разрешения</h3>
+    <p>Приложение запрашивает доступ к камере только для съёмки видео техники и к уведомлениям только для напоминаний о тренировках. Оба разрешения необязательны и отключаются в настройках iOS.</p>
+
+    <h3>6. Удаление данных</h3>
     <p>Вы можете удалить все данные в любой момент: <strong>Настройки → Данные → Удалить все данные</strong>. Удаление происходит мгновенно и необратимо, без отправки запроса на сервер.</p>
 
-    <h3>7. Дети</h3>
+    <h3>7. Покупки и подписки</h3>
+    <p>Приложение не содержит платных подписок и встроенных покупок. Все функции доступны без оплаты и без регистрации. Если в будущих версиях появится подписка, она будет оформляться <strong>только через официальный биллинг магазина</strong> (App Store / Google Play), а на экране оплаты до подтверждения будут показаны: цена, период автопродления, условия отмены, кнопка «Восстановить покупки» и ссылки на настоящие Условия и Политику.</p>
+
+    <h3>8. Дети</h3>
     <p>Приложение не предназначено для детей младше 13 лет и не собирает данные о них осознанно.</p>
 
-    <h3>8. Контакты</h3>
+    <h3>9. Контакты</h3>
     <p>По вопросам приватности: <strong>privacy@gymmind.app</strong></p>
+  </div>
+</div>
+
+<!-- Условия использования (Apple 3.1.2 / 5.1.1): доступны из приложения -->
+<div class="gm-privacy-modal" id="gmTermsModal" role="dialog" aria-modal="true" aria-labelledby="gmTermsTitle" aria-hidden="true">
+  <div class="gm-privacy-box" role="document">
+    <button class="gm-privacy-close" id="gmTermsClose" type="button" aria-label="Закрыть условия использования">✕</button>
+    <h2 id="gmTermsTitle">📄 Условия использования</h2>
+    <p><strong>Обновлено:</strong> 30 ноября 2026 г. Используя GymMind, вы соглашаетесь с условиями ниже.</p>
+
+    <h3>1. Назначение приложения</h3>
+    <p>GymMind — дневник тренировок и питания с элементами расчёта. Приложение носит <strong>информационный характер</strong> и не является медицинским изделием, средством диагностики или заменой консультации врача, диетолога или тренера.</p>
+
+    <h3>2. Здоровье и безопасность</h3>
+    <p>Расчёты калорий, БЖУ, норм воды и тренировочных объёмов основаны на общепринятых формулах и ваших собственных данных. Перед началом программы тренировок или диеты проконсультируйтесь со специалистом. При боли, травме или ухудшении самочувствия прекратите занятия.</p>
+
+    <h3>3. Ваши данные</h3>
+    <p>Все записи хранятся локально на устройстве. Вы отвечаете за сохранность резервных копий (Настройки → Данные → Экспорт JSON). При удалении приложения или очистке данных браузера записи не восстанавливаются.</p>
+
+    <h3>4. Покупки и подписки</h3>
+    <p>Текущая версия приложения <strong>не содержит платных функций, подписок и встроенных покупок</strong>. Если платные функции появятся:</p>
+    <ul>
+      <li>оплата проходит только через официальный биллинг магазина (App Store / Google Play);</li>
+      <li>до подтверждения покупки показываются цена, период автопродления и условия отмены;</li>
+      <li>подписка продлевается автоматически, если не отключить автопродление не позднее чем за 24 часа до конца периода;</li>
+      <li>отмена и управление подпиской — в настройках вашего аккаунта магазина;</li>
+      <li>кнопка «Восстановить покупки» доступна на экране оплаты.</li>
+    </ul>
+
+    <h3>5. Внешние сервисы</h3>
+    <p>Две функции по вашему отдельному согласию обращаются к открытой базе Open Food Facts: поиск по штрихкоду и распознавание блюда по фото. Подробности — в <a href="#" data-gm-privacy>Политике конфиденциальности</a>, раздел 4.1.</p>
+
+    <h3>6. Ограничение ответственности</h3>
+    <p>Приложение предоставляется «как есть». Мы не гарантируем точность данных о продуктах из внешних источников и не несём ответственности за решения, принятые на основе расчётов приложения.</p>
+
+    <h3>7. Изменения условий</h3>
+    <p>Условия могут обновляться вместе с версией приложения. Актуальная редакция всегда доступна на этом экране.</p>
+
+    <h3>8. Контакты</h3>
+    <p>По вопросам условий: <strong>support@gymmind.app</strong></p>
   </div>
 </div>
 
