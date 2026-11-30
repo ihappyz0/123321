@@ -1,0 +1,915 @@
+/* ==========================================================================
+   GymMind · design-system.css
+   Единая дизайн-система: токены, темы, адаптив, новые компоненты
+   (пилюля отдыха, action-sheet, FAB, GitHub-раздел).
+
+   Подключается ПОСЛЕДНИМ, чтобы переопределять style.css / mobile-ui.css.
+   Все цвета — только через переменные. Хардкод запрещён.
+   ========================================================================== */
+
+/* ---------- 1. Токены: светлая тема (по умолчанию) ---------- */
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+
+  /* Поверхности */
+  --bg: #f0f9ff;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f7fcff;
+  --surface-3: #e8f4fd;
+  --border: rgba(2, 132, 199, 0.16);
+  --border-strong: rgba(2, 132, 199, 0.28);
+
+  /* Текст */
+  --text: #0f2942;
+  --text-muted: #5b7391;
+  --text-faint: #8aa3bb;
+
+  /* Акценты */
+  --accent: #0284c7;
+  --accent-2: #10b981;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(2, 132, 199, 0.10);
+  --accent-soft-2: rgba(16, 185, 129, 0.12);
+
+  /* Семантика */
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.10);
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.12);
+  --warning: #d97706;
+  --warning-soft: rgba(217, 119, 6, 0.12);
+
+  /* Тени и радиусы */
+  --shadow-sm: 0 1px 2px rgba(15, 41, 66, 0.06);
+  --shadow: 0 4px 16px rgba(15, 41, 66, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 41, 66, 0.14);
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Шкала отступов */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+
+  /* Типографика */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-size-base: 15px;
+  --line-height: 1.45;
+
+  /* Навигация */
+  --nav-h: 64px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* ---------- 2. Тёмная тема ---------- */
+html[data-theme="dark"],
+html[data-theme="midnight"] {
+  color-scheme: dark;
+
+  --bg: #0b0d10;
+  --bg-elev: #121418;
+  --surface: #181b20;
+  --surface-2: #1e2228;
+  --surface-3: #252a31;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  --text: #e6e8eb;
+  --text-muted: #9aa0a6;
+  --text-faint: #6b7280;
+
+  --accent: #38bdf8;
+  --accent-2: #34d399;
+  --accent-contrast: #06121a;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-soft-2: rgba(52, 211, 153, 0.14);
+
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+/* OLED — чистый чёрный */
+html[data-theme="oled"] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --bg-elev: #0a0a0b;
+  --surface: #101012;
+  --surface-2: #16161a;
+  --surface-3: #1d1d22;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --text: #e8eaed;
+  --text-muted: #9aa0a6;
+  --text-faint: #6b7280;
+
+  --accent: #38bdf8;
+  --accent-2: #34d399;
+  --accent-contrast: #000000;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-soft-2: rgba(52, 211, 153, 0.14);
+
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --success: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.7);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.85);
+}
+
+/* ---------- 3. База и защита от горизонтального скролла ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Все flex/grid-дети не должны раздувать контейнер */
+#appShell,
+#appShell * {
+  min-width: 0;
+}
+
+#appShell img,
+#appShell svg,
+#appShell video,
+#appShell canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Тач-цели: минимум 44×44 (Apple HIG) */
+#appShell button,
+#appShell [role="button"],
+#appShell .tab,
+#appShell .tb-btn,
+#appShell .chip,
+#appShell a.btn {
+  min-height: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Видимый фокус для клавиатуры */
+#appShell :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- 4. Заголовки через clamp ---------- */
+#appShell h1,
+#appShell .page-heading h1 {
+  font-size: clamp(1.35rem, 4.2vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+#appShell h2,
+#appShell .page-heading h2 {
+  font-size: clamp(1.15rem, 3.4vw, 1.6rem);
+  line-height: 1.25;
+}
+
+#appShell h3 {
+  font-size: clamp(1rem, 2.6vw, 1.2rem);
+  line-height: 1.3;
+}
+
+#appShell p,
+#appShell li,
+#appShell .kpi-sub,
+#appShell small {
+  font-size: max(13px, 0.875rem);
+}
+
+/* ---------- 5. Контейнер и сетки ---------- */
+#appShell main,
+#appShell .view {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-left: max(var(--space-4), var(--safe-left));
+  padding-right: max(var(--space-4), var(--safe-right));
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + var(--space-6));
+  box-sizing: border-box;
+}
+
+/* Карточки: не вылезают за экран */
+#appShell .card,
+#appShell .template-card,
+#appShell .ex-s-item,
+#appShell .quick-action,
+#appShell .bento > * {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ПК: сетка карточек */
+@media (min-width: 768px) {
+  #appShell .bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  #appShell .gh-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  #appShell .bento {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 6. Нижняя панель + FAB ---------- */
+/* --nav-h публикуется из bottom-nav.js по фактической высоте панели,
+   поэтому пилюля отдыха и отступы всегда точные. */
+#appShell .tab-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 72px repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 0;
+  padding-bottom: calc(var(--space-1) + var(--safe-bottom));
+  padding-left: max(var(--space-1), var(--safe-left));
+  padding-right: max(var(--space-1), var(--safe-right));
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+  z-index: 60;
+}
+
+/* Слот под FAB — держит место, чтобы табы не съезжали */
+#appShell .tb-fab-slot {
+  display: block;
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+}
+
+#appShell .tb-more-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+#appShell .tab-bar.has-fab {
+  padding-right: max(var(--space-2), var(--safe-right));
+}
+
+#appShell .tb-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.1;
+  border-radius: var(--radius-sm);
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+#appShell .tb-btn .tb-ico {
+  font-size: 20px;
+  line-height: 1;
+}
+
+#appShell .tb-btn .tb-lbl {
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+#appShell .tb-btn.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+#appShell .tb-btn:active {
+  transform: scale(0.94);
+}
+
+/* FAB — в центральной ячейке сетки, приподнят над панелью */
+#appShell .nav-fab {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--space-3) + var(--safe-bottom));
+  transform: translateX(-50%);
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-contrast);
+  box-shadow: var(--shadow-lg);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 61;
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.16s ease;
+}
+
+#appShell .nav-fab .nav-fab-ico {
+  font-size: 28px;
+  font-weight: 300;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+#appShell .nav-fab:active {
+  transform: translateX(-50%) scale(0.92);
+}
+
+#appShell .nav-fab[aria-expanded="true"] .nav-fab-ico {
+  transform: rotate(45deg);
+}
+
+/* На узких экранах подписи табов скрываем, оставляем иконки */
+@media (max-width: 359px) {
+  #appShell .tb-btn .tb-lbl {
+    display: none;
+  }
+  #appShell .tb-btn {
+    min-width: 44px;
+  }
+}
+
+/* ---------- 7. Action-sheet ---------- */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  padding: 0;
+}
+
+.sheet-backdrop.is-open {
+  opacity: 1;
+}
+
+.sheet-panel {
+  width: 100%;
+  max-width: 520px;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: var(--space-2) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
+  box-shadow: var(--shadow-lg);
+  transform: translateY(100%);
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.sheet-backdrop.is-open .sheet-panel {
+  transform: translateY(0);
+}
+
+.sheet-grab {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  margin: var(--space-2) auto var(--space-3);
+}
+
+.sheet-title {
+  margin: 0 0 var(--space-3);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.sheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sheet-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.sheet-item:hover,
+.sheet-item:focus-visible {
+  background: var(--surface-2);
+}
+
+.sheet-item:active {
+  background: var(--surface-3);
+}
+
+.sheet-ico {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.sheet-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sheet-text b {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.sheet-text small {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.sheet-chev {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-size: 20px;
+}
+
+.sheet-cancel {
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sheet-cancel:active {
+  background: var(--surface-3);
+}
+
+body.sheet-locked {
+  overflow: hidden;
+}
+
+/* ---------- 8. Пилюля таймера отдыха ---------- */
+.rest-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-h) + var(--safe-bottom) + var(--space-3));
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  max-width: min(94vw, 420px);
+  background: var(--bg-elev);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-lg);
+  box-sizing: border-box;
+  animation: restPillIn 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes restPillIn {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.rest-pill.is-done {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.rest-pill-ring {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.rest-pill-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 44px;
+  height: 44px;
+  transform: rotate(-90deg);
+}
+
+.rest-pill-ring .rp-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 3;
+}
+
+.rest-pill-ring .rp-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+}
+
+.rest-pill.is-done .rp-fill {
+  stroke: var(--success);
+}
+
+.rest-pill-time {
+  position: relative;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.rest-pill-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.rest-pill-label {
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.rest-pill-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.rest-pill-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 0 0 auto;
+}
+
+.rest-pill-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.1s ease;
+}
+
+.rest-pill-btn:active {
+  transform: scale(0.94);
+  background: var(--surface-3);
+}
+
+.rest-pill-btn.skip {
+  color: var(--danger);
+  border-color: var(--danger-soft);
+  background: var(--danger-soft);
+}
+
+/* ---------- 9. GitHub / «О проекте» ---------- */
+.gh-head {
+  margin-bottom: var(--space-4);
+}
+
+.gh-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.gh-title-row h3 {
+  margin: 0;
+  font-size: clamp(1.05rem, 3vw, 1.35rem);
+  color: var(--text);
+}
+
+.gh-ver {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.gh-tagline {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.gh-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.gh-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 72px;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.1s ease;
+}
+
+.gh-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.gh-card:active {
+  transform: scale(0.99);
+}
+
+.gh-ico {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+
+.gh-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gh-body b {
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.gh-body small {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.gh-status {
+  flex: 0 0 auto;
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft-2);
+  color: var(--success);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Скелетон */
+.gh-skel {
+  cursor: default;
+  pointer-events: none;
+}
+
+.gh-skel-ico {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  animation: ghPulse 1.2s ease-in-out infinite;
+}
+
+.gh-skel-lines {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.gh-skel-lines span {
+  display: block;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  animation: ghPulse 1.2s ease-in-out infinite;
+}
+
+.gh-skel-lines span:first-child { width: 55%; }
+.gh-skel-lines span:last-child  { width: 80%; }
+
+@keyframes ghPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+/* Пустое / ошибочное состояние */
+.gh-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-7) var(--space-4);
+  text-align: center;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.gh-empty-ico {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.gh-empty b {
+  font-size: 0.95rem;
+}
+
+.gh-empty p {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.gh-error {
+  border-color: var(--danger-soft);
+  background: var(--danger-soft);
+}
+
+/* ---------- 10. Переключатель темы в шапке ---------- */
+#appShell .theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.1s ease;
+}
+
+#appShell .theme-toggle:active {
+  transform: scale(0.92);
+}
+
+/* ---------- 11. Landscape на телефоне ---------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  #appShell .tab-bar {
+    padding-bottom: var(--space-1);
+  }
+  #appShell .nav-fab {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    bottom: var(--space-2);
+  }
+  #appShell .rest-pill {
+    bottom: calc(var(--nav-h) + var(--space-2));
+  }
+  #appShell .sheet-panel {
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+}
+
+/* ---------- 12. prefers-reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #appShell .nav-fab,
+  #appShell .nav-fab .nav-fab-ico,
+  .sheet-backdrop,
+  .sheet-panel,
+  .rest-pill,
+  .gh-card,
+  .rest-pill-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+  .gh-skel-ico,
+  .gh-skel-lines span {
+    animation: none !important;
+  }
+  #appShell .nav-fab:active {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- 13. Печать (на случай экспорта) ---------- */
+@media print {
+  #appShell .tab-bar,
+  #appShell .nav-fab,
+  .rest-pill,
+  .sheet-backdrop {
+    display: none !important;
+  }
+}
