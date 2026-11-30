@@ -796,17 +796,18 @@ html:not([data-theme="light"]) .plan-water-line{--water-grad:linear-gradient(90d
 .plan-chip:active{transform:scale(.96)}
 .plan-chip.ghost{background:transparent;color:var(--text-muted)}
 .plan-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-/* Главная кнопка «Записать еду» — под быстрыми кнопками воды.
-   Заливка акцентом, чтобы действие читалось как основное в карточке. */
-.plan-add-food{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;min-height:56px;padding:10px 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#0284c7,#10b981);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(2,132,199,.28);transition:transform .12s,box-shadow .18s,filter .18s}
-.plan-add-food:hover{filter:brightness(1.06);box-shadow:0 8px 22px rgba(2,132,199,.34)}
-.plan-add-food:active{transform:scale(.985)}
-.plan-add-food:focus-visible{outline:2px solid #0284c7;outline-offset:3px}
-.plan-add-food .paf-ico{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.2);font-size:17px;line-height:1}
+/* Кнопка «Записать еду» — под быстрыми кнопками воды.
+   Нейтральная белая кнопка с тонкой рамкой: акцент только в иконке,
+   без цветных заливок, градиентов и теней. */
+.plan-add-food{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;min-height:54px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:none;transition:background .16s,border-color .16s,transform .12s}
+.plan-add-food:hover{background:#f7fbfe;border-color:#c9dbe6}
+.plan-add-food:active{transform:scale(.99);background:#f1f7fb}
+.plan-add-food:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.plan-add-food .paf-ico{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#f0f9ff;border:1px solid #dbeaf3;font-size:16px;line-height:1}
 .plan-add-food .paf-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
-.plan-add-food .paf-text b{font-size:15px;font-weight:800;letter-spacing:.1px}
-.plan-add-food .paf-text small{font-size:11.5px;font-weight:600;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plan-add-food .paf-arrow{flex:0 0 auto;font-size:22px;line-height:1;opacity:.85}
+.plan-add-food .paf-text b{font-size:15px;font-weight:700;letter-spacing:.1px;color:var(--text)}
+.plan-add-food .paf-text small{font-size:11.5px;font-weight:500;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-add-food .paf-arrow{flex:0 0 auto;font-size:20px;line-height:1;color:var(--text-muted);opacity:.8}
 @media (prefers-reduced-motion:reduce){.plan-add-food{transition:none}}
 .plan-details{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .plan-details[hidden]{display:none!important}
@@ -2697,29 +2698,40 @@ function togglePlanDetails() {
 window.togglePlanDetails = togglePlanDetails;
 
 /* ---------- «Записать еду» из карточки «План дня» ----------
-   Открывает встроенный блок «Что съел» (поиск / фото / штрихкод / вручную)
-   в разделе «Питание» и прокручивает к нему. Если модуль питания ещё не
-   успел инициализироваться — просто переключаемся на раздел «Питание»,
+   Порядок действий строго такой:
+   1) переключаемся на раздел «Питание» (иначе прокрутка уводит в пустоту,
+      потому что блок «Что съел» лежит в скрытом разделе);
+   2) ждём кадр, чтобы раздел успел стать видимым;
+   3) открываем вкладку «Поиск» в блоке «Что съел» и плавно скроллим к нему.
+   Если модуль питания ещё не смонтирован — прокручиваем к началу раздела,
    чтобы кнопка никогда не оставалась «мёртвой». */
 function openFoodQuickAdd() {
-  var gmd = window.GMD;
-  if (gmd && typeof gmd.gotoQuick === 'function') {
-    try {
-      gmd.gotoQuick('search');
-      return;
-    } catch (e) {
-      /* ниже — фолбэк на раздел «Питание» */
-    }
-  }
-  /* Фолбэк: раздел «Питание» (id="view-food"). */
+  var switched = false;
   if (typeof window.switchView === 'function') {
-    try { window.switchView('food'); return; } catch (e) {}
+    try { window.switchView('food'); switched = true; } catch (e) {}
   }
-  if (window.GM && window.GM.core && typeof window.GM.core.switchView === 'function') {
-    try { window.GM.core.switchView('food'); return; } catch (e) {}
+  if (!switched && window.GM && window.GM.core && typeof window.GM.core.switchView === 'function') {
+    try { window.GM.core.switchView('food'); switched = true; } catch (e) {}
   }
-  var nav = document.querySelector('[data-view="food"], [data-nav="food"]');
-  if (nav) nav.click();
+  if (!switched) {
+    var nav = document.querySelector('[data-view="food"], [data-nav="food"]');
+    if (nav) { nav.click(); switched = true; }
+  }
+
+  var run = function () {
+    var gmd = window.GMD;
+    if (gmd && typeof gmd.gotoQuick === 'function') {
+      try { gmd.gotoQuick('search'); return; } catch (e) {}
+    }
+    /* Модуль питания ещё не смонтирован: подсказываем и остаёмся в разделе. */
+    if (typeof toast === 'function') toast('Раздел «Питание» открыт — блок «Что съел» чуть ниже');
+  };
+  /* Двойной rAF: раздел уже видим, размеры пересчитаны — прокрутка точная. */
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(function () { requestAnimationFrame(run); });
+  } else {
+    setTimeout(run, 60);
+  }
 }
 window.openFoodQuickAdd = openFoodQuickAdd;
 
