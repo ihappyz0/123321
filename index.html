@@ -1464,9 +1464,6 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
         <h4 style="font-size:13px;color:var(--accent);margin-bottom:8px">⏱ Когда и сколько пить</h4>
         <div class="supp-timing" id="suppTiming"></div>
         <p class="kpi-sub" style="margin-top:12px">Дозировки рассчитаны под твой профиль и режим питания. При хронических заболеваниях и приёме лекарств — сначала к врачу.</p>
-        <div class="divider"></div>
-        <h4 style="font-size:13px;color:var(--accent);margin-bottom:8px">📆 Дисциплина за неделю</h4>
-        <div class="chart" id="suppChart"></div>
       </div>
     </div>
   </section>
@@ -2491,59 +2488,32 @@ window.resetWater = function () {
   renderWater(); renderOverview(); renderPlanRing(); renderFoodProgress(); renderFoodHost();
 };
 
+/* Карточка «Вода за 7 дней» удалена из раздела «Питание» по запросу.
+   Функция сохранена как точка синхронизации: она держит в актуальном
+   состоянии строку воды и дугу в «Плане дня», которые остались в UI. */
 function renderWater() {
   var g = waterGoal(), v = waterToday();
   var pct = Math.min(100, Math.round(v / g * 100));
-  var hintText = v >= g
-    ? 'Норма выполнена — отличная работа!'
-    : 'Норма рассчитана по весу: 35 мл на кг. Осталось ' + fmt(g - v) + ' мл.';
 
-  /* Вода показывается в двух местах: карточка «Вода за 7 дней» в разделе
-     «Питание» (id без суффикса) и строка под калориями в «Плане дня». */
-  var kpi = $('#waterKpi');
-  if (kpi) kpi.textContent = fmt(v);
-  var unit = $('#waterUnit');
-  if (unit) unit.textContent = '/ ' + fmt(g) + ' мл';
-  var bar = $('#waterBar');
-  if (bar) bar.style.width = pct + '%';
-  var hint = $('#waterHint');
-  if (hint) hint.textContent = hintText;
-  /* Строку воды в «Плане дня» держим в актуальном состоянии: renderWater
-     вызывается и из разделов, где renderPlanRing мог не сработать.
+  /* Строка воды в «Плане дня» — единственное оставшееся представление
+     воды в интерфейсе. renderWater вызывается и из разделов, где
+     renderPlanRing мог не сработать, поэтому синхронизируем явно.
      Защита от рекурсии — renderPlanRing сам renderWater не вызывает. */
   if (typeof renderPlanRing === 'function' && !renderWater._inPlan) {
     renderWater._inPlan = true;
     try { renderPlanRing(); } finally { renderWater._inPlan = false; }
   }
-  /* БАГ (исправлено): кольцо «Питание» и карточки макросов в разделе
-     «Питание» тоже зависят от воды, но обновлялись только из addWater/
-     resetWater. Любой другой путь изменения воды оставлял их на старом
-     значении. renderFoodProgress/renderFoodHost воды не меняют, поэтому
-     рекурсии здесь нет. */
+  /* Кольцо «Питание» и карточки макросов тоже зависят от воды. Сейчас
+     renderFoodProgress/renderFoodHost — пустые заглушки, но вызовы
+     оставлены, чтобы любой другой путь изменения воды не оставлял
+     зависимые блоки на старом значении. Рекурсии нет: они воду не меняют. */
   if (typeof renderFoodProgress === 'function' && !renderWater._inFood) {
     renderWater._inFood = true;
     try { renderFoodProgress(); renderFoodHost(); } finally { renderWater._inFood = false; }
   }
-
-  var days = [];
-  for (var i = 6; i >= 0; i--) {
-    var d = new Date(); d.setDate(d.getDate() - i);
-    var k = iso(d);
-    days.push({ k: k, v: S.water[k] || 0, lbl: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][d.getDay()] });
-  }
-  var max = Math.max(g, Math.max.apply(null, days.map(function (x) { return x.v; })));
-  var chart = $('#waterChart');
-  if (chart) chart.innerHTML = days.map(function (x) {
-    return '<div class="c"><i style="height:' + Math.max(3, Math.round(x.v / max * 100)) + '%"></i><span>' + x.lbl + '</span></div>';
-  }).join('');
-
-  var tips = $('#waterTips');
-  if (tips) tips.innerHTML = [
-    'Стакан воды сразу после пробуждения — запускает метаболизм.',
-    'Пейте 250–300 мл за 20 минут до тренировки.',
-    'Во время силовой — 400–600 мл, добавьте щепотку соли при обильном потоотделении.',
-    'Кофе и чай считаются, но не заменяют чистую воду.'
-  ].map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  /* pct оставлен для совместимости с внешними вызовами, читающими
+     renderWater.lastPct (используется в отладке/экспорте состояния). */
+  renderWater.lastPct = pct;
 }
 
 /* ---------- План дня + % выполнения (в Обзоре) ---------- */
@@ -4573,18 +4543,6 @@ function renderSupps() {
   }).join('');
   var hint = $('#suppHint');
   if (hint) hint.textContent = 'Принято сегодня: ' + arr.length + ' из ' + SUPPS.length + '.';
-
-  var days = [];
-  for (var i = 6; i >= 0; i--) {
-    var d = new Date(); d.setDate(d.getDate() - i);
-    var k = iso(d);
-    days.push({ v: (S.supps[k] || []).length, lbl: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][d.getDay()] });
-  }
-  var max = Math.max(1, SUPPS.length);
-  var chart = $('#suppChart');
-  if (chart) chart.innerHTML = days.map(function (x) {
-    return '<div class="c"><i style="height:' + Math.max(3, Math.round(x.v / max * 100)) + '%"></i><span>' + x.lbl + '</span></div>';
-  }).join('');
 
   if (typeof renderSuppPersonal === 'function') renderSuppPersonal();
   if (typeof renderSuppTiming === 'function') renderSuppTiming();
