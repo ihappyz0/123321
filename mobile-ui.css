@@ -132,12 +132,12 @@ html[data-theme="light"] #appShell .gm-pr-toast {
 html[data-theme="light"] #appShell .gm-pass-full { background: rgba(240, 249, 255, 0.98); }
 html[data-theme="light"] #appShell .gm-pass-full .pf-code { background: #e8f4fd; color: #0f2942; }
 html[data-theme="light"] #appShell .gm-checkin-done { background: #f7fcff; color: #0f2942; }
-html[data-theme="light"] #appShell .gm-scale button {
+html[data-theme="light"] #appShell .gm-scale:not(.gm-sheet .gm-scale) button {
   background: #f7fcff;
   color: #0f2942;
   border-color: rgba(2, 132, 199, 0.22);
 }
-html[data-theme="light"] #appShell .gm-scale button.on {
+html[data-theme="light"] #appShell .gm-scale:not(.gm-sheet .gm-scale) button.on {
   background: rgba(2, 132, 199, 0.14);
   color: #0369a1;
   border-color: rgba(2, 132, 199, 0.45);
@@ -443,8 +443,12 @@ html[data-theme="light"] #appShell .gm-subtabs {
   font-size: 11px;
   font-weight: 700;
 }
-#appShell .gm-scale { display: flex; gap: 6px; }
-#appShell .gm-scale button {
+/* Шкала 1–5 в инлайн-форме чек-ина.
+   ВАЖНО: :not(.gm-sheet *) — шторка (.gm-sheet) задаёт свои размеры и цвета
+   в index.html; без этого исключения правила ниже перебивали её стили
+   (цифры становились серыми 13px на прозрачном фоне). */
+#appShell .gm-scale:not(.gm-sheet .gm-scale) { display: flex; gap: 6px; }
+#appShell .gm-scale:not(.gm-sheet .gm-scale) button {
   flex: 1 1 0;
   min-width: 0;
   min-height: 42px;
@@ -457,7 +461,7 @@ html[data-theme="light"] #appShell .gm-subtabs {
   font-weight: 800;
   cursor: pointer;
 }
-#appShell .gm-scale button.on {
+#appShell .gm-scale:not(.gm-sheet .gm-scale) button.on {
   border-color: rgba(45, 212, 191, 0.5);
   background: rgba(45, 212, 191, 0.16);
   color: var(--accent);
