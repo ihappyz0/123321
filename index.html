@@ -1454,39 +1454,6 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
 
     <div class="bento" style="margin-top:16px">
       <div class="card">
-        <h3><span class="ico">🎯</span> Выполнение плана питания</h3>
-        <div class="food-progress">
-          <div class="food-ring" id="foodRing" style="--p:0deg">
-            <div class="food-ring-inner">
-              <div class="pct" id="foodRingPct">0%</div>
-              <div class="lbl">план дня</div>
-            </div>
-          </div>
-          <div class="food-legend" id="foodLegend"></div>
-        </div>
-        <p class="kpi-sub" style="margin-top:12px">Процент считается по калориям, белкам, жирам, углеводам и воде — каждый показатель весит одинаково.</p>
-      </div>
-
-      <div class="card">
-        <h3><span class="ico">💧</span> Вода за 7 дней</h3>
-        <div class="kpi-row"><span class="kpi" id="waterKpi">0</span><span class="unit" id="waterUnit">/ 0 мл</span></div>
-        <div class="bar teal"><i id="waterBar" style="width:0%"></i></div>
-        <p class="kpi-sub" id="waterHint">—</p>
-        <div class="chart" id="waterChart"></div>
-        <div class="divider"></div>
-        <div class="btn-row">
-          <button class="btn sm teal" onclick="addWater(200)">+200 мл</button>
-          <button class="btn sm teal" onclick="addWater(250)">+250 мл</button>
-          <button class="btn sm teal" onclick="addWater(500)">+500 мл</button>
-          <button class="btn sm ghost" onclick="resetWater()">↺ Сброс</button>
-        </div>
-        <div class="divider"></div>
-        <ul class="advice-list" id="waterTips"></ul>
-      </div>
-    </div>
-
-    <div class="bento" style="margin-top:16px">
-      <div class="card">
         <h3><span class="ico">💊</span> Добавки на сегодня</h3>
         <div class="chips-row" id="suppChips"></div>
         <p class="kpi-sub" id="suppHint">Отмечайте приём — статистика пойдёт в достижения.</p>
@@ -3001,27 +2968,12 @@ function openFoodQuickAdd() {
 }
 window.openFoodQuickAdd = openFoodQuickAdd;
 
-/* ---------- Большая диаграмма прогресса питания ---------- */
-function renderFoodProgress() {
-  var items = planItems();
-  var pct = planPct(items);
-  var ring = $('#foodRing');
-  if (ring) ring.style.setProperty('--p', (pct * 3.6) + 'deg');
-  var pctEl = $('#foodRingPct');
-  if (pctEl) pctEl.textContent = pct + '%';
-
-  var legend = $('#foodLegend');
-  if (legend) {
-    /* В легенде вода нужна: она участвует в общем проценте плана питания. */
-    var legendItems = items.concat([{
-      n: 'Вода', v: waterToday(), g: waterGoal(), u: 'мл', color: '#0284c7'
-    }]);
-    legend.innerHTML = legendItems.map(function (i) {
-      var p = i.g ? Math.min(100, Math.round(i.v / i.g * 100)) : 0;
-      return '<div class="lg"><i style="background:' + i.color + '"></i>' + i.n + '<b>' + p + '%</b></div>';
-    }).join('');
-  }
-}
+/* ---------- Диаграмма прогресса питания ----------
+   Кольцо «Выполнение плана питания» и его легенда удалены из вкладки
+   «Питание» по запросу. Функция оставлена безопасной заглушкой: её
+   вызывают общие пайплайны ре-рендера (renderAll, GM.*, renderWater,
+   локальные рендереры), поэтому сам символ удалять нельзя. */
+function renderFoodProgress() { /* кольцо плана питания отключено */ }
 window.renderFoodProgress = renderFoodProgress;
 
 /* ---------- Карточки макросов в разделе «Питание» ----------
