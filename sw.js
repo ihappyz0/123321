@@ -2,7 +2,7 @@
    Офлайн-режим: precache всего приложения при установке,
    мгновенная отдача из кэша, фоновая догрузка обновлений. */
 
-const VERSION = 'gymmind-v13';
+const VERSION = 'gymmind-v14';
 const CACHE = VERSION;
 
 /* Ядро приложения — обязательный precache.
@@ -15,6 +15,11 @@ const CORE_ASSETS = [
   './style.css',
   './mobile-ui.css',
   './recovery-map.css',
+  './design-system.css',
+  './theme.js',
+  './rest-timer.js',
+  './bottom-nav.js',
+  './github-view.js',
   './collections.js',
   './diet-mode-sync.js',
   './diet-modes.js',
