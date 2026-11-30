@@ -2137,15 +2137,11 @@ html[data-theme="light"] #appShell .gm-subtab.active {
 
 /* --------------------------------------------------------------------------
    23. КАРТОЧКИ ОБЗОРА: СЕГОДНЯШНЯЯ ТРЕНИРОВКА И ЧЕК-ИН
+   Базовые размеры карточки «Сегодня» заданы в mobile-ui.css (компактная
+   компоновка). Здесь — только то, что не переопределяется там.
    -------------------------------------------------------------------------- */
 #appShell .gm-today-card {
   position: relative;
-  margin-bottom: 14px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface-2);
-  box-shadow: var(--sh-1);
   overflow: hidden;
 }
 
@@ -2391,8 +2387,8 @@ html[data-theme="light"] #appShell .gm-subtab.active {
   }
 
   #appShell .gm-today-card {
-    padding: 15px;
-    border-radius: var(--r-md);
+    padding: 11px 12px;
+    border-radius: 14px;
   }
 }
 
