@@ -12,18 +12,18 @@
 
 ## О проекте
 
-**GymMind** — это веб-приложение для отслеживания тренировок и питания, которое упаковывается в нативные оболочки через **Capacitor**. Один и тот же код (`index.html`) работает в браузере, на Android и на iOS. Приложение поддерживает офлайн-режим как PWA, диет-режимы, коллекции упражнений и карту восстановления.
+**GymMind** — это единое веб-приложение для тренировок и питания, которое работает в браузере, на Android и на iOS. Весь интерфейс и логика собраны в `index.html`, а нативные оболочки создаются через **Capacitor**. Приложение поддерживает PWA-установку, офлайн-режим и автоматическую сборку APK через GitHub Actions.
 
 ## Возможности
 
-- 🏋️ Учёт тренировок и упражнений с коллекциями
-- 🥗 Диет-режимы с синхронизацией состояния
-- 🗺️ Карта восстановления мышц (`recovery-map.css`)
-- 📱 PWA: установка на домашний экран и офлайн-кэш через `sw.js`
-- 🤖 Нативная сборка Android (APK / AAB) через Capacitor
-- 🍎 Нативная сборка iOS через Capacitor и Xcode
-- ⚙️ CI-сборка debug APK в GitHub Actions
-- 🔒 Готовность к ревью App Store (privacy, удаление аккаунта, безопасное хранение)
+- 🏋️ **Программы тренировок** — готовые планы и гибкая настройка под себя
+- ⏱️ **Таймеры** — интервалы, отдых и подходы с точным контролем
+- 📊 **Аналитика** — графики прогресса, объёмов и результатов
+- 🍽️ **Режимы питания** — диет-режимы с синхронизацией рациона
+- 🗺️ **Карта восстановления** — отслеживание восстановления мышц
+- 📱 **Мобильные сборки** — Capacitor для iOS и Android, готовый CI для APK
+- 🌐 **PWA** — установка на домашний экран и офлайн-режим
+- 🎨 **Адаптивный UI** — отдельные стили для мобильных устройств
 
 ## Как установить и пользоваться
 
@@ -34,38 +34,29 @@
    npm install
    ```
 
-2. **Запустите веб-версию:**
+2. **Запустите в браузере:**
    ```bash
    npm run web
    ```
-   Команда копирует `index.html`, `manifest.webmanifest` и `sw.js` в папку `www/`.
+   Откройте `index.html` или локальный сервер — приложение готово к работе.
 
-3. **Установите как PWA (без сторов):**
-   - Android / Chrome: меню ⋮ → «Установить приложение».
-   - iOS / Safari: «Поделиться» → «На экран Домой».
+3. **Установите как PWA:**
+   - Android / Chrome: меню ⋮ → «Установить приложение»
+   - iOS / Safari: «Поделиться» → «На экран Домой»
 
-4. **Соберите Android-приложение:**
+4. **Соберите мобильное приложение:**
    ```bash
-   npm run add:android
+   npm run add:android   # или add:ios
    npm run sync
-   npm run android        # откроет Android Studio
-   npm run android:apk    # debug APK
+   npm run android       # или npm run ios
    ```
+   Подробности — в файле `MOBILE.md`.
 
-5. **Соберите iOS-приложение (только macOS):**
-   ```bash
-   npm run add:ios
-   npm run sync
-   cd ios/App && pod install && cd ../..
-   npm run ios            # откроет Xcode
-   ```
+5. **Соберите APK автоматически:**
+   Запушьте изменения в `main` — GitHub Actions соберёт debug APK и положит его в артефакты.
 
-6. **Сгенерируйте иконки и сплэш:**
-   ```bash
-   npm run assets
-   ```
-
-7. **Автоматическая сборка APK:** при пуше в `main` GitHub Actions собирает debug APK — скачайте артефакт `gymmind-debug-apk` в разделе **Actions**.
+6. **Начните тренироваться:**
+   Выберите программу, настройте таймеры и следите за прогрессом в аналитике.
 
 <p align="center">
   <img src="docs/features.svg" alt="Ключевые возможности" width="100%" />
@@ -80,6 +71,7 @@
 
 - `.app-review-readiness.json`
 - `.gitignore`
+- `1]`
 - `LICENSE`
 - `MOBILE.md`
 - `README.md`
@@ -87,26 +79,26 @@
 - `collections.js`
 - `diet-mode-sync.js`
 - `diet-modes.js`
+- `gym-analytics.js`
+- `gym-programs.js`
+- `gym-settings.js`
+- `gym-timers.js`
+- `gym-ui.js`
 - `index.html`
 - `manifest.webmanifest`
+- `mobile-ui.css`
 - `package.json`
 - `recovery-map.css`
+- `style.css`
 - `sw.js`
 - `tmp_audit.py`
-- `tmp_audit2.py`
-- `tmp_audit3.py`
-- `tmp_audit4.py`
-- `tmp_bounds.py`
+- `tmp_audit_a.py`
+- `tmp_audit_b.py`
+- `tmp_audit_deep.py`
+- `tmp_audit_ids.py`
+- `tmp_css_check.py`
 - `tmp_dm_grep.txt`
-- `tmp_jscheck.py`
-- `tmp_jscheck2.py`
-- `tmp_mus.py`
-- `tmp_nav.py`
-- `tmp_nr_grep.txt`
-- `tmp_show.py`
-- `tmp_style_check.py`
-- `video-library.js`
-- `.github/workflows/android.yml`
+- `tmp_gen_icons.py`
 
 ## 📄 Лицензия
 
