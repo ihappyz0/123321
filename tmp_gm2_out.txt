@@ -1,0 +1,238 @@
+======================================================================
+A. GM.ui = { ... } — какие ключи внутри литерала (gym-ui.js)
+======================================================================
+  Ключей в литерале: 123
+   ['0', '10', '15', '20', '25', '5', 'A', 'Date', 'FileReader', 'Number', 'P', 'RIR', 'ST', 'String', 'T', '_checkinDraft', 'addExerciseToActive', 'addPhoto', 'addSet', 'addWeightPrompt', 'applySwap', 'at', 'biceps', 'cancelActive', 'catch', 'chest', 'confirmReset', 'created', 'cycleSetType', 'date', 'decorateCalendar', 'delete', 'deleteCustomProgram', 'deletePhoto', 'done', 'editCheckin', 'el', 'energy', 'esc', 'exId', 'exercises', 'field', 'filterAddEx', 'finishActive', 'finishedAt', 'fmt1', 'function', 'g', 'hips', 'id', 'if', 'importFile', 'iso', 'kg', 'loadPhotos', 'mode', 'mountRecovery', 'moveCompare', 'muscles', 'name', 'note', 'null', 'openCompare', 'openCustomProgramForm', 'openMeasureForm', 'openPlates', 'openTimer', 'openWorkoutTab', 'pickAddEx', 'progression', 'prompt', 'recovery', 'renderActive', 'renderCheckin', 'renderProgramsPane', 'renderProgressPane', 'renderSettingsPane', 'renderTimersPane', 'renderTodayCard', 'reps', 'rest', 'rpe', 'rw', 'saveCheckin', 'saveCustomProgram', 'saveMeasure', 'savePassForm', 'saveProfileForm', 'selectExercise', 'setActiveProgram', 'setBarWeight', 'setBarWeightTo', 'setCheckin', 'setDefaultRest', 'setDefaultRestTo', 'setGymType', 'setPassImage', 'setRPE', 'setSet', 'setTheme', 'sets', 'showPRToast', 'showProgressTab', 'showSubtab', 'sleep', 'source', 'startCustomProgram', 'startProgram', 'startToday', 'startWorkoutFrom', 'startedAt', 'stepSet', 'swapExercise', 'thigh', 'title', 'todayWorkout', 'toggleModule', 'toggleSet', 'type', 'waist', 'weekWorkouts', 'weight', 'while']
+  Длина литерала: 25884 символов
+
+======================================================================
+B. GM.ui.X = ... (вне литерала) в gym-ui.js
+======================================================================
+   _checkinDraft
+   _checkinDraft
+   _checkinDraft
+   _selExercise
+   init
+   showPRToast
+
+======================================================================
+C. Все GM.<ns>.<fn>( вызовы по namespace
+======================================================================
+  GM.core.toast  <- ['video-library.js']
+  GM.settings.closePass  <- ['gym-settings.js']
+  GM.settings.exportCSV  <- ['gym-ui.js']
+  GM.settings.exportJSON  <- ['gym-ui.js']
+  GM.settings.openPass  <- ['gym-ui.js']
+  GM.timers.adjustRest  <- ['index.html']
+  GM.timers.closeFull  <- ['index.html']
+  GM.timers.stopRest  <- ['index.html']
+  GM.timers.toggleFull  <- ['index.html']
+  GM.ui.addExerciseToActive  <- ['gym-ui.js']
+  GM.ui.addPhoto  <- ['gym-ui.js']
+  GM.ui.addSet  <- ['gym-ui.js']
+  GM.ui.addWeightPrompt  <- ['gym-ui.js']
+  GM.ui.applySwap  <- ['gym-ui.js']
+  GM.ui.cancelActive  <- ['gym-ui.js']
+  GM.ui.confirmReset  <- ['gym-ui.js']
+  GM.ui.cycleSetType  <- ['gym-ui.js']
+  GM.ui.decorateCalendar  <- ['index.html']
+  GM.ui.deleteCustomProgram  <- ['gym-ui.js']
+  GM.ui.deletePhoto  <- ['gym-ui.js']
+  GM.ui.editCheckin  <- ['gym-ui.js']
+  GM.ui.filterAddEx  <- ['gym-ui.js']
+  GM.ui.finishActive  <- ['gym-ui.js']
+  GM.ui.importFile  <- ['gym-ui.js']
+  GM.ui.moveCompare  <- ['gym-ui.js']
+  GM.ui.openCompare  <- ['gym-ui.js']
+  GM.ui.openCustomProgramForm  <- ['gym-ui.js']
+  GM.ui.openMeasureForm  <- ['gym-ui.js']
+  GM.ui.openPlates  <- ['gym-ui.js']
+  GM.ui.openTimer  <- ['gym-ui.js']
+  GM.ui.openWorkoutTab  <- ['gym-ui.js']
+  GM.ui.pickAddEx  <- ['gym-ui.js']
+  GM.ui.renderActive  <- ['index.html']
+  GM.ui.renderCheckin  <- ['index.html']
+  GM.ui.renderProgramsPane  <- ['index.html']
+  GM.ui.renderProgressPane  <- ['index.html']
+  GM.ui.renderSettingsPane  <- ['index.html']
+  GM.ui.renderTimersPane  <- ['index.html']
+  GM.ui.renderTodayCard  <- ['index.html']
+  GM.ui.saveCheckin  <- ['gym-ui.js']
+  GM.ui.saveCustomProgram  <- ['gym-ui.js']
+  GM.ui.saveMeasure  <- ['gym-ui.js']
+  GM.ui.savePassForm  <- ['gym-ui.js']
+  GM.ui.saveProfileForm  <- ['gym-ui.js']
+  GM.ui.selectExercise  <- ['gym-ui.js']
+  GM.ui.setActiveProgram  <- ['gym-ui.js']
+  GM.ui.setBarWeight  <- ['gym-ui.js']
+  GM.ui.setBarWeightTo  <- ['gym-ui.js']
+  GM.ui.setCheckin  <- ['gym-ui.js']
+  GM.ui.setDefaultRest  <- ['gym-ui.js']
+  GM.ui.setDefaultRestTo  <- ['gym-ui.js']
+  GM.ui.setGymType  <- ['gym-ui.js']
+  GM.ui.setPassImage  <- ['gym-ui.js']
+  GM.ui.setRPE  <- ['gym-ui.js']
+  GM.ui.setSet  <- ['gym-ui.js']
+  GM.ui.setTheme  <- ['gym-ui.js']
+  GM.ui.showProgressTab  <- ['index.html']
+  GM.ui.showSubtab  <- ['index.html']
+  GM.ui.startCustomProgram  <- ['gym-ui.js']
+  GM.ui.startProgram  <- ['gym-ui.js']
+  GM.ui.startToday  <- ['gym-ui.js']
+  GM.ui.stepSet  <- ['gym-ui.js']
+  GM.ui.swapExercise  <- ['gym-ui.js']
+  GM.ui.toggleModule  <- ['gym-ui.js']
+  GM.ui.toggleSet  <- ['gym-ui.js']
+
+======================================================================
+D. GM.<fn>( вызовы (без namespace)
+======================================================================
+  GM.state() <- gym-analytics.js
+  GM.state() <- gym-analytics.js
+  GM.waterGoal() <- gym-analytics.js
+  GM.state() <- gym-settings.js
+  GM.save() <- gym-settings.js
+  GM.toast() <- gym-settings.js
+  GM.replaceState() <- gym-settings.js
+  GM.save() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.waterGoal() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.switchView() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.closeModal() <- gym-ui.js
+  GM.openModal() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.closeModal() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.closeModal() <- gym-ui.js
+  GM.openModal() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.closeModal() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.openModal() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.closeModal() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.closeModal() <- gym-ui.js
+  GM.openModal() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.closeModal() <- gym-ui.js
+  GM.openModal() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.closeModal() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.closeModal() <- gym-ui.js
+  GM.openModal() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+  GM.save() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.toast() <- gym-ui.js
+  GM.state() <- gym-ui.js
+
+======================================================================
+E. window.GM = ... в index.html — контекст
+======================================================================
+ter(function (w) { return w.id !== id; });
+  save(); renderAll();
+};
+
+/* Мост для модулей GM.*: function declaration внутри IIFE не видна в window,
+   поэтому явно публикуем ядро рендера в GM.core */
+window.GM = window.GM || {};
+window.GM.core = window.GM.core || {};
+window.GM.core.renderWorkout = renderWorkout;
+window.GM.core.renderAll = renderAll;
+window.GM.core.renderRecovery = renderRecovery;
+window.GM.core.renderCalendar = renderCalendar;
+window.GM.core.toast = toast;
+window.GM.core.save = save;
+window.GM.core.switch
+----------------------------------------
