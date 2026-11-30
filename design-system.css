@@ -26,6 +26,16 @@ html[data-theme="light"] {
   --text-muted: #5b7391;
   --text-faint: #8aa3bb;
 
+  /* Алиасы для style.css / mobile-ui.css (единый источник истины) */
+  --text-2: #1d4a63;
+  --muted-2: #7c9cb0;
+  --tile: #ffffff;
+  --tile2: #f1f8fe;
+  --bg-2: #e6f4fd;
+  --line: rgba(2, 132, 199, 0.14);
+  --line-strong: rgba(2, 132, 199, 0.26);
+  --muted: #5b7f95;
+
   /* Акценты */
   --accent: #0284c7;
   --accent-2: #10b981;
@@ -90,6 +100,16 @@ html[data-theme="midnight"] {
   --text-muted: #9aa0a6;
   --text-faint: #6b7280;
 
+  /* Алиасы для style.css / mobile-ui.css */
+  --text-2: #c9ced6;
+  --muted-2: #7c848f;
+  --tile: #181b20;
+  --tile2: #1e2228;
+  --bg-2: #121418;
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --muted: #9aa0a6;
+
   --accent: #38bdf8;
   --accent-2: #34d399;
   --accent-contrast: #06121a;
@@ -124,11 +144,20 @@ html[data-theme="oled"] {
   --text-muted: #9aa0a6;
   --text-faint: #6b7280;
 
+  /* Алиасы для style.css / mobile-ui.css */
+  --text-2: #c9ced6;
+  --muted-2: #7c848f;
+  --tile: #101012;
+  --tile2: #16161a;
+  --bg-2: #0a0a0b;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --muted: #9aa0a6;
+
   --accent: #38bdf8;
   --accent-2: #34d399;
   --accent-contrast: #000000;
   --accent-soft: rgba(56, 189, 248, 0.14);
-  --accent-soft-2: rgba(52, 211, 153, 0.14);
 
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.14);
