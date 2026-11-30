@@ -1,4 +1,4 @@
-const CACHE = 'gymmind-v8';
+const CACHE = 'gymmind-v10';
 const ASSETS = [
   './',
   './index.html',
