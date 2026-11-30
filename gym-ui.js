@@ -329,7 +329,7 @@
       '<div class="gm-checkin">' +
       '<div class="gm-checkin-row"><label>Сон, часов</label>' +
       '<div class="gm-stepper"><button type="button" onclick="GM.ui.setCheckin(\'sleep\',' + (draft.sleep - 1) + ')">−</button>' +
-      '<input type="text" inputmode="numeric" value="' + draft.sleep + '" onchange="GM.ui.setCheckin(\'sleep\', this.value)">' +
+      '<input type="text" inputmode="numeric" value="' + esc(draft.sleep) + '" onchange="GM.ui.setCheckin(\'sleep\', this.value)">' +
       '<button type="button" onclick="GM.ui.setCheckin(\'sleep\',' + (draft.sleep + 1) + ')">+</button></div></div>' +
       '<div class="gm-checkin-row"><label>Энергия</label>' + scale('energy', draft.energy) + '</div>' +
       '<div class="gm-checkin-row"><label>Восстановление / крепатура</label>' + scale('recovery', draft.recovery) + '</div>' +
@@ -363,8 +363,11 @@
     };
 
     var body =
+      /* draft.sleep приходит из localStorage и из GM.ui.setCheckin, где
+         допускается любое число. Без esc() кавычка в значении рвала
+         атрибут value и ломала всю шторку чек-ина. */
       '<div class="gm-sheet-field"><label for="ciSleep">Сон, часов</label>' +
-      '<input id="ciSleep" type="number" inputmode="numeric" min="0" max="16" step="0.5" value="' + draft.sleep + '" /></div>' +
+      '<input id="ciSleep" type="number" inputmode="numeric" min="0" max="16" step="0.5" value="' + esc(draft.sleep) + '" /></div>' +
       '<div class="gm-sheet-field"><label>Энергия (1–5)</label>' + scaleHtml('energy', draft.energy) + '</div>' +
       '<div class="gm-sheet-field"><label>Восстановление (1–5)</label>' + scaleHtml('recovery', draft.recovery) + '</div>' +
       '<div class="gm-sheet-field"><label for="ciNote">Заметка дня</label>' +
@@ -930,7 +933,7 @@
       '</select></div>' +
       '<div class="field" style="margin-top:9px"><label>Вес грифа для блинов</label>' +
       '<div class="gm-stepper" style="max-width:200px"><button type="button" onclick="GM.ui.setBarWeight(-5)">−</button>' +
-      '<input type="text" inputmode="decimal" value="' + (settings.barWeight || 20) + '" onchange="GM.ui.setBarWeightTo(this.value)">' +
+      '<input type="text" inputmode="decimal" value="' + esc(settings.barWeight || 20) + '" onchange="GM.ui.setBarWeightTo(this.value)">' +
       '<button type="button" onclick="GM.ui.setBarWeight(5)">+</button></div></div>' +
       '<div class="kpi-sub" style="margin-top:8px">Доступные блины: ' + plates.join(' / ') + ' кг</div>' +
       '</div>';
@@ -1033,9 +1036,12 @@
     editCheckin: function () {
       var S = GM.state();
       var c = (S.checkins || {})[iso()];
+      /* Раньше здесь стоял `delete S.checkins[iso()]` ДО открытия шторки.
+         Если пользователь нажимал «Изменить» и закрывал шторку крестиком
+         или тапом по фону, чек-ин за сегодня бесследно пропадал.
+         Теперь запись остаётся в состоянии до явного «Сохранить»:
+         черновик живёт отдельно в GM.ui._checkinDraft. */
       if (c) GM.ui._checkinDraft = { sleep: c.sleep, energy: c.energy, recovery: c.recovery, note: c.note };
-      delete (S.checkins || {})[iso()];
-      GM.save();
       renderCheckin();
       openCheckinSheet();
     },
