@@ -477,10 +477,6 @@ body.nav-open .nav-overlay{opacity:1}
 .vframe iframe,.vframe video{width:100%;height:100%;border:0;display:block;object-fit:contain}
 .steps{margin:0;padding-left:18px}
 .steps li{font-size:12.5px;line-height:1.7;color:var(--text);margin-bottom:3px}
-.chart{display:flex;align-items:flex-end;gap:7px;height:118px;margin-top:8px}
-.chart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:100%}
-.chart .c i{display:block;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--purple),var(--teal));min-height:3px;transition:height .4s ease}
-.chart .c span{font-size:10px;text-align:center;color:var(--muted)}
 .gchip{padding:8px 12px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:.18s}
 .gchip.on{background:linear-gradient(135deg,var(--accent-soft),var(--accent-soft));color:var(--text);border-color:var(--border-strong)}
 .chips-row{display:flex;gap:7px;flex-wrap:wrap}
@@ -1035,8 +1031,6 @@ html[data-theme="light"] .gm-sheet .gm-scale button.on{background:#0284c7;color:
   .supp-block li{font-size:10.5px}
   .food-legend{grid-template-columns:1fr 1fr;gap:6px}
   .food-legend .lg{padding:7px 8px;font-size:11px}
-  .chart{height:100px;gap:5px}
-  .chart .c span{font-size:9px}
   .ach{padding:12px;gap:10px}
   .ach .a-ico{font-size:21px}
   .ach b{font-size:12.5px}
@@ -4843,30 +4837,12 @@ function renderOverview() {
       '<div class="kpi-row"><span class="kpi pink">' + cur.toFixed(1) + '</span><span class="unit">кг</span></div>' +
       '<p class="kpi-sub">Цель: ' + S.profile.goal + ' · норма воды ' + fmt(wg) + ' мл</p>' +
       '<div class="btn-row"><button class="btn sm primary" onclick="window.openWeightModal()">📈 Прогресс</button></div>' +
-    '</div>' +
-    '<div class="card">' +
-      '<h3><span class="ico">📅</span> Калории за 7 дней</h3>' + weekFoodChart() +
-    '</div>' +
-    '';
+    '</div>';
 
   var b = $('#bannerTitle'), bt = $('#bannerText');
   if (!S.workouts.length) { b.textContent = 'Стартуем!'; bt.textContent = 'Запишите первую тренировку и заполните питание — дальше приложение подстроится.'; }
   else if (week < plan) { b.textContent = 'Осталось ' + (plan - week) + ' тренировок до плана'; bt.textContent = 'Держите темп: серия ' + computeStreak() + ' дн. Восстановление — часть прогресса.'; }
   else { b.textContent = 'План недели выполнен 🎉'; bt.textContent = 'Неделя закрыта. Следите за водой и белком.'; }
-}
-
-function weekFoodChart() {
-  var days = [], max = 1;
-  for (var i = 6; i >= 0; i--) {
-    var d = new Date(); d.setDate(d.getDate() - i);
-    var k = iso(d);
-    var kcal = sumFood(S.food.filter(function (m) { return m.date === k; })).kcal;
-    max = Math.max(max, kcal);
-    days.push({ v: kcal, lbl: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][d.getDay()] });
-  }
-  return '<div class="chart">' + days.map(function (x) {
-    return '<div class="c"><i style="height:' + Math.max(3, Math.round(x.v / max * 100)) + '%"></i><span>' + x.lbl + '</span></div>';
-  }).join('') + '</div>';
 }
 
 function lessonOfDayCard() {
