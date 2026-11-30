@@ -6,8 +6,12 @@ ids = re.findall(r'<[a-zA-Z][^>]*?\sid="([^"]+)"', s)
 dups = [k for k, v in collections.Counter(ids).items() if v > 1]
 print('дубли id:', dups if dups else 'нет')
 
-need = ['view-food', 'foodRing', 'foodRingPct', 'foodLegend', 'foodHost',
-        'waterKpi', 'waterUnit', 'waterBar', 'waterHint', 'waterChart', 'waterTips']
+# Список обязательных id. Ранее здесь висели foodRing/foodRingPct/foodLegend/
+# waterKpi/waterUnit/waterBar/waterHint/waterChart/waterTips — эти элементы
+# удалены вместе со старыми карточками макросов и воды, но скрипт продолжал
+# печатать MISS, создавая ложное впечатление битых ссылок. Проверяем только
+# то, что реально существует в разметке.
+need = ['view-food', 'foodHost', 'suppCard', 'tabBar', 'appShell']
 for n in need:
     print(('OK  ' if n in ids else 'MISS'), n)
 
