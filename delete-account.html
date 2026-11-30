@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f0f9ff">
+<title>Удаление данных — GymMind</title>
+<meta name="description" content="Как удалить аккаунт и все данные GymMind: внутри приложения и через веб-запрос.">
+<style>
+  :root{
+    --bg:#f0f9ff; --surface:#ffffff; --surface-2:#f8fcff;
+    --text:#0f2942; --muted:#5b7a94; --line:#d7e9f5;
+    --accent:#0284c7; --teal:#10b981; --danger:#dc2626;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#07131f; --surface:#0e2133; --surface-2:#122a40;
+      --text:#e6f2fb; --muted:#8fb0c8; --line:#1d3a53;
+      --accent:#38bdf8; --teal:#34d399; --danger:#f87171;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px; line-height:1.65;
+    padding:calc(20px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right))
+            calc(28px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+    min-height:100vh; min-height:100dvh;
+    overscroll-behavior-y:contain;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .logo{
+    width:44px;height:44px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(140deg,var(--accent),var(--teal));
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    box-shadow:0 8px 22px rgba(2,132,199,.28);
+  }
+  h1{font-size:21px;margin:0;letter-spacing:-.3px}
+  .sub{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:20px;margin-bottom:14px;
+  }
+  .card.danger{border-color:rgba(220,38,38,.35);background:linear-gradient(170deg,var(--surface),rgba(220,38,38,.05))}
+  h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;letter-spacing:-.2px}
+  h3{font-size:13.5px;margin:16px 0 6px;color:var(--accent)}
+  p{margin:0 0 10px;font-size:14px}
+  ul,ol{margin:0 0 10px;padding-left:20px}
+  li{font-size:14px;margin-bottom:6px}
+  .muted{color:var(--muted);font-size:12.5px}
+  .step{
+    display:flex;gap:11px;align-items:flex-start;padding:11px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .step:last-child{border-bottom:none;padding-bottom:0}
+  .step-n{
+    flex:0 0 auto;width:24px;height:24px;border-radius:8px;
+    background:var(--accent);color:#fff;font-size:12px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .step-t{font-size:14px}
+  .step-t b{display:block;margin-bottom:1px}
+  .step-t span{color:var(--muted);font-size:12.5px}
+  a{color:var(--accent);font-weight:600;text-decoration:none;word-break:break-word}
+  a:hover{text-decoration:underline}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 20px;border-radius:13px;border:none;cursor:pointer;
+    font-family:inherit;font-size:14.5px;font-weight:700;
+    background:linear-gradient(140deg,var(--accent),var(--teal));color:#fff;
+    text-decoration:none;min-height:48px;width:100%;
+    touch-action:manipulation;transition:transform .15s ease,opacity .15s ease;
+  }
+  .btn:active{transform:scale(.985);opacity:.92}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn.danger{background:var(--danger);color:#fff}
+  .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+  .row .btn{width:auto;flex:1 1 190px}
+  .note{
+    background:var(--surface-2);border-left:3px solid var(--teal);
+    border-radius:0 11px 11px 0;padding:11px 14px;font-size:13px;margin:12px 0;
+  }
+  .warn{
+    background:rgba(220,38,38,.08);border-left:3px solid var(--danger);
+    border-radius:0 11px 11px 0;padding:11px 14px;font-size:13px;margin:12px 0;
+  }
+  footer{text-align:center;font-size:12px;color:var(--muted);padding:10px 0 0}
+  footer a{font-weight:600}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo" aria-hidden="true">⚡</div>
+    <div>
+      <h1>Удаление данных</h1>
+      <p class="sub">GymMind · политика удаления аккаунта и данных</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2>🔐 Коротко</h2>
+    <p>В GymMind <strong>нет учётных записей и серверов</strong>. Мы не собираем ваши данные — они хранятся только на вашем устройстве. Поэтому «удаление аккаунта» означает <strong>удаление всех локальных данных приложения</strong>, и вы можете сделать это сами, мгновенно, без запросов и ожидания.</p>
+    <div class="note">
+      <strong>Ничего удалять на сервере не нужно</strong> — на сервере ничего нет. Единственная сетевая функция (поиск по штрихкоду и распознавание фото) отправляет только код или изображение и не сохраняет их у нас.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📱 Способ 1. Внутри приложения (рекомендуется)</h2>
+    <div class="step">
+      <div class="step-n">1</div>
+      <div class="step-t"><b>Откройте «Ещё»</b><span>нижняя панель навигации → раздел «Ещё»</span></div>
+    </div>
+    <div class="step">
+      <div class="step-n">2</div>
+      <div class="step-t"><b>Перейдите в «Профиль и настройки»</b><span>пункт в списке меню</span></div>
+    </div>
+    <div class="step">
+      <div class="step-n">3</div>
+      <div class="step-t"><b>Найдите блок «Конфиденциальность и данные»</b><span>прокрутите страницу настроек вниз</span></div>
+    </div>
+    <div class="step">
+      <div class="step-n">4</div>
+      <div class="step-t"><b>Нажмите «Удалить все данные»</b><span>подтвердите дважды — удаление необратимо</span></div>
+    </div>
+    <div class="step">
+      <div class="step-n">5</div>
+      <div class="step-t"><b>Готово</b><span>приложение перезапустится с чистыми данными</span></div>
+    </div>
+    <div class="warn">
+      <strong>Перед удалением сделайте резервную копию</strong>, если хотите сохранить историю: «Настройки → Данные и бэкап → Экспорт JSON». После удаления восстановить записи невозможно.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🗑 Способ 2. Удалить приложение</h2>
+    <p>Удаление приложения с устройства стирает все его данные вместе с ним:</p>
+    <ul>
+      <li><strong>iOS / iPadOS:</strong> долгое нажатие на иконку GymMind → «Удалить приложение» → «Удалить».</li>
+      <li><strong>Android:</strong> долгое нажатие на иконку → «Удалить» → «ОК» (или «Настройки → Приложения → GymMind → Удалить»).</li>
+      <li><strong>Веб-версия:</strong> очистите данные сайта в настройках браузера (Chrome: «Настройки → Конфиденциальность → Данные сайтов»; Safari: «Настройки → Safari → Очистить историю и данные»).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>✉️ Способ 3. Запрос через поддержку</h2>
+    <p>Если вы не можете открыть приложение или хотите, чтобы удаление подтвердил человек, напишите нам. Мы ответим в течение <strong>30 дней</strong> (обычно — в течение 2 рабочих дней).</p>
+    <div class="row">
+      <a class="btn" href="mailto:privacy@gymmind.app?subject=%D0%A3%D0%B4%D0%B0%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85%20GymMind&body=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9F%D1%80%D0%BE%D1%88%D1%83%20%D1%83%D0%B4%D0%B0%D0%BB%D0%B8%D1%82%D1%8C%20%D0%B2%D1%81%D0%B5%20%D0%BC%D0%BE%D0%B8%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D0%B5%20%D0%B8%D0%B7%20GymMind.">✉️ Написать в поддержку</a>
+      <a class="btn ghost" href="index.html">← Вернуться в приложение</a>
+    </div>
+    <p class="muted" style="margin-top:12px">Поскольку данные хранятся только на устройстве, для выполнения запроса нам может понадобиться ваше подтверждение и описание данных. Мы не сможем удалить то, чего у нас нет, — но подтвердим это письменно.</p>
+  </div>
+
+  <div class="card">
+    <h2>📋 Какие данные удаляются</h2>
+    <ul>
+      <li>Профиль: имя, возраст, пол, рост, вес, цель тренировок.</li>
+      <li>Дневник тренировок: упражнения, подходы, веса, история.</li>
+      <li>Дневник питания: приёмы пищи, калории, БЖУ, вода.</li>
+      <li>Замеры тела, фотографии прогресса, записи восстановления.</li>
+      <li>Настройки: тема, единицы измерения, скрытые модули, напоминания.</li>
+      <li>Локальный кэш товаров, добавленных из открытой базы Open Food Facts.</li>
+    </ul>
+    <p class="muted">Данные, которые <strong>не</strong> удаляются этим действием, отсутствуют — мы не храним ничего вне устройства.</p>
+  </div>
+
+  <div class="card danger">
+    <h2>⚠️ Важно знать</h2>
+    <ul>
+      <li>Удаление <strong>необратимо</strong>: восстановить записи после подтверждения нельзя.</li>
+      <li>Резервные копии, которые вы ранее экспортировали в файлы, остаются у вас — удалите их вручную, если нужно.</li>
+      <li>Удаление данных не отменяет и не возвращает покупки: платных функций в приложении нет.</li>
+      <li>Если данные были синхронизированы с iCloud или Google Drive вашими средствами резервного копирования, удалите их в настройках соответствующего сервиса.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p>GymMind · <a href="privacy.html">Политика конфиденциальности</a> · <a href="index.html">Приложение</a></p>
+    <p style="margin-top:6px">Обновлено: 30 ноября 2026 г.</p>
+  </footer>
+
+</div>
+</body>
+</html>
