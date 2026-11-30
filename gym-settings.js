@@ -24,16 +24,23 @@
 
   /* ---------- Темы ---------- */
   var THEMES = [
-    { id: 'midnight', name: 'Midnight', desc: 'Тёмная синяя — по умолчанию' },
-    { id: 'oled', name: 'OLED Black', desc: 'Чистый чёрный, экономит батарею' },
-    { id: 'light', name: 'Light Clean', desc: 'Светлая бирюзово-белая' }
+    { id: 'system', name: 'Системная', desc: 'Как в настройках телефона' },
+    { id: 'light', name: 'Светлая', desc: 'Бирюзово-белая, дневная' },
+    { id: 'dark', name: 'Тёмная', desc: 'Глубокий графит, для вечера' },
+    { id: 'oled', name: 'OLED Black', desc: 'Чистый чёрный, экономит батарею' }
   ];
 
   function applyTheme(id) {
-    var theme = id || 'midnight';
-    if (document.documentElement) document.documentElement.setAttribute('data-theme', theme);
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#f0f9ff' : theme === 'oled' ? '#000000' : '#0b1220');
+    var theme = id || 'system';
+    /* Делегируем единой системе тем, если она доступна: она умеет
+       'system' (по prefers-color-scheme) и синхронизирует meta/color-scheme. */
+    if (window.GMTheme && typeof GMTheme.apply === 'function') {
+      GMTheme.apply(theme);
+    } else {
+      if (document.documentElement) document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'light' ? '#f0f9ff' : theme === 'oled' ? '#000000' : '#0b1220');
+    }
     var S = state();
     if (S.settings) { S.settings.theme = theme; save(); }
   }
