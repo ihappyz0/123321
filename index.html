@@ -1031,7 +1031,21 @@ html:not([data-theme="light"]) .plan-ring-rows .row-water b{color:#7dd3fc}
   .qa-tile-ico{font-size:16px}
   .qa-tile-txt{font-size:9.5px}
 }
-/* Тёмные темы: ярлыки не должны светиться — только поверхность темы */
+/* Планшет и десктоп: панель быстрых действий не должна растягиваться
+   на всю ширину — 4 плитки по 190px выглядели как гигантские кнопки
+   и на iPad попадали в зону нижней навигации. Ограничиваем ширину
+   и выравниваем по левому краю контента. */
+@media(min-width:768px){
+  .qa-bar{max-width:560px;gap:10px}
+  .qa-tile{min-height:64px;padding:10px 6px}
+  .qa-tile-ico{font-size:19px}
+  .qa-tile-txt{font-size:11.5px}
+}
+/* На планшете панель быстрых действий — последний блок «Обзора».
+   Без запаса снизу она упирается в нижнюю навигацию. */
+@media(min-width:768px) and (max-width:1023px){
+  #view-overview{padding-bottom:calc(var(--nav-h,56px) + 32px)}
+}/* Тёмные темы: ярлыки не должны светиться — только поверхность темы */
 html[data-theme="oled"] .qa-tile,
 html[data-theme="oled"] .qa-status{background:#0d0d10;border-color:#1c1c22}
 html[data-theme="light"] .qa-tile,
@@ -1321,7 +1335,7 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
 /* --- Нижняя навигация ---   Раскладку панели (grid 2·FAB·2), отступы, safe-area, цвета табов и FAB
    задаёт ТОЛЬКО design-system.css (#appShell .tab-bar / .tb-btn / .nav-fab).
    Здесь ничего не дублируем — иначе inline-стили перебивают дизайн-систему. */
-@media(min-width:820px){.tab-bar{display:none}}
+@media(min-width:820px){.tab-bar{display:none!important}}
 /* Мобильная навигация и управление областью просмотра */
 @media(max-width:820px){
   html,body{height:100%;overflow:hidden}
