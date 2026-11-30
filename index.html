@@ -2447,11 +2447,17 @@ function lazyAlias(name) {
 /* Реестр обёрток и локальных реализаций — заполняется ниже. */
 lazyAlias._self = {};
 lazyAlias._locals = {};
-var openWaterSheet = lazyAlias('openWaterSheet');
-var togglePlanDetails = lazyAlias('togglePlanDetails');
-var openFoodQuickAdd = lazyAlias('openFoodQuickAdd');
-var addWater = lazyAlias('addWater');
-var resetWater = lazyAlias('resetWater');
+/* ВАЖНО: openWaterSheet, togglePlanDetails, openFoodQuickAdd, addWater и
+   resetWater объявлены в этом же IIFE как function declaration, а ниже
+   публикуются строками `window.X = X`. Значит window.X === обёртка, и
+   наивный lazyAlias уходил в бесконечную рекурсию (RangeError: Maximum
+   call stack size exceeded). Для них берём локальную реализацию напрямую:
+   она уже поднята (hoisting) и на момент вызова точно определена. */
+var openWaterSheet = function () { return openWaterSheetImpl.apply(this, arguments); };
+var togglePlanDetails = function () { return togglePlanDetailsImpl.apply(this, arguments); };
+var openFoodQuickAdd = function () { return openFoodQuickAddImpl.apply(this, arguments); };
+var addWater = function () { return addWaterImpl.apply(this, arguments); };
+var resetWater = function () { return resetWaterImpl.apply(this, arguments); };
 var addExRow = lazyAlias('addExRow');
 var togglePlanGroup = lazyAlias('togglePlanGroup');
 var addPlanExRow = lazyAlias('addPlanExRow');
@@ -2507,17 +2513,22 @@ function esc(s) {
 }
 
 /* ---------- Вода ---------- */
-window.addWater = function (ml) {
+/* Реализации воды. Имена с суффиксом Impl, чтобы не конфликтовать с
+   обёртками addWater/resetWater, объявленными выше (строка ~2438).
+   Публикуются в window ниже — после объявления. */
+function addWaterImpl(ml) {
   S.water[iso()] = (S.water[iso()] || 0) + ml;
   save();
   /* renderWater сам обновляет строку воды и дугу в «Плане дня» */
   renderWater(); renderOverview(); renderAch(); renderPlanRing(); renderFoodProgress(); renderFoodHost();
-};
-window.resetWater = function () {
+}
+function resetWaterImpl() {
   S.water[iso()] = 0;
   save();
   renderWater(); renderOverview(); renderPlanRing(); renderFoodProgress(); renderFoodHost();
-};
+}
+window.addWater = addWaterImpl;
+window.resetWater = resetWaterImpl;
 
 /* Карточка «Вода за 7 дней» удалена из раздела «Питание» по запросу.
    Функция сохранена как точка синхронизации: она держит в актуальном
@@ -2878,7 +2889,7 @@ window.openSheet = openSheet;
 window.closeSheet = closeSheet;
 
 /* ---------- Вода: шторка с произвольным объёмом ---------- */
-function openWaterSheet() {
+function openWaterSheetImpl() {
   var body =
     '<div class="gm-sheet-field"><label for="waterSheetInput">Сколько выпито, мл</label>' +
     '<input id="waterSheetInput" type="number" inputmode="numeric" min="1" max="3000" step="50" value="300" /></div>' +
@@ -2908,10 +2919,10 @@ function openWaterSheet() {
     }
   });
 }
-window.openWaterSheet = openWaterSheet;
+window.openWaterSheet = openWaterSheetImpl;
 
 /* ---------- План дня: раскрыть/свернуть подробности ---------- */
-function togglePlanDetails() {
+function togglePlanDetailsImpl() {
   var box = $('#planDetails');
   var btn = $('#planMoreBtn');
   if (!box || !btn) return;
@@ -2922,7 +2933,7 @@ function togglePlanDetails() {
   var card = $('#planCard');
   if (card) card.classList.toggle('plan-expanded', open);
 }
-window.togglePlanDetails = togglePlanDetails;
+window.togglePlanDetails = togglePlanDetailsImpl;
 
 /* ---------- «Записать еду» из карточки «План дня» ----------
    Порядок действий строго такой:
@@ -2932,7 +2943,7 @@ window.togglePlanDetails = togglePlanDetails;
    3) открываем вкладку «Поиск» в блоке «Что съел» и плавно скроллим к нему.
    Если модуль питания ещё не смонтирован — прокручиваем к началу раздела,
    чтобы кнопка никогда не оставалась «мёртвой». */
-function openFoodQuickAdd() {
+function openFoodQuickAddImpl() {
   var switched = false;
   if (typeof window.switchView === 'function') {
     try { window.switchView('food'); switched = true; } catch (e) {}
@@ -2967,7 +2978,7 @@ function openFoodQuickAdd() {
     setTimeout(run, 60);
   }
 }
-window.openFoodQuickAdd = openFoodQuickAdd;
+window.openFoodQuickAdd = openFoodQuickAddImpl;
 
 /* ---------- Диаграмма прогресса питания ----------
    Кольцо «Выполнение плана питания» и его легенда удалены из вкладки
