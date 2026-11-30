@@ -401,6 +401,24 @@ html[data-theme="oled"] #appShell .mobile-more-menu button.active {
   gap: 16px;
 }
 
+/* Контейнер раздела «Питание» (#foodHost).
+   Внутри живут карточки модуля питания (diet-modes.js) и карточка
+   «Добавки на сегодня». Это вертикальный стек, а не сетка: карточки
+   разной высоты и должны идти одна под другой на любой ширине экрана.
+   Поэтому перебиваем общие правила .bento (2 колонки на планшете,
+   1 колонка на телефоне) — здесь всегда одна колонка. */
+#appShell .bento#foodHost {
+  display: flex;
+  flex-direction: column;
+  grid-template-columns: none;
+  gap: 16px;
+}
+
+#appShell .bento#foodHost > * {
+  width: 100%;
+  min-width: 0;
+}
+
 #appShell .card,
 #appShell .view .card {
   position: relative;
