@@ -12,7 +12,7 @@
   'use strict';
 
   var KEY = 'gm.theme';
-  var META = { light: '#f0f9ff', dark: '#0b1220', midnight: '#0b1220', oled: '#000000' };
+  var META = { light: '#f0f9ff', dark: '#0b0d10', midnight: '#0b0d10', oled: '#000000' };
   var VALID = { light: 1, dark: 1, system: 1, midnight: 1, oled: 1 };
 
   var mql = null;
