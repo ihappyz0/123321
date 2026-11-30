@@ -184,16 +184,9 @@
   box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
 }
 
-#appShell .tabs {
-  background: rgba(255, 255, 255, 0.62);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--line);
-}
-
-#appShell .tabs-in::before {
-  color: var(--muted-2) !important;
-}
+/* Верхняя лента разделов (#appShell .tabs) удалена из разметки —
+   навигация живёт в нижнем Tab Bar. Стили .tab/.nav-divider оставлены:
+   .tab используется в мобильном меню «Ещё» и в подвкладках. */
 
 #appShell .tab {
   border-radius: var(--r-pill);
@@ -2281,10 +2274,6 @@ html[data-theme="light"] #appShell .gm-subtab.active {
     padding: 26px 24px 44px;
   }
 
-  #appShell .tabs-in {
-    max-width: 980px;
-  }
-
   #appShell .bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
@@ -2301,10 +2290,6 @@ html[data-theme="light"] #appShell .gm-subtab.active {
 
 @media (min-width: 1180px) {
   #appShell main.wrap {
-    max-width: 1120px;
-  }
-
-  #appShell .tabs-in {
     max-width: 1120px;
   }
 }
@@ -2647,51 +2632,8 @@ html[data-theme="oled"] #appShell .list::-webkit-scrollbar-thumb {
   flex-wrap: nowrap;
 }
 
-#appShell .hamburger {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: #fff;
-  color: var(--text-2);
-  font-size: 17px;
-  cursor: pointer;
-  box-shadow: var(--sh-1);
-  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease-out),
-    border-color var(--dur) var(--ease);
-}
-
-#appShell .hamburger:hover {
-  background: rgba(2, 132, 199, 0.07);
-  border-color: var(--line-strong);
-}
-
-#appShell .hamburger:active {
-  transform: scale(0.94);
-}
-
-/* Оверлей мобильного меню. z-index ниже таб-бара (50), иначе он накрывает
-   нижнюю панель и делает её кнопки некликабельными. */
-#appShell .nav-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 44;
-  background: rgba(6, 32, 48, 0.4);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur) var(--ease);
-}
-
-#appShell .nav-overlay.open,
-#appShell .nav-overlay.show,
-body.nav-open #appShell .nav-overlay {
-  opacity: 1;
-  pointer-events: auto;
-}
+/* Бургер и оверлей верхнего меню удалены из разметки вместе с лентой
+   разделов — навигация целиком в нижнем Tab Bar. */
 
 /* --- Иконки в заголовках карточек --- */
 #appShell .ico {
@@ -3212,7 +3154,6 @@ body.nav-open #appShell .nav-overlay {
   }
 
   #appShell .topbar,
-  #appShell .tabs,
   #appShell .tab-bar,
   #appShell .toast,
   #appShell .gm-pr-toast {
@@ -3347,7 +3288,7 @@ html[data-theme="light"] #appShell :is(
   }
 
   /* Горизонтальные скролл-контейнеры не «залипают» на краях */
-  #appShell :is(.gm-table-wrap, .tabs, .chips-row, .hscroll) {
+  #appShell :is(.gm-table-wrap, .chips-row, .hscroll) {
     scroll-snap-type: x proximity;
     overscroll-behavior-x: contain;
   }
