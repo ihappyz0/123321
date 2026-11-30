@@ -350,15 +350,15 @@
       '<div class="gmd-head-row"><div class="gmd-modes" id="gmdModes"></div></div>' +
       '<div class="gmd-desc" id="gmdDesc"></div>' +
       '<div class="gmd-kpis">' +
-        '<div class="gmd-kpi"><b id="gmdTarget">—</b><span>ккал цель</span></div>' +
-        '<div class="gmd-kpi amber"><b id="gmdLeft">—</b><span>осталось добрать</span></div>' +
-        '<div class="gmd-kpi pink"><b id="gmdEaten">—</b><span>съедено</span></div>' +
+        '<div class="gmd-kpi"><span>Цель</span><b id="gmdTarget">—</b><em>ккал</em></div>' +
+        '<div class="gmd-kpi amber"><span>Осталось</span><b id="gmdLeft">—</b><em>ккал</em></div>' +
+        '<div class="gmd-kpi pink"><span>Съедено</span><b id="gmdEaten">—</b><em>ккал</em></div>' +
       '</div>' +
-      '<div class="bar"><i id="gmdBar" style="width:0%"></i></div>' +
+      '<div class="gmd-progress"><div class="gmd-progress-track"><i id="gmdBar" style="width:0%"></i></div><span class="gmd-progress-cap" id="gmdBarCap">0%</span></div>' +
       '<div class="gmd-macros">' +
-        '<div class="gmd-m"><span>Белки</span><b id="gmdPv">—</b><div class="gmd-mb"><i id="gmdPb"></i></div></div>' +
-        '<div class="gmd-m"><span>Жиры</span><b id="gmdFv">—</b><div class="gmd-mb"><i id="gmdFb"></i></div></div>' +
-        '<div class="gmd-m"><span>Углеводы</span><b id="gmdCv">—</b><div class="gmd-mb"><i id="gmdCb"></i></div></div>' +
+        '<div class="gmd-m"><div class="gmd-m-top"><span>Белки</span><b id="gmdPv">—</b></div><div class="gmd-mb"><i id="gmdPb"></i></div></div>' +
+        '<div class="gmd-m"><div class="gmd-m-top"><span>Жиры</span><b id="gmdFv">—</b></div><div class="gmd-mb"><i id="gmdFb"></i></div></div>' +
+        '<div class="gmd-m"><div class="gmd-m-top"><span>Углеводы</span><b id="gmdCv">—</b></div><div class="gmd-mb"><i id="gmdCb"></i></div></div>' +
       '</div>' +
       '<div class="gmd-advice">' +
         '<details class="gmd-acc" id="gmdAccTips">' +
@@ -440,17 +440,28 @@
     '.gmd-mode:hover{background:rgba(139,92,246,.16);color:#e8eefc}' +
     '.gmd-mode.on{background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(45,212,191,.2));border-color:rgba(139,92,246,.55);color:#e8eefc}' +
     '.gmd-desc{font-size:12px;line-height:1.6;color:#c9d5ec;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.24);border-radius:14px;padding:11px 13px;margin-bottom:14px}' +
-    '.gmd-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:6px}' +
-    '.gmd-kpi{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:11px}' +
-    '.gmd-kpi b{display:block;font-size:24px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(135deg,#c4b5fd,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+    /* --- Калории: вертикальные плитки «подпись → цифра → единица».
+       Отличие от «Плана дня»: там строки-шкалы, здесь — плитки-счётчики
+       с градиентными цифрами. Стили разные, сетка общая. --- */
+    '.gmd-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}' +
+    '.gmd-kpi{display:flex;flex-direction:column;gap:1px;min-width:0;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:9px 10px}' +
+    '.gmd-kpi span{order:1;font-size:9.5px;font-weight:700;color:#8b9ab5;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.gmd-kpi b{order:2;display:block;font-size:20px;font-weight:800;letter-spacing:-.5px;line-height:1.15;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,#c4b5fd,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+    '.gmd-kpi em{order:3;font-style:normal;font-size:9px;font-weight:700;color:#6b7a94;letter-spacing:.3px}' +
     '.gmd-kpi.amber b{background:linear-gradient(135deg,#fde68a,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}' +
     '.gmd-kpi.pink b{background:linear-gradient(135deg,#f9a8d4,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}' +
-    '.gmd-kpi span{display:block;font-size:10px;color:#8b9ab5;margin-top:4px;font-weight:600}' +
-    '.gmd-macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}' +
-    '.gmd-m{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:10px}' +
-    '.gmd-m span{font-size:10px;color:#8b9ab5;font-weight:700;text-transform:uppercase;letter-spacing:.6px}' +
-    '.gmd-m b{display:block;font-size:13px;font-weight:800;margin-top:4px}' +
-    '.gmd-mb{height:5px;border-radius:99px;background:#0d1424;overflow:hidden;margin-top:7px}' +
+    /* Общий прогресс калорий — отдельная полоса с подписью процента справа */
+    '.gmd-progress{display:flex;align-items:center;gap:9px;margin-bottom:2px}' +
+    '.gmd-progress-track{flex:1 1 auto;min-width:0;height:6px;border-radius:99px;background:#0d1424;overflow:hidden}' +
+    '.gmd-progress-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#2dd4bf);transition:width .45s}' +
+    '.gmd-progress-cap{flex:0 0 auto;font-size:10px;font-weight:800;color:#5eead4;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}' +
+    /* Макросы: подпись и значение в одну строку, под ними полоса */
+    '.gmd-macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}' +
+    '.gmd-m{min-width:0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:8px 9px}' +
+    '.gmd-m-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}' +
+    '.gmd-m span{font-size:9.5px;color:#8b9ab5;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.gmd-m b{flex:0 0 auto;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}' +
+    '.gmd-mb{height:4px;border-radius:99px;background:#0d1424;overflow:hidden;margin-top:6px}' +
     '.gmd-mb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#2dd4bf);transition:width .45s}' +
     /* --- аккордеон советов: свёрнут по умолчанию, экономит экран --- */
     '.gmd-advice{display:flex;flex-direction:column;gap:8px;margin-top:12px}' +
@@ -475,14 +486,14 @@
     '.gmd-mode-trigger{padding:9px 11px;font-size:12.5px;border-radius:12px;box-shadow:0 4px 14px rgba(139,92,246,.18)}' +
     '.gmd-mode-trigger .gmd-mt-left b{font-size:14px}' +
     '.gmd-desc{font-size:11.5px;line-height:1.5;padding:8px 11px;margin-bottom:10px;border-radius:12px}' +
-    '.gmd-kpis{gap:7px;margin-bottom:5px}' +
+    '.gmd-kpis{gap:8px;margin-bottom:8px}' +
     '.gmd-kpi{padding:8px 9px;border-radius:12px}' +
     '.gmd-kpi b{font-size:19px;letter-spacing:-.4px}' +
-    '.gmd-kpi span{font-size:9.5px;margin-top:2px}' +
+    '.gmd-kpi span{font-size:9px}' +
     '.gmd-macros{gap:7px;margin-top:9px}' +
-    '.gmd-m{padding:8px 9px;border-radius:12px}' +
-    '.gmd-m span{font-size:9.5px}' +
-    '.gmd-m b{font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}' +
+    '.gmd-m{padding:7px 8px;border-radius:11px}' +
+    '.gmd-m span{font-size:9px}' +
+    '.gmd-m b{font-size:11px}' +
     '.gmd-mb{height:4px;margin-top:5px}' +
     '.gmd-form{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}' +
     '.gmd-hint{margin-top:12px;font-size:12px;line-height:1.65;color:#c9d5ec;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.24);border-radius:14px;padding:11px 13px}' +
@@ -678,6 +689,8 @@
     document.getElementById('gmdLeft').textContent = leftK;
     document.getElementById('gmdEaten').textContent = eat.k;
     document.getElementById('gmdBar').style.width = pct + '%';
+    var cap = document.getElementById('gmdBarCap');
+    if (cap) cap.textContent = pct + '%';
     document.getElementById('gmdPv').textContent = Math.round(eat.p) + ' / ' + tg.p + ' г';
     document.getElementById('gmdFv').textContent = Math.round(eat.f) + ' / ' + tg.f + ' г';
     document.getElementById('gmdCv').textContent = Math.round(eat.c) + ' / ' + tg.c + ' г';
