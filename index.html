@@ -1261,8 +1261,7 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
       <div class="theme-picker" id="themePicker">
         <button class="theme-toggle" id="themeToggle" type="button"
                 aria-label="Тема оформления: Системная" aria-haspopup="listbox"
-                aria-expanded="false" aria-controls="themeMenu" title="Тема: Системная"
-                onclick="GMThemeUI.open(event)">
+                aria-expanded="false" aria-controls="themeMenu" title="Тема: Системная">
           <span id="themeToggleIco" aria-hidden="true">🌗</span>
         </button>
         <div class="theme-menu" id="themeMenu" role="listbox" aria-label="Тема оформления" hidden>
@@ -2389,6 +2388,13 @@ window.closeModal = function () {
    функция — там нужен либо window.closeModal, либо локальная ссылка.
    Даём локальный алиас, чтобы все 12 существующих вызовов работали. */
 var closeModal = window.closeModal;
+
+/* togglePlanCard объявлен как window.togglePlanCard (строка 2224), а в
+   разметке заголовка «Запланированная тренировка» вызывается голой
+   функцией: onclick="togglePlanCard()". В строгом режиме ('use strict',
+   строка 2028) и в мобильных WebView это давало ReferenceError —
+   заголовок не раскрывал блок #planCardBody. Тот же алиас, что и выше. */
+var togglePlanCard = window.togglePlanCard;
 function openModal(html) {
   $('#modalBox').innerHTML = html;
   $('#modal').classList.add('open');
@@ -5072,6 +5078,11 @@ restoreScroll();
 
   var opts = Array.prototype.slice.call(menu.querySelectorAll('[data-theme-opt]'));
 
+  /* Панель переносим в <body>: внутри шапки её обрезали overflow и
+     backdrop-filter, поэтому список был невидим и не реагировал на клики.
+     Делаем это после кэширования opts — ссылки на пункты сохраняются. */
+  if (menu.parentNode !== document.body) document.body.appendChild(menu);
+
   function currentPref() {
     if (!window.GMTheme) return 'system';
     var p = GMTheme.current();
@@ -5094,21 +5105,40 @@ restoreScroll();
 
   function isOpen() { return !menu.hidden; }
 
+  /* Меню рендерится в <body> и позиционируется fixed — так его не могут
+     обрезать overflow/backdrop-filter шапки, из-за которых панель
+     становилась невидимой и «некликабельной». */
+  function place() {
+    var b = btn.getBoundingClientRect();
+    var m = menu.getBoundingClientRect();
+    var w = m.width || 248;
+    var left = b.right - w;
+    if (left < 8) left = 8;
+    if (left + w > window.innerWidth - 8) left = window.innerWidth - w - 8;
+    var top = b.bottom + 8;
+    /* Если снизу не хватает места — раскрываем вверх */
+    if (top + m.height > window.innerHeight - 8 && b.top - m.height - 8 > 8) {
+      top = b.top - m.height - 8;
+    }
+    menu.style.left = Math.round(left) + 'px';
+    menu.style.top = Math.round(top) + 'px';
+    menu.style.right = 'auto';
+  }
+
   function open() {
     if (isOpen()) return;
     menu.hidden = false;
     btn.setAttribute('aria-expanded', 'true');
     picker.classList.add('is-open');
-    /* Позиционируем меню по правому краю кнопки, не вылезая за экран. */
-    menu.style.right = '0';
-    menu.style.left = 'auto';
-    var r = menu.getBoundingClientRect();
-    if (r.left < 8) {
-      menu.style.right = 'auto';
-      menu.style.left = '0';
-    }
-    var active = menu.querySelector('[aria-selected="true"]');
-    if (active && active.focus) active.focus({ preventScroll: true });
+    place();
+    /* Фокус НЕ переводим на пункт: на тач-устройствах это вызывает
+       «залипание» подсветки и лишний скролл, а меню и так доступно. */
+  }
+
+  /* Единая точка переключения — навешиваем обработчики в JS,
+     а не через inline onclick (он ломался, если GMThemeUI ещё не готов). */
+  function toggle() {
+    if (isOpen()) close(false); else open();
   }
 
   function close(focusBtn) {
@@ -5125,22 +5155,29 @@ restoreScroll();
     close(true);
   }
 
+  /* Основной обработчик — click (мышь, палец, клавиатура).
+     preventDefault на pointerdown НЕ используем: он подавляет click
+     и ломает активацию с клавиатуры (Enter/Space). */
   btn.addEventListener('click', function (e) {
+    e.preventDefault();
     e.stopPropagation();
-    if (isOpen()) close(false); else open();
+    toggle();
   });
 
   opts.forEach(function (o) {
     o.addEventListener('click', function (e) {
+      e.preventDefault();
       e.stopPropagation();
       choose(o.getAttribute('data-theme-opt'));
     });
   });
 
-  /* Клик вне меню закрывает его. */
+  /* Клик вне меню закрывает его. Слушаем на фазе всплытия,
+     чтобы не мешать обработчику самой кнопки.
+     Панель живёт в <body>, поэтому проверяем и её тоже. */
   document.addEventListener('click', function (e) {
     if (!isOpen()) return;
-    if (picker.contains(e.target)) return;
+    if (picker.contains(e.target) || menu.contains(e.target)) return;
     close(false);
   });
 
@@ -5163,11 +5200,15 @@ restoreScroll();
   var main = document.querySelector('main.wrap');
   if (main) main.addEventListener('scroll', function () { close(false); }, { passive: true });
 
+  /* При ресайзе/повороте экрана пересчитываем позицию, а не закрываем. */
+  window.addEventListener('resize', function () { if (isOpen()) place(); }, { passive: true });
+  window.addEventListener('orientationchange', function () { if (isOpen()) place(); }, { passive: true });
+
   window.addEventListener('gm:themechange', sync);
   document.addEventListener('DOMContentLoaded', sync);
   sync();
 
-  window.GMThemeUI = { open: open, close: close, sync: sync };
+  window.GMThemeUI = { open: open, close: close, toggle: toggle, sync: sync };
 })();
 })();
 </script>
