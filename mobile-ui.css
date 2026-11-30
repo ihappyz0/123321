@@ -383,56 +383,106 @@ html[data-theme="light"] #appShell .gm-subtabs {
   background: rgba(2, 132, 199, 0.05);
 }
 
-/* Карточка «Сегодняшняя тренировка» */
+/* Карточка «Сегодняшняя тренировка» — вертикальная, без схемы тела */
 #appShell .gm-today-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 14px;
-  align-items: center;
+  display: block;
   padding: 16px;
-  border: 1px solid rgba(45, 212, 191, 0.28);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: linear-gradient(135deg, rgba(45, 212, 191, 0.12), rgba(139, 92, 246, 0.1));
+  background: var(--surface-2);
   margin-bottom: 14px;
 }
-#appShell .gm-today-card .gtc-body { min-width: 0; }
+
+/* Шапка: статус слева, кольцо недели справа */
+#appShell .gm-today-card .gtc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 #appShell .gm-today-card .gtc-kicker {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(45, 212, 191, 0.18);
+  background: var(--accent-soft);
   color: var(--accent);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.4px;
   text-transform: uppercase;
+  white-space: nowrap;
 }
+#appShell .gm-today-card .gtc-kicker.is-live { color: #b45309; background: rgba(245, 158, 11, 0.16); }
+#appShell .gm-today-card .gtc-kicker.is-rest { color: var(--text-muted); background: var(--surface-3); }
+#appShell .gm-today-card .gtc-kicker.is-done { color: #047857; background: rgba(16, 185, 129, 0.16); }
+
+/* Кольцо недели */
+#appShell .gm-today-card .gtc-ring {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+}
+#appShell .gm-today-card .gtc-ring svg { width: 100%; height: 100%; display: block; }
+#appShell .gm-today-card .gtc-ring b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+#appShell .gm-today-card .gtc-ring b i {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
 #appShell .gm-today-card h3 {
-  margin: 8px 0 4px;
+  margin: 10px 0 6px;
   font-size: 17px;
   line-height: 1.25;
 }
 #appShell .gm-today-card .gtc-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
-  color: var(--muted);
-  font-size: 11.5px;
+  gap: 4px 12px;
+  color: var(--text-muted);
+  font-size: 12px;
 }
+
+/* Группы мышц — читаемые чипы вместо человечка */
+#appShell .gm-today-card .gtc-focus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+#appShell .gm-today-card .gtc-focus-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-3);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
 #appShell .gm-today-card .gtc-actions {
   display: flex;
-  flex-direction: column;
-  gap: 7px;
-  flex: 0 0 auto;
+  gap: 8px;
+  margin-top: 14px;
 }
-#appShell .gm-today-card .gtc-actions .btn { min-width: 132px; }
-#appShell .gm-mini-map { width: 62px; height: 62px; flex: 0 0 auto; }
-@media (max-width: 480px) {
-  #appShell .gm-today-card { grid-template-columns: minmax(0, 1fr); }
-  #appShell .gm-today-card .gtc-actions { flex-direction: row; flex-wrap: wrap; }
-  #appShell .gm-today-card .gtc-actions .btn { flex: 1 1 130px; min-width: 0; }
+#appShell .gm-today-card .gtc-actions .btn { flex: 1 1 0; min-width: 0; }
+@media (max-width: 380px) {
+  #appShell .gm-today-card .gtc-actions { flex-direction: column; }
 }
 
 /* Чек-ин */
