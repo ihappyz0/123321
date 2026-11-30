@@ -75,24 +75,12 @@
     onDone: null
   };
 
-  function restEls() {
-    return {
-      bar: document.getElementById('gmRestBar'),
-      time: document.getElementById('gmRestTime'),
-      label: document.getElementById('gmRestLabel')
-    };
-  }
-
+  /* Отрисовка делегируется единой пилюле rest-timer.js.
+     Здесь только уведомляем её о необходимости обновиться. */
   function paintRest() {
-    var e = restEls();
-    if (!e.bar) return;
-    if (e.time) e.time.textContent = mmss(rest.left);
-    if (e.label) e.label.textContent = rest.label || 'Отдых';
-    var visible = !!(rest.running || rest.left > 0);
-    e.bar.classList.toggle('show', visible);
-    /* резерв места под пилюлю, чтобы она не закрывала последнюю карточку */
-    var shell = document.getElementById('appShell');
-    if (shell) shell.classList.toggle('gm-rest-open', visible);
+    if (window.GM && GM.rest && typeof GM.rest.sync === 'function') {
+      try { GM.rest.sync(); } catch (e) { /* модуль ещё не готов */ }
+    }
   }
 
   function mmss(sec) {
@@ -128,8 +116,6 @@
     if (rest.timer) { clearInterval(rest.timer); rest.timer = null; }
     rest.running = false;
     rest.left = 0;
-    var e = restEls();
-    if (e.bar) e.bar.classList.remove('show');
     var shell = document.getElementById('appShell');
     if (shell) shell.classList.remove('gm-rest-open');
     if (!silent) paintRest();
