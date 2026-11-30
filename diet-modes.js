@@ -594,7 +594,7 @@
     '.gmd-hint b{color:#5eead4}' +
     '.gmd-quick{scroll-margin-top:84px}' +
     '.gmd-quick #gmdQuickBody{min-height:60px}' +
-    '.gmd-quick.gmd-flash{box-shadow:0 0 0 2px rgba(2,132,199,.55),0 10px 26px rgba(2,132,199,.18);transition:box-shadow .25s}' +
+    '.gmd-quick.gmd-flash{box-shadow:0 0 0 2px var(--accent),0 10px 26px rgba(2,132,199,.18);transition:box-shadow .25s}' +
     '.gmd-quick #gmdSearchList{max-height:46vh}' +
     '.gmd-sub{font-size:12px;color:#8b9ab5;margin-bottom:12px;line-height:1.55}' +
     '.gmd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}' +
@@ -926,20 +926,23 @@
   var qFocus = false;
 
   function gotoQuick(tab) {
+    /* 1. Раздел «Питание» показываем ПЕРВЫМ: пока он скрыт, карточка имеет
+       нулевые размеры и любая прокрутка уходит в пустоту. */
+    var view = document.getElementById('view-food');
+    if (view && !view.classList.contains('active')) {
+      if (typeof window.switchView === 'function') {
+        try { window.switchView('food'); } catch (e) {}
+      } else if (window.GM && window.GM.core && typeof window.GM.core.switchView === 'function') {
+        try { window.GM.core.switchView('food'); } catch (e) {}
+      }
+    }
+    /* 2. Вкладку переключаем и панель рисуем уже в видимом разделе. */
     if (tab && tab !== qTab) { qTab = tab; qFocus = true; renderQuickTab(); }
     else if (tab) { qFocus = true; renderQuickTab(); }
     /* Если панель ещё не отрисована (модуль смонтировался позже) — рисуем. */
     if (!document.getElementById('gmdQuickBody')) renderQuickTab();
     var card = document.getElementById('gmdQuickCard');
     if (!card) return;
-    /* Раздел «Питание» может быть скрыт: сначала показываем его, иначе
-       scrollIntoView не даёт видимого результата. */
-    var view = card.closest ? card.closest('.view') : null;
-    if (view && !view.classList.contains('active')) {
-      if (typeof window.switchView === 'function') {
-        try { window.switchView('food'); } catch (e) {}
-      }
-    }
     var go = function () {
       /* Скроллим контейнер раздела, а не window: в приложении прокручивается
          main.wrap, поэтому scrollIntoView по карточке работает нестабильно. */
