@@ -3292,3 +3292,126 @@ html[data-theme="light"] #appShell :is(
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   31. ЗАЩИТА ОТ «ВЕРТИКАЛЬНОГО ТЕКСТА» В FLEX/GRID-СТРОКАХ
+   --------------------------------------------------------------------------
+   Причина бага: глобальное `overflow-wrap: anywhere` на всех span внутри
+   #appShell + flex-контейнер без min-width:0. Браузер считал минимальную
+   ширину текста равной ширине ОДНОГО символа и сжимал подпись в столбик
+   («К а л о р и и  0 / 3 0 1 0»). Ниже — жёсткая нормализация.
+   ========================================================================== */
+
+/* 31.1. Любой flex-ребёнок по умолчанию может ужиматься, но не до нуля */
+#appShell .plan-row,
+#appShell .plan-row-top,
+#appShell .row,
+#appShell .rec-item-top,
+#appShell .gm-set-row,
+#appShell .gm-toggle-row,
+#appShell .ex-row,
+#appShell .kpi-row,
+#appShell .stat-row,
+#appShell .food-legend,
+#appShell .food-legend > * {
+  min-width: 0;
+}
+
+/* 31.2. Текстовая часть строки — переносится по словам, а не по буквам */
+#appShell .plan-row-top > span,
+#appShell .row > span,
+#appShell .rec-item-top > span,
+#appShell .gm-set-row > span,
+#appShell .ex-row > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  white-space: normal;
+}
+
+/* 31.3. Числовая часть — не рвётся никогда, цифры моноширинные */
+#appShell .plan-row-top > b,
+#appShell .row > b,
+#appShell .rec-item-top > b,
+#appShell .gm-set-row > b,
+#appShell .ex-row > b,
+#appShell .kpi-row > b,
+#appShell .stat-row > b {
+  flex: 0 0 auto;
+  min-width: 0;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 31.4. Сетки: колонки не распираются содержимым */
+#appShell .plan-split,
+#appShell .food-progress,
+#appShell .bento,
+#appShell .rec-list,
+#appShell .template-grid,
+#appShell .exercise-library-list,
+#appShell .quick-grid {
+  min-width: 0;
+}
+
+#appShell .plan-split > *,
+#appShell .food-progress > *,
+#appShell .bento > *,
+#appShell .rec-list > * {
+  min-width: 0;
+}
+
+/* 31.5. Узкие экраны: план дня в одну колонку, кольцо по центру */
+@media (max-width: 640px) {
+  #appShell .plan-split {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+  }
+
+  #appShell .plan-split > #planBars {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #appShell .plan-ring-wrap {
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+  }
+
+  #appShell .plan-row-top {
+    flex-wrap: nowrap !important;
+    gap: 6px;
+  }
+}
+
+/* 31.6. Очень узкие экраны (iPhone SE, 320–360px): цифры мельче, но в строку */
+@media (max-width: 380px) {
+  #appShell .plan-row-top {
+    font-size: 10.5px;
+    gap: 5px;
+  }
+
+  #appShell .plan-row-top > b {
+    font-size: 10.5px;
+  }
+
+  #appShell .plan-card {
+    padding: 13px 11px;
+  }
+}
+
+/* 31.7. Длинные URL/коды — только в специально отведённых местах */
+#appShell .pf-code,
+#appShell .gm-pass-full .pf-code,
+#appShell .code-block,
+#appShell .url-text {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
