@@ -1517,11 +1517,14 @@
   function refreshPhotoGuess() {
     var res = document.getElementById('gmdPhotoRes');
     if (!res) return;
+    /* photoSearch() вызывает эту функцию на каждый ввод символа. Без выхода
+       по уже нарисованному статусу каждый символ добавлял новый блок
+       «Сфотографируй блюдо» — над списком копились десятки копий. */
     if (res.querySelector('.gmd-ai-result') || res.querySelector('.gmd-ai-status')) return;
     /* Контейнер калькулятора создаём только если его ещё нет: иначе при
        повторном вызове в документе оказывалось два #gmdPhotoCalc, и
        getElementById() возвращал первый (пустой) — расчёт уходил в никуда. */
-    if (!document.getElementById('gmdPhotoCalc')) {
+    if (!res.querySelector('#gmdPhotoCalc')) {
       var calc = document.createElement('div');
       calc.id = 'gmdPhotoCalc';
       res.appendChild(calc);
@@ -1551,7 +1554,9 @@
       if (res) {
         var old = res.querySelectorAll('.gmd-ai-result, .gmd-ai-status, .gmd-ai-prompt');
         for (var oi = 0; oi < old.length; oi++) old[oi].remove();
-        var oldCalc = document.getElementById('gmdPhotoCalc');
+        /* Старый калькулятор мог жить внутри удалённого .gmd-ai-result —
+         тогда его уже нет. Оставшийся (созданный refreshPhotoGuess) чистим. */
+        var oldCalc = res.querySelector('#gmdPhotoCalc');
         if (oldCalc) oldCalc.innerHTML = '';
       }
       /* Автоопределение — единственный основной путь. Согласие спрашиваем
@@ -1765,19 +1770,25 @@
       '<input id="gmdPhotoG" type="number" inputmode="numeric" step="10" value="' + portionWeight(r) + '"></div>' +
       '<div class="gmd-total" id="gmdPhotoOut"></div>' +
       '<div class="btn-row"><button class="btn primary full" data-gmd="photoAdd" data-i="' + i + '">✓ Добавить в дневник</button></div>';
-    photoCalc(i);
-    var g = document.getElementById('gmdPhotoG');
-    if (g) g.addEventListener('input', function () { photoCalc(i); });
+    photoCalc(i, box);
+    var g = box.querySelector('#gmdPhotoG');
+    if (g) g.addEventListener('input', function () { photoCalc(i, box); });
     /* Прокручиваем к калькулятору: на телефоне блок появляется ниже
        экрана, и казалось, что нажатие на блюдо ничего не сделало. */
     try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
   }
 
-  function photoCalc(i) {
+  /* host — контейнер калькулятора. Ищем поля ВНУТРИ него, а не по всему
+     документу: при повторном снимке в DOM остаётся старый блок результата
+     с такими же id, и getElementById() возвращал чужой инпут — вес менялся,
+     а цифры не пересчитывались. */
+  function photoCalc(i, host) {
     var r = R[i];
     if (!r) return;
-    var gEl = document.getElementById('gmdPhotoG');
-    var out = document.getElementById('gmdPhotoOut');
+    var scope = host || document.getElementById('gmdPhotoCalc');
+    if (!scope) return;
+    var gEl = scope.querySelector('#gmdPhotoG');
+    var out = scope.querySelector('#gmdPhotoOut');
     if (!gEl || !out) return;
     var grams = Number(gEl.value) || portionWeight(r);
     var v = fromGrams(per100(r), grams);
@@ -3085,14 +3096,22 @@
       return;
     }
     if (act === 'photoPick') {
-      photoPick(Number(btn.getAttribute('data-i')));
+      /* Кнопка живёт либо в блоке результата распознавания, либо в ручном
+         поиске. Передаём контейнер этого блока, иначе photoPick() возьмёт
+         первый #gmdPhotoCalc из документа — от прошлого снимка. */
+      var hostP = (btn.closest && btn.closest('.gmd-ai-result')) || null;
+      photoPick(Number(btn.getAttribute('data-i')), hostP ? hostP.querySelector('#gmdPhotoCalc') : null);
       return;
     }
     if (act === 'photoAdd') {
       var iP = Number(btn.getAttribute('data-i'));
       var rP = R[iP];
       if (!rP) return;
-      var gElP = document.getElementById('gmdPhotoG');
+      /* Вес берём из калькулятора, в котором нажата кнопка, а не из первого
+         #gmdPhotoG в документе: после повторного снимка в DOM остаётся
+         старый блок, и в дневник уходил вес из него. */
+      var scopeP = (btn.closest && btn.closest('#gmdPhotoCalc')) || document.getElementById('gmdPhotoCalc');
+      var gElP = scopeP ? scopeP.querySelector('#gmdPhotoG') : null;
       var gramsP = gElP ? (Number(gElP.value) || portionWeight(rP)) : portionWeight(rP);
       var vP = fromGrams(per100(rP), gramsP);
       addFood(rP.n + ' · ' + gramsP + ' г', vP.k, vP.p, vP.f, vP.c);
