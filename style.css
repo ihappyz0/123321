@@ -2973,6 +2973,17 @@ html[data-theme="light"] #appShell :is(
   word-break: normal;
 }
 
+/* Исключение: ячейки горизонтальных лент метрик (.gmd-cell, .plan-metric).
+   Там подпись и значение обязаны оставаться в одну строку — иначе
+   «УГЛЕВОДЫ» рвётся на «УГЛЕ / ВОД / Ы», а «0 / 135 г» на три строки.
+   Специфичность (1,2,1) выше, чем у правила выше (1,1,1). */
+#appShell .gmd-cell :is(span, b, em),
+#appShell .plan-metric :is(span, b, em) {
+  overflow-wrap: normal;
+  word-break: keep-all;
+  white-space: nowrap;
+}
+
 /* Длинные слова и ссылки не распирают контейнер.
    ВАЖНО: только break-word — anywhere ломает слова по буквам и
    схлопывает flex-строки до ширины одного символа. */
@@ -3504,18 +3515,10 @@ html[data-theme="light"] #appShell .muscle-map .label {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   }
 
-  /* Лента калорий: 4 счётчика в ряд. На 390px ячейка ~78px —
-     цифра «3000» и подпись «Осталось» помещаются целиком.
-     На Pro Max (430px) ячейка ~92px — с запасом. */
-  #appShell .gmd-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  }
-
-  /* Лента БЖУ: три макроса в ряд, всегда. На 430px ячейка ~120px —
-     подпись «УГЛЕВОДЫ» (9 знаков) влезает в одну строку. */
-  #appShell .gmd-strip-macro {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
+  /* Ленты .gmd-strip (калории и БЖУ) намеренно НЕ трогаем здесь:
+     их колонки задаёт diet-modes.js. Два источника истины на одно
+     свойство с !important спорили друг с другом — лента то схлопывалась
+     в столбик, то обрезала подписи. */
 
   #appShell :is(.plan-split, .food-progress, .rec-body) {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -3523,19 +3526,8 @@ html[data-theme="light"] #appShell .muscle-map .label {
   }
 }
 
-@media (max-width: 400px) {
-  /* Совсем узкие экраны (iPhone SE, mini): 2 колонки вместо 4,
-     иначе подписи ломаются посередине слова. */
-  #appShell .gmd-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  /* БЖУ остаётся в 3 колонки: значения короткие («0 / 135 г»),
-     а подпись «УГЛЕВОДЫ» при 9px влезает и в 100px. */
-  #appShell .gmd-strip-macro {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-}
+/* Ленты .gmd-strip на узких экранах тоже переключает diet-modes.js —
+   единый источник истины, без дублирующих !important. */
 
 @media (max-width: 380px) {
   #appShell :is(.kpi, .kpi-sub b, .dur, .val, .num, .pct) {
