@@ -831,12 +831,6 @@ html:not([data-theme="light"]) .plan-ring-rows .row-water b{color:#7dd3fc}
 .gm-checkin-summary-text small .num{display:inline;font-size:inherit;font-variant-numeric:tabular-nums;font-weight:800;color:var(--text);letter-spacing:0}
 .gm-checkin-summary .btn{flex:0 0 auto;min-height:44px;white-space:nowrap}
 
-/* Компактная статистика внизу Обзора */
-.overview-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:16px}
-.ov-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
-.ov-stat b{display:block;font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.3px;line-height:1.2;font-variant-numeric:tabular-nums}
-.ov-stat span{display:block;font-size:10.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
 /* Универсальная шторка ввода (bottom sheet) */
 .gm-sheet-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:120;opacity:0;transition:opacity .22s ease;backdrop-filter:blur(2px)}
 .gm-sheet-backdrop.open{opacity:1}
@@ -1346,10 +1340,6 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
       </div>
     </div>
 
-    <div class="bento" id="overviewGrid"></div>
-
-    <!-- Компактная статистика внизу страницы -->
-    <div class="overview-stats" id="overviewStats" aria-label="Краткая статистика"></div>
   </section>
 
   <section class="view" id="view-food">
@@ -2344,15 +2334,6 @@ function renderWater() {
   if (bar) bar.style.width = pct + '%';
   var hint = $('#waterHint');
   if (hint) hint.textContent = hintText;
-  /* Отдельную карточку воды в Обзоре больше не создаём: вода живёт в блоке
-     «План дня» (строка под калориями + синяя дуга кольца), а подробный
-     дневник воды — в разделе «Питание». Если старая карточка осталась от
-     предыдущей версии — убираем, чтобы не было дубля. */
-  var ov = $('#overviewGrid');
-  if (ov) {
-    var stale = ov.querySelector('.water-card');
-    if (stale) stale.remove();
-  }
   /* Строку воды в «Плане дня» держим в актуальном состоянии: renderWater
      вызывается и из разделов, где renderPlanRing мог не сработать.
      Защита от рекурсии — renderPlanRing сам renderWater не вызывает. */
@@ -2600,7 +2581,7 @@ function renderPlanRing(force) {
     }
   }
 
-  if (typeof renderOverviewStats === 'function') renderOverviewStats();
+  if (typeof renderFoodProgress === 'function') renderFoodProgress();
 }
 window.renderPlanRing = renderPlanRing;
 /* ---------- Шторка ввода (bottom sheet) ---------- */
@@ -2694,40 +2675,6 @@ function togglePlanDetails() {
   if (card) card.classList.toggle('plan-expanded', open);
 }
 window.togglePlanDetails = togglePlanDetails;
-
-/* ---------- Компактная статистика внизу Обзора ---------- */
-function renderOverviewStats() {
-  var host = $('#overviewStats');
-  if (!host) return;
-  var t = sumFood(todayFood());
-  var ml = waterToday();
-  var wg = waterGoal();
-  var week = 0;
-  for (var i = 0; i < 7; i++) {
-    var d = new Date(); d.setDate(d.getDate() - i);
-    var k = iso(d);
-    week += S.workouts.filter(function (w) { return w.date === k; }).length;
-  }
-  var target = Number(S.profile && S.profile.perWeek) || 4;
-  var streak = 0;
-  for (var j = 0; j < 60; j++) {
-    var dd = new Date(); dd.setDate(dd.getDate() - j);
-    var kk = iso(dd);
-    var has = S.workouts.some(function (w) { return w.date === kk; }) || (S.food[kk] && S.food[kk].length);
-    if (has) streak++; else if (j > 0) break;
-  }
-  var items = [
-    { v: fmt(t.kcal), l: 'ккал' },
-    { v: fmt(t.p) + ' г', l: 'белки' },
-    { v: ml + ' мл', l: 'вода' },
-    { v: week + '/' + target, l: 'трен. нед.' },
-    { v: streak + ' дн', l: 'серия' }
-  ];
-  host.innerHTML = items.map(function (it) {
-    return '<div class="ov-stat"><b>' + it.v + '</b><span>' + it.l + '</span></div>';
-  }).join('');
-}
-window.renderOverviewStats = renderOverviewStats;
 
 /* ---------- Большая диаграмма прогресса питания ---------- */
 function renderFoodProgress() {
@@ -4806,9 +4753,6 @@ function renderAch() {
 
 /* ---------- Обзор ---------- */
 function renderOverview() {
-  var g = macroGoal();
-  var t = sumFood(todayFood());
-  var ml = waterToday(), wg = waterGoal();
   var week = 0;
   for (var i = 0; i < 7; i++) {
     var d = new Date(); d.setDate(d.getDate() - i);
@@ -4816,28 +4760,10 @@ function renderOverview() {
     week += S.workouts.filter(function (w) { return w.date === k; }).length;
   }
   var plan = S.profile.plan || 4;
-  var cur = lastWeight();
 
   $('#streakChip').textContent = '🔥 ' + computeStreak();
   $('#goalChip').textContent = S.profile.goal;
   $('#greeting').textContent = (S.profile.name || 'Атлет') + ' · ' + S.profile.goal;
-
-  var weekPct = Math.min(100, Math.round(week / plan * 100));
-  var overviewGrid = $('#overviewGrid');
-
-  overviewGrid.innerHTML =
-    '<div class="card">' +
-      '<h3><span class="ico">🏋️</span> Тренировки</h3>' +
-      '<div class="kpi-row"><span class="kpi">' + week + '</span><span class="unit">/ ' + plan + ' за неделю</span></div>' +
-      '<div class="bar green"><i style="width:' + weekPct + '%"></i></div>' +
-      '<p class="kpi-sub">Серия: ' + computeStreak() + ' дн. подряд</p>' +
-    '</div>' +
-    '<div class="card">' +
-      '<h3><span class="ico">⚖️</span> Вес</h3>' +
-      '<div class="kpi-row"><span class="kpi pink">' + cur.toFixed(1) + '</span><span class="unit">кг</span></div>' +
-      '<p class="kpi-sub">Цель: ' + S.profile.goal + ' · норма воды ' + fmt(wg) + ' мл</p>' +
-      '<div class="btn-row"><button class="btn sm primary" onclick="window.openWeightModal()">📈 Прогресс</button></div>' +
-    '</div>';
 
   var b = $('#bannerTitle'), bt = $('#bannerText');
   if (!S.workouts.length) { b.textContent = 'Стартуем!'; bt.textContent = 'Запишите первую тренировку и заполните питание — дальше приложение подстроится.'; }
