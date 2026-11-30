@@ -492,12 +492,20 @@
     html += '</div></div>';
 
     html += '<div class="card"><h3><span class="ico">⚙️</span> Отдых по умолчанию</h3>' +
-      '<div class="kpi-sub" style="margin:4px 0 10px">Запускается автоматически при отметке подхода.</div>' +
+      '<div class="kpi-sub" style="margin:4px 0 10px">Единая настройка: этот таймер запускается автоматически при отметке подхода в любой вкладке и показывается плавающей пилюлей над нижней панелью.</div>' +
       '<div class="gm-stepper" style="max-width:220px">' +
-      '<button type="button" onclick="GM.ui.setDefaultRest(-15)">−</button>' +
-      '<input type="text" inputmode="numeric" value="' + (GM.state().settings && GM.state().settings.defaultRest || 90) + '" onchange="GM.ui.setDefaultRestTo(this.value)">' +
-      '<button type="button" onclick="GM.ui.setDefaultRest(15)">+</button></div>' +
-      '<div class="kpi-sub" style="margin-top:6px">секунд</div></div>';
+      '<button type="button" aria-label="Уменьшить отдых на 15 секунд" onclick="GM.ui.setDefaultRest(-15)">−</button>' +
+      '<input type="text" inputmode="numeric" aria-label="Отдых по умолчанию, секунд" value="' + (GM.state().settings && GM.state().settings.defaultRest || 90) + '" onchange="GM.ui.setDefaultRestTo(this.value)">' +
+      '<button type="button" aria-label="Увеличить отдых на 15 секунд" onclick="GM.ui.setDefaultRest(15)">+</button></div>' +
+      '<div class="kpi-sub" style="margin-top:6px">секунд</div>' +
+      '<div class="gm-rest-quick">' +
+      [45, 60, 90, 120, 180].map(function (s) {
+        var cur = Number(GM.state().settings && GM.state().settings.defaultRest) || 90;
+        return '<button type="button" class="gm-rest-chip' + (cur === s ? ' on' : '') + '" onclick="GM.ui.setDefaultRestTo(' + s + ')">' + s + ' с</button>';
+      }).join('') +
+      '</div>' +
+      '<button class="btn ghost" style="margin-top:10px" onclick="GM.ui.startRestNow()">▶ Запустить отдых сейчас</button>' +
+      '</div>';
 
     box.innerHTML = html;
   }
@@ -1208,6 +1216,13 @@
       S.settings.defaultRest = Math.max(15, Math.min(600, Number(v) || 90));
       GM.save();
       renderTimersPane();
+    },
+    /* Ручной запуск глобального таймера отдыха из настроек таймеров */
+    startRestNow: function () {
+      var S = GM.state();
+      var sec = Number(S.settings && S.settings.defaultRest) || 90;
+      T().startRest(sec, 'Отдых');
+      GM.toast('Отдых ' + sec + ' с запущен');
     },
 
     /* прогресс */
