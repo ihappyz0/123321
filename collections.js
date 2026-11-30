@@ -938,7 +938,12 @@
         window.addExRow({ name: name, sets: plan.sets, reps: plan.reps, weight: '' });
       });
     }
-    if (typeof window.toast === 'function') window.toast('Тренировка «' + plan.ex[0] + '» загружена');
+    /* toast объявлен как function declaration внутри IIFE ядра и в window не попадает —
+       используем мост GM.core, иначе подтверждение не показывается */
+    var toastFn = (window.GM && window.GM.core && typeof window.GM.core.toast === 'function')
+      ? window.GM.core.toast
+      : (typeof window.toast === 'function' ? window.toast : null);
+    if (toastFn) { try { toastFn('Тренировка «' + plan.ex[0] + '» загружена'); } catch (e) {} }
     setTimeout(function () {
       var target = document.getElementById('exRows');
       if (target && target.scrollIntoView) {
