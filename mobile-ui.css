@@ -1194,3 +1194,4 @@ html[data-hide-supps] #appShell .gm-supps-card { display: none !important; }
 html[data-theme="light"] #appShell :is(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline-color: #0284c7;
 }
+
