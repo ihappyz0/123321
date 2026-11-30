@@ -2770,6 +2770,10 @@
     }
     if (act === 'profile') {
       var form = document.getElementById('gmdProfileForm');
+      /* Форма рендерится вместе с карточкой режима, но если разметку
+         перерисовали/удалили, getElementById вернёт null и обращение
+         к form.hidden уронило бы весь обработчик (TypeError). */
+      if (!form) { toast('Форма профиля недоступна — обновите раздел'); return; }
       form.hidden = !form.hidden;
       if (!form.hidden) fillProfileForm();
       return;
