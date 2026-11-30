@@ -596,6 +596,24 @@
     '.gmd-quick #gmdQuickBody{min-height:60px}' +
     '.gmd-quick.gmd-flash{box-shadow:0 0 0 2px var(--accent),0 10px 26px rgba(2,132,199,.18);transition:box-shadow .25s}' +
     '.gmd-quick #gmdSearchList{max-height:46vh}' +
+    /* Поле поиска: текст всегда контрастный к фону. Раньше на тёмных темах
+       браузерный color-scheme:dark перекрашивал фон инпута в белый, а цвет
+       текста оставался светлым — введённые буквы «исчезали». Теперь фон,
+       цвет и каретка заданы явно и не зависят от темы. */
+    '.gmd-search-field{margin-top:4px}' +
+    '.gmd-search-input{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:12px 14px;' +
+      'border:1px solid var(--line-strong);border-radius:var(--r-sm);' +
+      'background:var(--surface);color:var(--text);-webkit-text-fill-color:var(--text);' +
+      'caret-color:var(--accent);font-size:14px;font-weight:600;font-family:inherit;' +
+      'box-shadow:inset 0 1px 2px rgba(12,42,61,.04);' +
+      'transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}' +
+    '.gmd-search-input::placeholder{color:var(--muted-2);-webkit-text-fill-color:var(--muted-2);font-weight:500;opacity:1}' +
+    '.gmd-search-input:focus{outline:none;border-color:var(--accent);background:var(--surface);' +
+      'color:var(--text);-webkit-text-fill-color:var(--text);box-shadow:0 0 0 4px var(--accent-soft)}' +
+    '.gmd-search-input:-webkit-autofill,.gmd-search-input:-webkit-autofill:focus{' +
+      '-webkit-text-fill-color:var(--text);box-shadow:0 0 0 1000px var(--surface) inset}' +
+    '.gmd-search-list{margin-top:8px}' +
+    '.gmd-search-empty{line-height:1.6}' +
     '.gmd-sub{font-size:12px;color:#8b9ab5;margin-bottom:12px;line-height:1.55}' +
     '.gmd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}' +
     '.gmd-rc{background:#0f1728;border:1px solid rgba(255,255,255,.07);border-radius:16px;overflow:hidden;cursor:pointer;transition:.22s;display:flex;flex-direction:column}' +
@@ -1026,15 +1044,74 @@
   }
 
   /* ---------- ВКЛАДКА «ПОИСК» ---------- */
+  /* Нормализация строки для поиска: нижний регистр, «ё» → «е», все
+     не-буквенно-цифровые символы (пробелы, дефисы, запятые, проценты)
+     вырезаются. Так «творог 5%», «творог5» и «ТВОРОГ-5» ищутся одинаково. */
+  function normSearch(s) {
+    return String(s == null ? '' : s)
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .replace(/[^0-9a-zа-я]+/g, '');
+  }
+
+  /* Слова запроса: разбиваем по пробелам/знакам, каждое нормализуем.
+     Пустые отбрасываем — иначе запрос из одних пробелов давал бы совпадения. */
+  function searchWords(q) {
+    var raw = String(q || '').toLowerCase().replace(/ё/g, 'е').split(/[^0-9a-zа-я]+/);
+    var out = [], i;
+    for (i = 0; i < raw.length; i++) if (raw[i]) out.push(raw[i]);
+    return out;
+  }
+
+  /* Список блюд под запрос.
+     q пустой  → весь каталог, сначала блюда текущего режима (для вкладки «Фото»).
+     q непустой → ТОЛЬКО реальные совпадения, отсортированные по релевантности:
+       0 — название начинается с запроса («твор» → «Творог 5%»)
+       1 — запрос встречается в названии целиком
+       2 — все слова запроса есть в названии (в любом порядке)
+       3 — все слова запроса есть в названии + категории/тегах
+     Ничего лишнего: если совпадений нет, возвращается пустой массив. */
   function dishList(q) {
-    q = String(q || '').toLowerCase().trim();
-    var own = [], other = [], i;
-    for (i = 0; i < R.length; i++) {
-      if (q && R[i].n.toLowerCase().indexOf(q) < 0) continue;
-      if (!q && R[i].md.indexOf(state.mode) >= 0) own.push(i);
-      else other.push(i);
+    var words = searchWords(q);
+    var i, r, n, hay, score, ok, w;
+    if (!words.length) {
+      var own = [], other = [];
+      for (i = 0; i < R.length; i++) {
+        if (R[i].md.indexOf(state.mode) >= 0) own.push(i);
+        else other.push(i);
+      }
+      return own.concat(other);
     }
-    return own.concat(other);
+    var phrase = words.join('');
+    var hits = [];
+    for (i = 0; i < R.length; i++) {
+      r = R[i];
+      n = normSearch(r.n);
+      if (!n) continue;
+      hay = n + ' ' + normSearch(r.md) + ' ' + normSearch(r.e);
+      if (n.indexOf(phrase) === 0) score = 0;
+      else if (n.indexOf(phrase) >= 0) score = 1;
+      else {
+        ok = true;
+        for (w = 0; w < words.length; w++) {
+          if (hay.indexOf(words[w]) < 0) { ok = false; break; }
+        }
+        if (!ok) continue;
+        score = 2;
+        for (w = 0; w < words.length; w++) {
+          if (n.indexOf(words[w]) < 0) { score = 3; break; }
+        }
+      }
+      hits.push({ i: i, s: score, n: n });
+    }
+    hits.sort(function (a, b) {
+      if (a.s !== b.s) return a.s - b.s;
+      if (a.n.length !== b.n.length) return a.n.length - b.n.length;
+      return a.n < b.n ? -1 : a.n > b.n ? 1 : 0;
+    });
+    var res = [];
+    for (i = 0; i < hits.length; i++) res.push(hits[i].i);
+    return res;
   }
 
   function renderSearchPane(focus) {
@@ -1044,13 +1121,18 @@
        строка ввода. Как только пользователь начинает печатать, результаты
        появляются — так панель не занимает пол-экрана готовым каталогом. */
     box.innerHTML =
-      '<div class="field" style="margin-top:4px"><label>Поиск по блюдам</label>' +
-      '<input id="gmdSearch" placeholder="творог, курица, овсянка…" autocomplete="off"></div>' +
+      '<div class="field gmd-search-field" style="margin-top:4px"><label for="gmdSearch">Поиск по блюдам</label>' +
+      '<input id="gmdSearch" class="gmd-search-input" type="text" inputmode="search" enterkeyhint="search"' +
+      ' placeholder="творог, курица, овсянка…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></div>' +
       '<div class="gmd-note">Впиши вес порции в граммах — калории и БЖУ пересчитаются от базы.</div>' +
-      '<div id="gmdSearchList" class="list" style="max-height:46vh;margin-top:8px" hidden></div>';
+      '<div id="gmdSearchList" class="list gmd-search-list" style="max-height:46vh;margin-top:8px" hidden></div>';
     var inp = document.getElementById('gmdSearch');
     if (inp) {
       inp.addEventListener('input', function () { fillSearchList(this.value); });
+      /* Enter на телефоне не должен отправлять форму/перезагружать панель. */
+      inp.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); this.blur(); }
+      });
       if (focus) setTimeout(function () { try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }, 220);
     }
   }
@@ -1060,12 +1142,11 @@
     if (!box) return;
     /* Пустой запрос — список не показываем вовсе (каталог блюд скрыт).
        Как только в поле появился текст, контейнер раскрывается. */
-    if (!String(q || '').trim()) {
+    if (!searchWords(q).length) {
       box.hidden = true;
       box.innerHTML = '';
       return;
     }
-    box.hidden = false;
     var idx = dishList(q), h = '';
     for (var i = 0; i < idx.length && i < 14; i++) {
       var r = R[idx[i]];
@@ -1081,7 +1162,13 @@
         '<button class="btn sm teal" data-gmd="addG" data-i="' + idx[i] + '">＋</button>' +
       '</div>';
     }
-    box.innerHTML = h || '<div class="empty">Ничего не нашлось — открой вкладку «Вручную».</div>';
+    if (!h) {
+      /* Совпадений нет — честно говорим об этом и предлагаем ручной ввод.
+         Никаких «похожих» блюд из каталога: пользователь ищет конкретное. */
+      h = '<div class="empty gmd-search-empty">Ничего не нашлось по запросу «' +
+        esc(String(q || '').trim()) + '». Открой вкладку «Вручную» и впиши продукт с упаковки.</div>';
+    }
+    box.innerHTML = h;
     box.hidden = false;
   }
 
