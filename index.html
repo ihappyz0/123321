@@ -797,17 +797,20 @@ html:not([data-theme="light"]) .plan-water-line{--water-grad:linear-gradient(90d
 .plan-chip.ghost{background:transparent;color:var(--text-muted)}
 .plan-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Кнопка «Записать еду» — под быстрыми кнопками воды.
-   Нейтральная белая кнопка с тонкой рамкой: акцент только в иконке,
-   без цветных заливок, градиентов и теней. */
-.plan-add-food{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;min-height:54px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:none;transition:background .16s,border-color .16s,transform .12s}
-.plan-add-food:hover{background:#f7fbfe;border-color:#c9dbe6}
-.plan-add-food:active{transform:scale(.99);background:#f1f7fb}
+   Полностью на токенах темы: в светлой теме — белая карточка,
+   в тёмной/OLED — поверхность --surface-2. Никаких хардкод-цветов,
+   поэтому кнопка не «вырывается» ни в одной из тем. */
+.plan-add-food{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;min-height:54px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:none;transition:background .16s,border-color .16s,transform .12s}
+.plan-add-food:hover{background:var(--surface-3);border-color:var(--line-strong)}
+.plan-add-food:active{transform:scale(.99);background:var(--surface-3)}
 .plan-add-food:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.plan-add-food .paf-ico{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#f0f9ff;border:1px solid #dbeaf3;font-size:16px;line-height:1}
+.plan-add-food .paf-ico{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--accent-soft);border:1px solid var(--line);font-size:16px;line-height:1}
 .plan-add-food .paf-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
 .plan-add-food .paf-text b{font-size:15px;font-weight:700;letter-spacing:.1px;color:var(--text)}
 .plan-add-food .paf-text small{font-size:11.5px;font-weight:500;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plan-add-food .paf-arrow{flex:0 0 auto;font-size:20px;line-height:1;color:var(--text-muted);opacity:.8}
+.plan-add-food-hint{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--line);color:var(--text-muted);font-size:12px;line-height:1.45}
+.plan-add-food-hint[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.plan-add-food{transition:none}}
 .plan-details{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .plan-details[hidden]{display:none!important}
@@ -1326,6 +1329,7 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
         <span class="paf-text"><b>Записать еду</b><small>Калории и БЖУ за пару секунд</small></span>
         <span class="paf-arrow" aria-hidden="true">›</span>
       </button>
+      <div class="plan-add-food-hint" id="planAddFoodHint" hidden></div>
       <div class="plan-details" id="planDetails" hidden>
         <div class="plan-ring-rows" id="planRingRows"></div>
         <div class="divider"></div>
@@ -2723,7 +2727,14 @@ function openFoodQuickAdd() {
     if (gmd && typeof gmd.gotoQuick === 'function') {
       try { gmd.gotoQuick('search'); return; } catch (e) {}
     }
-    /* Модуль питания ещё не смонтирован: подсказываем и остаёмся в разделе. */
+    /* Модуль питания ещё не смонтирован: подсказываем прямо под кнопкой
+       (тост на некоторых экранах перекрывается нижней навигацией). */
+    var hint = $('#planAddFoodHint');
+    if (hint) {
+      hint.textContent = 'Раздел «Питание» открыт — блок «Что съел» чуть ниже.';
+      hint.hidden = false;
+      setTimeout(function () { hint.hidden = true; }, 6000);
+    }
     if (typeof toast === 'function') toast('Раздел «Питание» открыт — блок «Что съел» чуть ниже');
   };
   /* Двойной rAF: раздел уже видим, размеры пересчитаны — прокрутка точная. */
