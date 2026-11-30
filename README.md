@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/HTML5-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="HTML5" /> <img src="https://img.shields.io/badge/CSS3-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="CSS3" /> <img src="https://img.shields.io/badge/JavaScript-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="JavaScript" /> <img src="https://img.shields.io/badge/React-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="React" />
+  <img src="https://img.shields.io/badge/HTML5-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="HTML5" /> <img src="https://img.shields.io/badge/CSS3-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="CSS3" /> <img src="https://img.shields.io/badge/JavaScript-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="JavaScript" /> <img src="https://img.shields.io/badge/React-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="React" /> <img src="https://img.shields.io/badge/Python-0f172a?style=for-the-badge&amp;logoColor=38bdf8" alt="Python" />
   <a href="https://ihappyz0.github.io/123321/"><img src="https://img.shields.io/badge/Открыть_сайт-10b981?style=for-the-badge" alt="Открыть сайт"/></a>
   <a href="https://github.com/ihappyz0/123321/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/Скачать_ZIP-38bdf8?style=for-the-badge" alt="Скачать ZIP"/></a>
 </p>
@@ -12,66 +12,60 @@
 
 ## О проекте
 
-**GymMind** — это умный фитнес-трекер, который помогает отслеживать тренировки, питание и прогресс. Приложение работает в браузере, на Android и iOS благодаря **Capacitor**, а также может быть установлено как PWA.
-
-Проект включает в себя:
-- Единый интерфейс для тренировок, питания и восстановления
-- Синхронизацию режимов питания между разделами
-- Готовые скрипты для сборки мобильных приложений
+**GymMind** — это веб-приложение для отслеживания тренировок и питания, которое упаковывается в нативные оболочки через **Capacitor**. Один и тот же код (`index.html`) работает в браузере, на Android и на iOS. Приложение поддерживает офлайн-режим как PWA, диет-режимы, коллекции упражнений и карту восстановления.
 
 ## Возможности
 
-- 🏋️ **Тренировки** — отслеживание упражнений, подходов и прогресса
-- 🍎 **Питание** — учёт калорий и БЖУ, режимы питания (масса, сушка, поддержание)
-- 🔄 **Синхронизация режимов** — выбранный режим питания автоматически применяется во всех разделах
-- 📱 **Мобильные приложения** — сборка для Android (APK/AAB) и iOS через Capacitor
-- 🌐 **PWA** — установка на домашний экран, офлайн-режим
-- 🎨 **Тёмная тема** — комфортный интерфейс в любое время суток
-- 📊 **Визуализация прогресса** — графики и карты восстановления
+- 🏋️ Учёт тренировок и упражнений с коллекциями
+- 🥗 Диет-режимы с синхронизацией состояния
+- 🗺️ Карта восстановления мышц (`recovery-map.css`)
+- 📱 PWA: установка на домашний экран и офлайн-кэш через `sw.js`
+- 🤖 Нативная сборка Android (APK / AAB) через Capacitor
+- 🍎 Нативная сборка iOS через Capacitor и Xcode
+- ⚙️ CI-сборка debug APK в GitHub Actions
+- 🔒 Готовность к ревью App Store (privacy, удаление аккаунта, безопасное хранение)
 
 ## Как установить и пользоваться
 
-### 1. Установка зависимостей
-```bash
-npm install
-npm run web
-```
+1. **Клонируйте репозиторий и установите зависимости:**
+   ```bash
+   git clone <repo-url>
+   cd 123321
+   npm install
+   ```
 
-### 2. Запуск в браузере
-Откройте `index.html` в браузере или запустите локальный сервер:
-```bash
-npx serve www
-```
+2. **Запустите веб-версию:**
+   ```bash
+   npm run web
+   ```
+   Команда копирует `index.html`, `manifest.webmanifest` и `sw.js` в папку `www/`.
 
-### 3. Сборка для Android
-```bash
-npm run add:android
-npm run sync
-npm run android
-```
-Или соберите APK без Android Studio:
-```bash
-npm run android:apk
-```
+3. **Установите как PWA (без сторов):**
+   - Android / Chrome: меню ⋮ → «Установить приложение».
+   - iOS / Safari: «Поделиться» → «На экран Домой».
 
-### 4. Сборка для iOS (только macOS)
-```bash
-npm run add:ios
-npm run sync
-cd ios/App && pod install && cd ../..
-npm run ios
-```
+4. **Соберите Android-приложение:**
+   ```bash
+   npm run add:android
+   npm run sync
+   npm run android        # откроет Android Studio
+   npm run android:apk    # debug APK
+   ```
 
-### 5. Установка как PWA
-- **Android / Chrome:** меню ⋮ → «Установить приложение»
-- **iOS / Safari:** «Поделиться» → «На экран Домой»
+5. **Соберите iOS-приложение (только macOS):**
+   ```bash
+   npm run add:ios
+   npm run sync
+   cd ios/App && pod install && cd ../..
+   npm run ios            # откроет Xcode
+   ```
 
-### 6. Автоматическая сборка
-При каждом пуше в `main` GitHub Actions собирает debug APK. Скачайте артефакт `gymmind-debug-apk` из раздела **Actions**.
+6. **Сгенерируйте иконки и сплэш:**
+   ```bash
+   npm run assets
+   ```
 
----
-
-Подробная инструкция по сборке мобильных приложений — в файле [MOBILE.md](MOBILE.md).
+7. **Автоматическая сборка APK:** при пуше в `main` GitHub Actions собирает debug APK — скачайте артефакт `gymmind-debug-apk` в разделе **Actions**.
 
 <p align="center">
   <img src="docs/features.svg" alt="Ключевые возможности" width="100%" />
@@ -84,11 +78,13 @@ npm run ios
 
 ## 📁 Структура проекта
 
+- `.app-review-readiness.json`
 - `.gitignore`
 - `LICENSE`
 - `MOBILE.md`
 - `README.md`
 - `capacitor.config.json`
+- `collections.js`
 - `diet-mode-sync.js`
 - `diet-modes.js`
 - `index.html`
@@ -96,14 +92,21 @@ npm run ios
 - `package.json`
 - `recovery-map.css`
 - `sw.js`
+- `tmp_audit.py`
+- `tmp_audit2.py`
+- `tmp_audit3.py`
+- `tmp_audit4.py`
+- `tmp_bounds.py`
 - `tmp_dm_grep.txt`
+- `tmp_jscheck.py`
+- `tmp_jscheck2.py`
+- `tmp_mus.py`
+- `tmp_nav.py`
 - `tmp_nr_grep.txt`
+- `tmp_show.py`
+- `tmp_style_check.py`
 - `video-library.js`
 - `.github/workflows/android.yml`
-- `resources/icon.svg`
-- `resources/splash.svg`
-- `scripts/build-web.mjs`
-- `src/recovery-map.jsx`
 
 ## 📄 Лицензия
 
