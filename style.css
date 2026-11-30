@@ -303,6 +303,9 @@
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  /* Позиционирование задаётся в design-system.css (absolute над панелью).
+     Здесь только страховка: меню никогда не участвует в потоке панели. */
+  position: absolute;
 }
 
 #appShell .mobile-more-menu button {
