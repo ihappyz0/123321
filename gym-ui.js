@@ -780,7 +780,10 @@
     /* приватность */
     html += '<div class="card"><h3><span class="ico">🔒</span> Конфиденциальность и данные</h3>' +
       '<div class="kpi-sub" style="line-height:1.6">Все данные — тренировки, питание, фото, абонемент — хранятся <b>только на этом устройстве</b> в localStorage и IndexedDB. Приложение не отправляет их на серверы, не использует трекеры и не требует аккаунта.</div>' +
-      '<div style="margin-top:11px"><button class="btn ghost" style="color:#fca5a5;border-color:rgba(248,113,113,.35)" onclick="GM.ui.confirmReset()">Удалить все данные</button></div></div>';
+      '<div style="margin-top:11px;display:flex;gap:7px;flex-wrap:wrap">' +
+      '<button class="btn ghost" type="button" data-gm-privacy>🔒 Политика конфиденциальности</button>' +
+      '<button class="btn ghost" style="color:#fca5a5;border-color:rgba(248,113,113,.35)" onclick="GM.ui.confirmReset()">Удалить все данные</button>' +
+      '</div></div>';
 
     box.innerHTML = html;
   }
