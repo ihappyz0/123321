@@ -1294,3 +1294,23 @@ body.sheet-locked {
     display: none !important;
   }
 }
+
+/* ---------- 14. Планшет и десктоп: нижняя панель не нужна ----------
+   Навигация на широких экранах живёт в шапке. Правило было только
+   в index.html (@media(min-width:820px)), но этот файл подключается
+   ПОСЛЕДНИМ и перебивал его — панель оставалась видимой и перекрывала
+   контент (в разделе «Тренировка» закрывала подтабы и пресеты).
+   Дублируем здесь с !important: файл последний, специфичность решает. */
+@media (min-width: 768px) {
+  #appShell .tab-bar,
+  #appShell .tab-bar.tab-bar,
+  body #appShell .tab-bar,
+  #appShell .nav-fab,
+  #appShell #mobileMoreButton {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  /* Панели больше нет — снимаем запас под неё, иначе внизу пустота. */
+  #view-workout { padding-bottom: 24px; }
+}
