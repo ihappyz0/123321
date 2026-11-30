@@ -944,7 +944,23 @@ html:not([data-theme="light"]) .plan-water-line{--water-grad:linear-gradient(90d
    блок где-то остался, он не занимает места в интерфейсе. */
 .plan-metrics{display:none!important}
 
+/* Запас снизу: последний чип не должен уходить под фиксированную
+   навигацию (#tabBar) и плавающую кнопку (FAB) на низких экранах. */
 .plan-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-bottom:4px}
+
+/* Распорка под фиксированную навигацию + «выступ» FAB.
+   Ставится последним элементом карточки, чтобы под плавающую кнопку
+   уходило пустое место, а не интерактивный элемент.
+   Высота: панель (--nav-h) + safe-area + 34px на выступ FAB (56px
+   диаметр при margin-top:-22px) + 12px воздуха. */
+.plan-nav-spacer{
+  display:block;
+  height:calc(var(--nav-h,56px) + env(safe-area-inset-bottom,0px) + 46px);
+  pointer-events:none;
+}
+@media (min-width:821px){
+  .plan-nav-spacer{display:none}
+}
 .plan-chip{flex:1 1 auto;min-width:0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,transform .12s}
 .plan-chip:hover{border-color:var(--accent);color:var(--accent)}
 .plan-chip:active{transform:scale(.96)}
@@ -958,7 +974,18 @@ html:not([data-theme="light"]) .plan-water-line{--water-grad:linear-gradient(90d
   .plan-chip{padding:0 8px;font-size:12.5px}
   .plan-chip.ghost{grid-column:1 / -1}
 }
-/* Кнопка «Записать еду» — под быстрыми кнопками воды.
+/* iPhone SE 375×667: карточка «План дня» короткая, чип «Другое» стоит
+   вплотную к нижней навигации и попадает под «выступ» FAB (56px при
+   margin-top:-22px). Пустая ячейка внутри сетки гарантирует запас. */
+.plan-quick-gap{display:none}
+@media (max-width:430px){
+  .plan-quick-gap{
+    display:block;
+    grid-column:1 / -1;
+    height:calc(var(--nav-h,56px) + env(safe-area-inset-bottom,0px) + 30px);
+    pointer-events:none;
+  }
+}/* Кнопка «Записать еду» — под быстрыми кнопками воды.
    Полностью на токенах темы: в светлой теме — белая карточка,
    в тёмной/OLED — поверхность --surface-2. Никаких хардкод-цветов,
    поэтому кнопка не «вырывается» ни в одной из тем. */
@@ -1612,11 +1639,16 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
            margin-bottom 56px — запас под «выступ» FAB (nav-fab, -22px),
            иначе второй ряд всё равно попадал под кнопку. -->
       <div class="plan-quick" role="group" aria-label="Быстрое добавление воды"
-           style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:56px;position:relative;z-index:2">
+           style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;z-index:2">
         <button type="button" class="plan-chip" onclick="addWater(200)" aria-label="Добавить 200 миллилитров воды">💧 +200</button>
         <button type="button" class="plan-chip" onclick="addWater(250)" aria-label="Добавить 250 миллилитров воды">💧 +250</button>
         <button type="button" class="plan-chip" onclick="addWater(500)" aria-label="Добавить 500 миллилитров воды">💧 +500</button>
         <button type="button" class="plan-chip ghost" onclick="openWaterSheet()" style="grid-column:1 / -1">Другое</button>
+        <!-- Распорка ВНУТРИ сетки: на iPhone SE (375×667) карточка «План дня»
+             короткая, и «Другое» оказывалось ровно под «выступом» FAB.
+             Пустая ячейка на всю ширину гарантирует запас под плавающую
+             кнопку независимо от высоты контента выше. -->
+        <div class="plan-quick-gap" aria-hidden="true"></div>
       </div>
 
       <!-- Главное действие карточки: записать еду. Ведёт к встроенному блоку
@@ -1628,6 +1660,13 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
         <span class="paf-arrow" aria-hidden="true">›</span>
       </button>
       <div class="plan-add-food-hint" id="planAddFoodHint" hidden></div>
+
+      <!-- Запас под фиксированную навигацию и «выступ» FAB.
+           Раньше отступ висел на .plan-quick (margin-bottom:56px), из-за чего
+           кнопка «Записать еду» оказывалась ровно под плавающей кнопкой.
+           Теперь распорка стоит ПОСЛЕ последнего интерактивного элемента
+           карточки — тогда под FAB уходит пустое место, а не кнопка. -->
+      <div class="plan-nav-spacer" aria-hidden="true"></div>
 
       <div class="plan-details" id="planDetails" hidden>
         <div class="plan-ring-rows" id="planRingRows"></div>
