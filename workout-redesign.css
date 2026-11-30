@@ -549,33 +549,189 @@
   color: var(--success-strong, #047857);
 }
 
-/* --- Карточка упражнения --- */
-.gmas-ex {
+/* --- Экран одного упражнения --- */
+.gmas-exview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* --- Демо-блок: анимированная схема выполнения --- */
+.gmas-demo {
+  position: relative;
+  border-radius: var(--radius-lg, 20px);
   background: var(--surface, #ffffff);
   border: 1px solid var(--border, rgba(2, 132, 199, .16));
-  border-radius: var(--radius-lg, 20px);
-  padding: 13px 14px 9px;
-  margin-bottom: 11px;
   box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 41, 66, .06));
+  overflow: hidden;
+  touch-action: pan-y;
 }
-.gmas-ex.complete { border-color: var(--accent-2, #10b981); }
-.gmas-ex-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
-.gmas-ex-name { min-width: 0; flex: 1 1 auto; }
-.gmas-ex-name b {
+.gmas-demo-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 10px 2px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, var(--accent-soft, rgba(2, 132, 199, .10)) 0%, transparent 70%);
+}
+.gmas-demo-svg {
   display: block;
-  font-size: 14px;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  max-height: 168px;
+}
+.gmas-demo-floor { fill: var(--surface-3, #e8f4fd); }
+.gmas-demo-head { fill: var(--accent, #0284c7); opacity: .85; }
+.gmas-demo-torso,
+.gmas-demo-leg,
+.gmas-demo-arms path {
+  stroke: var(--accent, #0284c7);
+  stroke-width: 5;
+  stroke-linecap: round;
+  fill: none;
+  opacity: .85;
+}
+.gmas-demo-gear rect,
+.gmas-demo-gear circle {
+  fill: var(--accent-2, #10b981);
+  stroke: var(--accent-2, #10b981);
+  stroke-width: 2;
+  opacity: .9;
+}
+.gmas-demo-wheel { fill: none !important; stroke-width: 4 !important; }
+.gmas-demo-spoke { stroke: var(--accent-2, #10b981); stroke-width: 3; stroke-linecap: round; fill: none; }
+
+/* Анимации по типу движения */
+.gmas-demo-svg.is-press .gmas-demo-gear,
+.gmas-demo-svg.is-press .gmas-demo-arms { animation: gmasPress 2.2s ease-in-out infinite; }
+.gmas-demo-svg.is-pull .gmas-demo-gear,
+.gmas-demo-svg.is-pull .gmas-demo-arms { animation: gmasPull 2.2s ease-in-out infinite; }
+.gmas-demo-svg.is-squat .gmas-demo-body { animation: gmasSquatBody 2.4s ease-in-out infinite; transform-origin: 60px 96px; }
+.gmas-demo-svg.is-squat .gmas-demo-gear { animation: gmasSquatGear 2.4s ease-in-out infinite; }
+.gmas-demo-svg.is-hinge .gmas-demo-body,
+.gmas-demo-svg.is-hinge .gmas-demo-arms { animation: gmasHinge 2.6s ease-in-out infinite; transform-origin: 60px 68px; }
+.gmas-demo-svg.is-hinge .gmas-demo-gear { animation: gmasHingeGear 2.6s ease-in-out infinite; }
+.gmas-demo-svg.is-curl .gmas-demo-gear { animation: gmasCurl 2s ease-in-out infinite; }
+.gmas-demo-svg.is-core .gmas-demo-body { animation: gmasCore 2.8s ease-in-out infinite; transform-origin: 60px 96px; }
+.gmas-demo-svg.is-cardio .gmas-demo-wheel,
+.gmas-demo-svg.is-cardio .gmas-demo-spoke { animation: gmasSpin 1.6s linear infinite; transform-origin: 60px 60px; }
+
+@keyframes gmasPress {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-16px); }
+}
+@keyframes gmasPull {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(14px); }
+}
+@keyframes gmasSquatBody {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50%      { transform: translateY(10px) scaleY(.86); }
+}
+@keyframes gmasSquatGear {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(10px); }
+}
+@keyframes gmasHinge {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(22deg); }
+}
+@keyframes gmasHingeGear {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(0, -6px); }
+}
+@keyframes gmasCurl {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-14px); }
+}
+@keyframes gmasCore {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+@keyframes gmasSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Навигация по упражнениям внутри демо-блока */
+.gmas-demo-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px 10px;
+}
+.gmas-demo-arrow {
+  width: 44px;
+  height: 40px;
+  min-width: 44px;
+  border: 1px solid var(--border, rgba(2, 132, 199, .16));
+  border-radius: var(--radius-sm, 10px);
+  background: var(--surface-2, #f7fcff);
+  color: var(--accent, #0284c7);
+  font-size: 20px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gmas-demo-arrow:active { background: var(--surface-3, #e8f4fd); }
+.gmas-demo-arrow:disabled { opacity: .35; cursor: default; }
+.gmas-demo-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted, #5b7391);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Заголовок упражнения --- */
+.gmas-ex-title {
+  padding: 0 2px;
+}
+.gmas-ex-title h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
   color: var(--text, #0f2942);
   overflow-wrap: anywhere;
 }
 .gmas-ex-meta {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-muted, #5b7391);
-  margin-top: 3px;
+  margin-top: 4px;
   font-variant-numeric: tabular-nums;
 }
 .gmas-ex-count { color: var(--accent, #0284c7); font-weight: 700; }
+.gmas-demo-hint {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted, #5b7391);
+}
+.gmas-ex-prev {
+  margin-top: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-faint, #8aa3bb);
+}
+
+/* --- Заголовок списка подходов --- */
+.gmas-sets-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+.gmas-sets-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-faint, #8aa3bb);
+}
 .gmas-ex-add {
   flex: 0 0 auto;
   min-height: 36px;
@@ -613,6 +769,7 @@
   align-items: center;
   padding: 5px 0;
 }
+.gmas-set:last-of-type { padding-bottom: 2px; }
 .gmas-set-check {
   width: 40px;
   height: 42px;
