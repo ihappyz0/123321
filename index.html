@@ -2429,9 +2429,24 @@ function lazyAlias(name) {
       if (window.console) console.warn('Обработчик ' + name + ' ещё не готов');
       return undefined;
     }
+    /* ЗАЩИТА ОТ САМОВЫЗОВА (RangeError: Maximum call stack size exceeded).
+       Часть функций объявлена в этом же IIFE как function declaration и
+       затем опубликована строкой вида `window.openWaterSheet = openWaterSheet`.
+       В таком случае window[name] === эта самая обёртка, и fn.apply()
+       вызывал бы её же бесконечно. Сравниваем ссылки и в этом случае
+       ищем настоящую реализацию в локальной области видимости IIFE. */
+    if (fn === lazyAlias._self[name]) {
+      var local = lazyAlias._locals[name];
+      if (typeof local === 'function' && local !== fn) return local.apply(this, arguments);
+      if (window.console) console.warn('Обработчик ' + name + ' ссылается сам на себя');
+      return undefined;
+    }
     return fn.apply(this, arguments);
   };
 }
+/* Реестр обёрток и локальных реализаций — заполняется ниже. */
+lazyAlias._self = {};
+lazyAlias._locals = {};
 var openWaterSheet = lazyAlias('openWaterSheet');
 var togglePlanDetails = lazyAlias('togglePlanDetails');
 var openFoodQuickAdd = lazyAlias('openFoodQuickAdd');
