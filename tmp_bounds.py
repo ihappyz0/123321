@@ -1,0 +1,13 @@
+import re
+s = open('index.html', encoding='utf-8').read()
+i = s.find('id="view-muscles"')
+start = s.rfind('<section', 0, i)
+end = s.find('</section>', i) + len('</section>')
+print('START offset', start, 'END offset', end)
+print('--- first 300 chars ---')
+print(repr(s[start:start + 300]))
+print('--- last 300 chars ---')
+print(repr(s[end - 300:end]))
+print('--- after ---')
+print(repr(s[end:end + 200]))
+print('LINES:', s[:start].count('\n') + 1, 'to', s[:end].count('\n') + 1)
