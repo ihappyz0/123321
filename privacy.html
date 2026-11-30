@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f0f9ff">
+<title>Политика конфиденциальности — GymMind</title>
+<meta name="description" content="Политика конфиденциальности GymMind: какие данные обрабатываются, где хранятся, как удалить.">
+<style>
+  :root{
+    --bg:#f0f9ff; --surface:#ffffff; --surface-2:#f8fcff;
+    --text:#0f2942; --muted:#5b7a94; --line:#d7e9f5;
+    --accent:#0284c7; --teal:#10b981;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#07131f; --surface:#0e2133; --surface-2:#122a40;
+      --text:#e6f2fb; --muted:#8fb0c8; --line:#1d3a53;
+      --accent:#38bdf8; --teal:#34d399;
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px; line-height:1.7;
+    padding:calc(20px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right))
+            calc(28px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
+    min-height:100vh; min-height:100dvh;
+    overscroll-behavior-y:contain;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .logo{
+    width:44px;height:44px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(140deg,var(--accent),var(--teal));
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    box-shadow:0 8px 22px rgba(2,132,199,.28);
+  }
+  h1{font-size:21px;margin:0;letter-spacing:-.3px}
+  .sub{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:20px;margin-bottom:14px;
+  }
+  h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;letter-spacing:-.2px}
+  h3{font-size:13.5px;margin:16px 0 6px;color:var(--accent)}
+  h3:first-of-type{margin-top:0}
+  p{margin:0 0 10px;font-size:14px}
+  ul{margin:0 0 10px;padding-left:20px}
+  li{font-size:14px;margin-bottom:6px}
+  .muted{color:var(--muted);font-size:12.5px}
+  a{color:var(--accent);font-weight:600;text-decoration:none;word-break:break-word}
+  a:hover{text-decoration:underline}
+  .note{
+    background:var(--surface-2);border-left:3px solid var(--teal);
+    border-radius:0 11px 11px 0;padding:11px 14px;font-size:13px;margin:12px 0;
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 20px;border-radius:13px;border:none;cursor:pointer;
+    font-family:inherit;font-size:14.5px;font-weight:700;
+    background:linear-gradient(140deg,var(--accent),var(--teal));color:#fff;
+    text-decoration:none;min-height:48px;width:100%;
+    touch-action:manipulation;transition:transform .15s ease,opacity .15s ease;
+  }
+  .btn:active{transform:scale(.985);opacity:.92}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+  .row .btn{width:auto;flex:1 1 190px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700}
+  td:first-child{font-weight:600;white-space:nowrap}
+  footer{text-align:center;font-size:12px;color:var(--muted);padding:10px 0 0}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo" aria-hidden="true">🔒</div>
+    <div>
+      <h1>Политика конфиденциальности</h1>
+      <p class="sub">GymMind · обновлено 30 ноября 2026 г.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <p>GymMind уважает вашу приватность. Приложение построено так, чтобы <strong>ваши данные оставались у вас</strong>: нет регистрации, нет серверов с вашими записями, нет рекламных и аналитических SDK. Ниже — что именно обрабатывается и как вы этим управляете.</p>
+    <div class="note">
+      <strong>Главное:</strong> тренировки, питание, замеры и фото хранятся только на вашем устройстве. Мы физически не имеем к ним доступа.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. Какие данные обрабатываются</h2>
+    <table>
+      <thead><tr><th>Данные</th><th>Зачем</th><th>Где хранятся</th></tr></thead>
+      <tbody>
+        <tr><td>Профиль</td><td>Имя, возраст, пол, рост, вес, цель — для расчёта норм КБЖУ и нагрузки</td><td>Устройство</td></tr>
+        <tr><td>Дневник</td><td>Тренировки, подходы, питание, вода, замеры — основная функция приложения</td><td>Устройство</td></tr>
+        <tr><td>Фото прогресса</td><td>Визуальное отслеживание изменений тела</td><td>Устройство (IndexedDB)</td></tr>
+        <tr><td>Настройки</td><td>Тема, единицы измерения, напоминания, скрытые модули</td><td>Устройство</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">Все перечисленные данные вводятся вами добровольно. Приложение работает без них, но расчёты будут менее точными.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Где хранятся данные</h2>
+    <p>Всё сохраняется <strong>локально на устройстве</strong> — в localStorage и IndexedDB. Мы не передаём эти данные на свои серверы и не создаём учётных записей. У приложения нет бэкенда, который хранил бы пользовательские записи.</p>
+    <p>Если вы включили системное резервное копирование (iCloud Backup, Google Backup), копия данных приложения может попасть в ваш личный облачный бэкап. Это регулируется политикой Apple или Google, а не нами, и отключается в настройках устройства.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. ИИ-функции</h2>
+    <p>Функции, отмеченные в интерфейсе значком <strong>✨ ИИ</strong>, работают <strong>на устройстве</strong> на основе введённых вами данных: расчёт КБЖУ, оценка восстановления, прогрессия нагрузок, подбор рекомендаций.</p>
+    <p>Результат автоматического расчёта всегда виден как предложение — вы можете его отредактировать или отклонить. Ни одно действие не выполняется без вашего подтверждения.</p>
+    <p>Если вы подключаете внешний сервис, приложение запрашивает <strong>отдельное согласие</strong> с указанием названия провайдера и типов передаваемых данных. Без согласия внешние запросы не выполняются.</p>
+  </div>
+
+  <div class="card">
+    <h2>4. Передача третьим лицам</h2>
+    <p>Мы не продаём и не передаём ваши персональные данные третьим лицам. Приложение не содержит рекламных SDK, аналитики и сторонних трекеров.</p>
+
+    <h3>4.1. Внешние сервисы (по вашему согласию)</h3>
+    <p>Две функции могут обращаться к открытой базе <strong>Open Food Facts</strong> (Франция, некоммерческий проект, лицензия ODbL):</p>
+    <ul>
+      <li><strong>Поиск по штрихкоду.</strong> Если код не найден в локальном каталоге, на сервер отправляется <em>только номер штрихкода</em>. Ответ — название товара и КБЖУ на 100 г — сохраняется в вашу локальную базу.</li>
+      <li><strong>Распознавание блюда по фото.</strong> На сервер отправляется <em>только изображение</em>. Ответ — список названий продуктов на снимке.</li>
+    </ul>
+    <p>Ни имя, ни вес, ни дневник питания, ни история тренировок не передаются. Перед первым запросом приложение показывает отдельное окно с названием провайдера и адресом; без вашего согласия запросы не выполняются. Согласие отзывается в любой момент: <strong>Питание → Добавить → Штрихкод → Отключить</strong>. После отзыва приложение продолжает работать полностью офлайн.</p>
+    <p>Политика провайдера: <a href="https://world.openfoodfacts.org/privacy" target="_blank" rel="noopener noreferrer">world.openfoodfacts.org/privacy</a></p>
+  </div>
+
+  <div class="card">
+    <h2>5. Разрешения</h2>
+    <ul>
+      <li><strong>Камера</strong> — только для съёмки видео техники и фото блюда. Снимки не покидают устройство, кроме случая распознавания по вашему согласию.</li>
+      <li><strong>Фото</strong> — только для выбора изображения из галереи по вашей команде.</li>
+      <li><strong>Уведомления</strong> — только для напоминаний о тренировках и таймерах.</li>
+    </ul>
+    <p>Все разрешения необязательны и отключаются в настройках iOS или Android. Приложение продолжает работать без них.</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Удаление данных</h2>
+    <p>Вы можете удалить все данные в любой момент: <strong>Настройки → Конфиденциальность и данные → Удалить все данные</strong>. Удаление происходит мгновенно и необратимо, без отправки запроса на сервер.</p>
+    <p>Подробная инструкция для всех платформ — на странице <a href="delete-account.html">удаления данных</a>.</p>
+  </div>
+
+  <div class="card">
+    <h2>7. Покупки и подписки</h2>
+    <p>Приложение не содержит платных подписок и встроенных покупок. Все функции доступны без оплаты и без регистрации. Если в будущих версиях появится подписка, она будет оформляться <strong>только через официальный биллинг магазина</strong> (App Store / Google Play), а на экране оплаты до подтверждения будут показаны: цена, период автопродления, условия отмены, кнопка «Восстановить покупки» и ссылки на настоящие Условия и Политику.</p>
+  </div>
+
+  <div class="card">
+    <h2>8. Дети и возрастные ограничения</h2>
+    <p>Приложение не предназначено для детей младше 13 лет и не собирает данные о них осознанно: регистрации нет, возраст не запрашивается, рекламы и профилирования нет. Если вы родитель и считаете, что ребёнок ввёл данные, удалите их через <strong>Настройки → Конфиденциальность и данные → Удалить все данные</strong>.</p>
+  </div>
+
+  <div class="card">
+    <h2>9. Ваши права (GDPR / CCPA)</h2>
+    <p>Поскольку данные не покидают устройство, вы реализуете все права самостоятельно и мгновенно:</p>
+    <ul>
+      <li><strong>Доступ</strong> — экран «Прогресс» и экспорт JSON.</li>
+      <li><strong>Исправление</strong> — редактирование любой записи.</li>
+      <li><strong>Удаление</strong> — «Удалить все данные».</li>
+      <li><strong>Переносимость</strong> — экспорт JSON или CSV.</li>
+      <li><strong>Отзыв согласия</strong> — переключатель сетевого поиска.</li>
+    </ul>
+    <p>Запросы по адресу <strong>privacy@gymmind.app</strong> обрабатываются в течение 30 дней.</p>
+  </div>
+
+  <div class="card">
+    <h2>10. Изменения политики</h2>
+    <p>Актуальная редакция всегда доступна на этой странице и внутри приложения; дата обновления указана в начале. Существенные изменения сопровождаются уведомлением при запуске приложения.</p>
+  </div>
+
+  <div class="card">
+    <h2>11. Контакты</h2>
+    <p>По вопросам приватности: <strong>privacy@gymmind.app</strong></p>
+    <div class="row">
+      <a class="btn" href="mailto:privacy@gymmind.app">✉️ Написать в поддержку</a>
+      <a class="btn ghost" href="index.html">← Вернуться в приложение</a>
+    </div>
+  </div>
+
+  <footer>
+    <p>GymMind · <a href="delete-account.html">Удаление данных</a> · <a href="index.html">Приложение</a></p>
+  </footer>
+
+</div>
+</body>
+</html>
