@@ -121,9 +121,9 @@
   text-transform:uppercase;letter-spacing:.8px;
 }
 .rec-list{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
 }
-@media(max-width:520px){.rec-list{grid-template-columns:1fr}}
+@media(max-width:520px){.rec-list{grid-template-columns:minmax(0,1fr)}}
 .rec-item{
   background:rgba(255,255,255,.025);
   border:1px solid rgba(255,255,255,.06);
