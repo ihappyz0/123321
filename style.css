@@ -3492,8 +3492,20 @@ html[data-theme="light"] #appShell .muscle-map .label {
 
 /* Мобильные: принудительно одна колонка для плотных сеток */
 @media (max-width: 640px) {
-  #appShell :is(.grid3, .grid4, .col-2, .gmd-kpis, .gmd-macros, .gmd-advice, .gmd-guess, .gmc-ex-media) {
+  #appShell :is(.grid3, .grid4, .col-2, .gmd-advice, .gmd-guess, .gmc-ex-media) {
     grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* Горизонтальные ленты метрик НЕ схлопываем в одну колонку:
+     они специально сделаны в ряд, чтобы экономить вертикаль.
+     Колонки задаём явно — `revert` здесь откатывал к `none`
+     и все ячейки вставали друг под другом. */
+  #appShell .plan-metrics {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+
+  #appShell .gmd-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 
   #appShell :is(.plan-split, .food-progress, .rec-body) {
