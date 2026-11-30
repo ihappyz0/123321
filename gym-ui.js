@@ -10,19 +10,51 @@
 
   var GM = global.GM = global.GM || {};
 
-  /* ---------- Мост к ядру ---------- */
+  /* ---------- Мост к ядру ----------
+     ВАЖНО: save/toast/renderAll/renderRecovery/renderCalendar/renderWorkout
+     объявлены как function declaration внутри IIFE в index.html и в window
+     НЕ попадают. Единственный надёжный путь — GM.core.*, который ядро
+     публикует явно. global.* оставлен как фолбэк для обратной совместимости. */
   GM.core = GM.core || {};
+
+  function coreFn(name) {
+    var c = GM.core && GM.core[name];
+    if (typeof c === 'function') return c;
+    var g = global[name];
+    if (typeof g === 'function') return g;
+    return null;
+  }
+  GM._coreFn = coreFn;
+
   GM.state = function () { return global.S || {}; };
-  GM.save = function () { if (typeof global.save === 'function') global.save(); };
-  GM.toast = function (m) { if (typeof global.toast === 'function') global.toast(m); };
-  GM.switchView = function (v) { if (typeof global.switchView === 'function') global.switchView(v); };
+  GM.save = function () {
+    var fn = coreFn('save');
+    if (fn) fn();
+  };
+  GM.toast = function (m) {
+    var fn = coreFn('toast');
+    if (fn) fn(m);
+  };
+  GM.switchView = function (v) {
+    var fn = coreFn('switchView');
+    if (fn) fn(v);
+  };
+  GM.openModal = function (html) {
+    var fn = coreFn('openModal');
+    if (fn) fn(html);
+  };
+  GM.closeModal = function () {
+    var fn = coreFn('closeModal');
+    if (fn) fn();
+  };
   GM.replaceState = function (data) {
     var S = global.S;
     if (!S) return;
     Object.keys(S).forEach(function (k) { delete S[k]; });
     Object.keys(data).forEach(function (k) { S[k] = data[k]; });
     GM.save();
-    if (typeof global.renderAll === 'function') global.renderAll();
+    var ra = coreFn('renderAll');
+    if (ra) ra();
   };
   GM.waterGoal = function () {
     var S = GM.state();
@@ -637,7 +669,7 @@
     var host = el('gmRecoveryHost');
     if (!host) return;
     if (host.getAttribute('data-mounted') === '1') {
-      if (typeof global.renderRecovery === 'function') { try { global.renderRecovery(); } catch (e) {} }
+      var _rr = coreFn('renderRecovery'); if (_rr) { try { _rr(); } catch (e) {} }
       return;
     }
     var section = el('view-recovery');
@@ -654,7 +686,7 @@
       host.appendChild(copy);
       host.setAttribute('data-mounted', '1');
     }
-    if (typeof global.renderRecovery === 'function') { try { global.renderRecovery(); } catch (e) {} }
+    var _rr = coreFn('renderRecovery'); if (_rr) { try { _rr(); } catch (e) {} }
   }
 
   function decorateCalendar() {
@@ -862,7 +894,7 @@
            и НЕ попадает в window — вызываем через мост GM.core, иначе вкладка «История» пустая */
         var rw = (GM.core && typeof GM.core.renderWorkout === 'function')
           ? GM.core.renderWorkout
-          : (typeof global.renderWorkout === 'function' ? global.renderWorkout : null);
+          : coreFn('renderWorkout');
         if (rw) { try { rw(); } catch (e) { if (global.console) console.warn('renderWorkout:', e); } }
       }
     },
@@ -1100,7 +1132,7 @@
       T().stopRest();
       renderActive();
       renderTodayCard();
-      if (typeof global.renderAll === 'function') global.renderAll();
+      var _ra = coreFn('renderAll'); if (_ra) _ra();
       GM.toast('Тренировка сохранена: ' + w.exercises.length + ' упражнений');
     },
     cancelActive: function () {
@@ -1295,7 +1327,7 @@
           try { global.DietModeSync.apply(mode); } catch (e) {}
         }
       }
-      if (typeof global.renderAll === 'function') global.renderAll();
+      var _ra = coreFn('renderAll'); if (_ra) _ra();
       renderSettingsPane();
       renderTodayCard();
       GM.toast('Профиль сохранён');
@@ -1362,7 +1394,7 @@
       reader.onload = function () {
         var res = kind === 'json' ? ST().importJSON(reader.result) : ST().importCSV(reader.result);
         GM.toast(res.message);
-        if (res.ok && typeof global.renderAll === 'function') global.renderAll();
+        if (res.ok) { var _ra2 = coreFn('renderAll'); if (_ra2) _ra2(); }
       };
       reader.readAsText(file);
       input.value = '';
