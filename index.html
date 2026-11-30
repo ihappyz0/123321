@@ -1747,19 +1747,34 @@ window.switchView = function (name) {
   try { localStorage.setItem('gm_view', name); } catch (e) {}
   var main = $('main.wrap');
   if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
-  if (name === 'calendar') renderCalendar();
-  if (name === 'programs') renderPrograms();
-  if (name === 'exercises') renderExerciseLibrary();
-  if (name === 'progress' && window.GM && GM.ui) {
-    GM.ui.renderProgressPane();
-    if (typeof renderProgress === 'function') renderProgress();
+  /* Единый диспетчер перерисовки. Раньше часть разделов (video, ach,
+     recovery, about) не перерисовывалась при входе — контент оставался
+     от предыдущего рендера или пустым до ручного действия. */
+  try {
+    if (name === 'calendar') renderCalendar();
+    if (name === 'programs') renderPrograms();
+    if (name === 'exercises') renderExerciseLibrary();
+    if (name === 'video') renderVideo();
+    if (name === 'ach') renderAch();
+    if (name === 'recovery') renderRecovery();
+    if (name === 'overview') renderOverview();
+    if (name === 'progress') {
+      if (window.GM && GM.ui) GM.ui.renderProgressPane();
+      renderProgress();
+    }
+    if (name === 'settings' && window.GM && GM.ui) GM.ui.renderSettingsPane();
+    if (name === 'overview' && window.GM && GM.ui) {
+      GM.ui.renderTodayCard();
+      GM.ui.renderCheckin();
+    }
+    if (name === 'workout' && window.GM && GM.ui) GM.ui.renderActive();
+    /* Модули (gym-ui.js, gym-analytics.js, diet-modes.js) могут звать
+       switchView до того, как ядро опубликовало window.switchView —
+       уведомляем их, чтобы они перерисовали свои панели. */
+    if (window.GM && GM.ui && typeof GM.ui.onViewChange === 'function') GM.ui.onViewChange(name);
+  } catch (e) {
+    if (window.console) console.warn('switchView(' + name + '):', e);
   }
-  if (name === 'settings' && window.GM && GM.ui) GM.ui.renderSettingsPane();
-  if (name === 'overview' && window.GM && GM.ui) {
-    GM.ui.renderTodayCard();
-    GM.ui.renderCheckin();
-  }
-  if (name === 'workout' && window.GM && GM.ui) GM.ui.renderActive();
 }
 
 function restoreView() {
@@ -1800,6 +1815,11 @@ window.closeModal = function () {
   $('#modalBox').innerHTML = '';
   if (objURL) { URL.revokeObjectURL(objURL); objURL = null; }
 };
+/* closeModal объявлен как window.closeModal, поэтому в области видимости
+   инлайн-обработчиков (onclick="closeModal()") он не виден как голая
+   функция — там нужен либо window.closeModal, либо локальная ссылка.
+   Даём локальный алиас, чтобы все 12 существующих вызовов работали. */
+var closeModal = window.closeModal;
 function openModal(html) {
   $('#modalBox').innerHTML = html;
   $('#modal').classList.add('open');
@@ -4051,7 +4071,7 @@ function renderOverview() {
       '<h3><span class="ico">⚖️</span> Вес</h3>' +
       '<div class="kpi-row"><span class="kpi pink">' + cur.toFixed(1) + '</span><span class="unit">кг</span></div>' +
       '<p class="kpi-sub">Цель: ' + S.profile.goal + ' · норма воды ' + fmt(wg) + ' мл</p>' +
-      '<div class="btn-row"><button class="btn sm primary" onclick="openWeightModal()">📈 Прогресс</button></div>' +
+      '<div class="btn-row"><button class="btn sm primary" onclick="window.openWeightModal()">📈 Прогресс</button></div>' +
     '</div>' +
     '<div class="card">' +
       '<h3><span class="ico">📅</span> Калории за 7 дней</h3>' + weekFoodChart() +
