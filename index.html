@@ -2777,6 +2777,18 @@ window.removeWorkout = function (id) {
   save(); renderAll();
 };
 
+/* Мост для модулей GM.*: function declaration внутри IIFE не видна в window,
+   поэтому явно публикуем ядро рендера в GM.core */
+window.GM = window.GM || {};
+window.GM.core = window.GM.core || {};
+window.GM.core.renderWorkout = renderWorkout;
+window.GM.core.renderAll = renderAll;
+window.GM.core.renderRecovery = renderRecovery;
+window.GM.core.renderCalendar = renderCalendar;
+window.GM.core.toast = toast;
+window.GM.core.save = save;
+window.GM.core.switchView = window.switchView;
+
 function renderWorkout() {
   renderSplit();
   var chips = $('#groupChips');
