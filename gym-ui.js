@@ -84,7 +84,8 @@
   function iso(d) { return A().iso(d); }
   function fmt(n) { return A().fmt(n); }
   function fmt1(n) { return A().fmt1(n); }
-  function $(sel, root) { return (root || document).querySelector(sel); }
+  /* Удалена неиспользуемая обёртка $(sel, root): в файле она объявлялась,
+     но ни разу не вызывалась — весь код работает через el(id). */
   function el(id) { return document.getElementById(id); }
 
   /* ======================================================================
