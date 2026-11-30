@@ -241,7 +241,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #appShell .view,#appShell .view p,#appShell .view label,#appShell .view small,#appShell .view span,#appShell .view li,#appShell .view h1,#appShell .view h2,#appShell .view h3,#appShell .view h4,#appShell .view strong,#appShell .view b{color:inherit}
 #appShell .view .muted,#appShell .view .kpi-sub,#appShell .view .field label,#appShell .view .tiny,#appShell .view .d{color:var(--text-muted)}
 #appShell .view .card{border-color:var(--border);background:var(--surface)}
-#appShell .view .card *,#appShell .view .ex-row *,#appShell .view .ach *,#appShell .view .vbody *,#appShell .view .gmd-card *{color:inherit}
+#appShell .view .card *,#appShell .view .ex-row *,#appShell .view .ach *,#appShell .view .vbody *{color:inherit}
+/* Ячейки лент метрик (.gmd-cell) исключены: у них собственные цвета
+   подписей и градиентные цифры, а color:inherit их перебивал. */
+#appShell .view .gmd-card :not(.gmd-cell):not(.gmd-cell *){color:inherit}
 #appShell .view .ico{color:initial}
 #appShell .view .tag.teal,#appShell .view .gchip.on{color:var(--accent)}
 #appShell input,#appShell select,#appShell textarea{color:var(--text);background:var(--surface-2);border:1px solid var(--border)}
