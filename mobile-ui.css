@@ -24,14 +24,10 @@
 
 /* Midnight (по умолчанию) — значения уже заданы в index.html */
 
-/* OLED Pitch Black — экономия батареи на AMOLED */
+/* OLED Pitch Black — экономия батареи на AMOLED.
+   Токены уже заданы в design-system.css (html[data-theme="oled"]),
+   здесь только жёсткие переопределения фона. */
 html[data-theme="oled"] #appShell {
-  --bg: #000000;
-  --tile: #0a0a0c;
-  --tile2: #121216;
-  --line: rgba(255, 255, 255, 0.09);
-  --text: #f2f5fb;
-  --muted: #8d97ab;
   background: #000 !important;
 }
 html[data-theme="oled"] #appShell .card,
@@ -52,26 +48,22 @@ html[data-theme="oled"] #appShell textarea {
 }
 html[data-theme="oled"] body { background: #000 !important; }
 
-/* Light Clean — светлая тема */
-html[data-theme="light"] body { background: #f0f9ff !important; }
+/* Light Clean — светлая тема.
+   Токены берём из design-system.css (единый источник истины),
+   здесь только то, что реально нужно переопределить. */
+html[data-theme="light"] body { background: var(--bg) !important; }
 html[data-theme="light"] #appShell {
-  --bg: #f0f9ff;
-  --tile: #ffffff;
-  --tile2: #e8f4fd;
-  --line: rgba(2, 132, 199, 0.16);
-  --text: #0f2942;
-  --muted: #5b7391;
   --teal: #0284c7;
-  background: linear-gradient(180deg, #f0f9ff 0%, #e6f6ff 100%) !important;
-  color: #0f2942;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%) !important;
+  color: var(--text);
 }
 html[data-theme="light"] #appShell .card,
 html[data-theme="light"] #appShell .template-card,
 html[data-theme="light"] #appShell .ex-s-item,
 html[data-theme="light"] #appShell .quick-action {
-  background: #ffffff !important;
-  border-color: rgba(2, 132, 199, 0.16) !important;
-  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.08) !important;
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow) !important;
 }
 html[data-theme="light"] #appShell .topbar,
 html[data-theme="light"] #appShell .tab-bar {
