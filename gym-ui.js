@@ -491,20 +491,15 @@
     });
     html += '</div></div>';
 
-    html += '<div class="card"><h3><span class="ico">⚙️</span> Отдых по умолчанию</h3>' +
-      '<div class="kpi-sub" style="margin:4px 0 10px">Единая настройка: этот таймер запускается автоматически при отметке подхода в любой вкладке и показывается плавающей пилюлей над нижней панелью.</div>' +
-      '<div class="gm-stepper" style="max-width:220px">' +
-      '<button type="button" aria-label="Уменьшить отдых на 15 секунд" onclick="GM.ui.setDefaultRest(-15)">−</button>' +
-      '<input type="text" inputmode="numeric" aria-label="Отдых по умолчанию, секунд" value="' + (GM.state().settings && GM.state().settings.defaultRest || 90) + '" onchange="GM.ui.setDefaultRestTo(this.value)">' +
-      '<button type="button" aria-label="Увеличить отдых на 15 секунд" onclick="GM.ui.setDefaultRest(15)">+</button></div>' +
-      '<div class="kpi-sub" style="margin-top:6px">секунд</div>' +
-      '<div class="gm-rest-quick">' +
-      [45, 60, 90, 120, 180].map(function (s) {
-        var cur = Number(GM.state().settings && GM.state().settings.defaultRest) || 90;
-        return '<button type="button" class="gm-rest-chip' + (cur === s ? ' on' : '') + '" onclick="GM.ui.setDefaultRestTo(' + s + ')">' + s + ' с</button>';
-      }).join('') +
-      '</div>' +
-      '<button class="btn ghost" style="margin-top:10px" onclick="GM.ui.startRestNow()">▶ Запустить отдых сейчас</button>' +
+    /* Длительность отдыха настраивается в разделе «Профиль и настройки»,
+       а сам отсчёт живёт в единой плавающей пилюле (rest-timer.js).
+       Здесь оставляем только быстрый запуск — без дублирования настроек. */
+    var restSec = Number(GM.state().settings && GM.state().settings.defaultRest) || 90;
+    html += '<div class="card"><h3><span class="ico">😮‍💨</span> Отдых между подходами</h3>' +
+      '<div class="kpi-sub" style="margin:4px 0 10px">Сейчас по умолчанию <b>' + restSec + ' с</b>. ' +
+      'Таймер запускается автоматически при отметке подхода и показывается плавающей пилюлей над нижней панелью. ' +
+      'Изменить длительность можно в разделе «Профиль и настройки».</div>' +
+      '<button class="btn" type="button" onclick="GM.ui.startRestNow()">▶ Запустить отдых сейчас</button>' +
       '</div>';
 
     box.innerHTML = html;
@@ -786,8 +781,9 @@
       '</div></div></div>';
 
     /* темы */
-    var theme = settings.theme || 'midnight';
+    var theme = (window.GMTheme && GMTheme.current()) || settings.theme || 'system';
     html += '<div class="card" style="margin-bottom:11px"><h3><span class="ico">🎨</span> Тема оформления</h3>' +
+      '<div class="kpi-sub" style="margin:4px 0 8px">«Системная» следует настройкам телефона и переключается автоматически.</div>' +
       '<div class="gm-theme-row">';
     ST().THEMES.forEach(function (t) {
       html += '<button class="gm-theme-btn' + (theme === t.id ? ' on' : '') + '" onclick="GM.ui.setTheme(\'' + t.id + '\')">' +
@@ -1217,11 +1213,12 @@
       GM.save();
       renderTimersPane();
     },
-    /* Ручной запуск глобального таймера отдыха из настроек таймеров */
+    /* Ручной запуск глобального таймера отдыха (единая пилюля rest-timer.js) */
     startRestNow: function () {
       var S = GM.state();
       var sec = Number(S.settings && S.settings.defaultRest) || 90;
-      T().startRest(sec, 'Отдых');
+      if (GM.rest && typeof GM.rest.start === 'function') GM.rest.start(sec, 'Отдых');
+      else T().startRest(sec, 'Отдых');
       GM.toast('Отдых ' + sec + ' с запущен');
     },
 
@@ -1434,7 +1431,11 @@
   /* ---------- Инициализация после загрузки ---------- */
   function init() {
     var S = GM.state();
-    ST().applyTheme((S.settings && S.settings.theme) || 'midnight');
+    /* Тема: приоритет у GMTheme (light/dark/system), старые значения
+       midnight/oled поддерживаются как совместимые. */
+    var pref = (window.GMTheme && GMTheme.current()) || (S.settings && S.settings.theme) || 'system';
+    if (window.GMTheme) GMTheme.apply(pref);
+    else ST().applyTheme(pref);
     ST().applyModules();
     renderTodayCard();
     renderCheckin();
@@ -1444,6 +1445,8 @@
     renderProgressPane();
     renderSettingsPane();
     decorateCalendar();
+    if (GM.rest && typeof GM.rest.init === 'function') GM.rest.init();
+    if (GM.nav && typeof GM.nav.init === 'function') GM.nav.init();
   }
 
   GM.ui.init = init;
