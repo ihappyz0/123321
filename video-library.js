@@ -147,6 +147,11 @@
   }
 
   function toast(msg) {
+    /* toast объявлен как function declaration внутри IIFE ядра index.html и в window
+       не попадает — сначала пробуем мост GM.core, затем собственный фолбэк */
+    if (window.GM && window.GM.core && typeof window.GM.core.toast === 'function') {
+      try { window.GM.core.toast(msg); return; } catch (e) {}
+    }
     if (typeof window.toast === 'function') { window.toast(msg); return; }
     var t = document.getElementById('toast');
     if (!t) {
@@ -305,11 +310,14 @@
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
 
-    document.getElementById('gmv-close').addEventListener('click', close);
-    document.getElementById('gmv-close2').addEventListener('click', close);
+    var btnClose = document.getElementById('gmv-close');
+    var btnClose2 = document.getElementById('gmv-close2');
+    var btnAdd = document.getElementById('gmv-add');
+    if (btnClose) btnClose.addEventListener('click', close);
+    if (btnClose2) btnClose2.addEventListener('click', close);
     modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
     document.addEventListener('keydown', onKey);
-    document.getElementById('gmv-add').addEventListener('click', function () {
+    if (btnAdd) btnAdd.addEventListener('click', function () {
       toast('«' + v.t + '» добавлено в тренировку');
       close();
     });
@@ -355,27 +363,32 @@
 
     var input = panel.querySelector('#gmv-q');
     var timer = null;
-    input.addEventListener('input', function () {
-      clearTimeout(timer);
-      timer = setTimeout(function () {
-        state.q = input.value || '';
-        state.shown = PAGE;
-        renderGrid();
-      }, 140);
-    });
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        state.q = input.value || '';
-        state.shown = PAGE;
-        renderGrid();
-      }
-    });
+    if (input) {
+      input.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          state.q = input.value || '';
+          state.shown = PAGE;
+          renderGrid();
+        }, 140);
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          state.q = input.value || '';
+          state.shown = PAGE;
+          renderGrid();
+        }
+      });
+    }
 
-    panel.querySelector('#gmv-yt').addEventListener('click', function () {
-      var q = (state.q || '').trim() || 'техника упражнений';
-      window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' техника выполнения'), '_blank', 'noopener');
-    });
+    var ytBtn = panel.querySelector('#gmv-yt');
+    if (ytBtn) {
+      ytBtn.addEventListener('click', function () {
+        var q = (state.q || '').trim() || 'техника упражнений';
+        window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' техника выполнения'), '_blank', 'noopener');
+      });
+    }
 
     return panel;
   }
