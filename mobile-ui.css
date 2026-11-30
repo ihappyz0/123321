@@ -102,8 +102,9 @@ html[data-theme="light"] #appShell .tb-btn.active { color: #0284c7; background: 
 html[data-theme="light"] #appShell .chip { background: #e8f4fd; color: #5b7391; }
 html[data-theme="light"] #appShell .modal-box { background: #ffffff; color: #0f2942; }
 html[data-theme="light"] #appShell .toast { background: #ffffff; color: #0f2942; border-color: rgba(2, 132, 199, 0.2); }
-html[data-theme="light"] #appShell .mobile-more-menu { background: #ffffff; }
-html[data-theme="light"] #appShell .mobile-more-menu button { color: #0f2942; }
+html[data-theme="light"] #appShell .mobile-more-menu { background: #ffffff !important; color: #0f2942 !important; }
+html[data-theme="light"] #appShell .mobile-more-menu button { color: #0f2942 !important; background: transparent !important; }
+html[data-theme="light"] #appShell .mobile-more-menu button.active { background: rgba(2, 132, 199, 0.12) !important; color: #0284c7 !important; }
 html[data-theme="light"] #appShell .divider { background: rgba(2, 132, 199, 0.14); }
 html[data-theme="light"] #appShell .bar,
 html[data-theme="light"] #appShell .rec-track { background: #dceefb; }
@@ -135,10 +136,42 @@ html[data-theme="light"] #appShell .advice h4 { color: #0284c7; }
 #appShell video { max-width: 100%; height: auto; }
 #appShell .card h3 { flex-wrap: wrap; }
 #appShell .card h3 > * { min-width: 0; }
+/* Длинные слова переносим только там, где это безопасно.
+   Раньше правило висело на всех span/b и в flex-строках сжимало текст
+   до ширины одного символа (баг «Калории 0/3010» вертикальной колонкой). */
 #appShell p,
 #appShell li,
-#appShell b,
-#appShell span { overflow-wrap: anywhere; }
+#appShell .advice,
+#appShell .advice-list li,
+#appShell .rec-tooltip,
+#appShell .gm-pass-full .pf-code { overflow-wrap: anywhere; }
+
+/* Текстовые узлы внутри flex-строк никогда не должны сжиматься в столбик */
+#appShell .plan-row-top,
+#appShell .plan-row-top > *,
+#appShell .row,
+#appShell .row > *,
+#appShell .rec-item-top,
+#appShell .rec-item-top > *,
+#appShell .gm-toggle-row .tr-text,
+#appShell .gm-toggle-row .tr-text > * {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+#appShell .plan-row-top > span,
+#appShell .row > span,
+#appShell .rec-item-top > span {
+  flex: 1 1 auto;
+  white-space: normal;
+}
+#appShell .plan-row-top > b,
+#appShell .row > b,
+#appShell .rec-item-top > b {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 
 /* ---------- 3. Тач-эргономика ---------- */
 #appShell button,
