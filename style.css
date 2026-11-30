@@ -857,6 +857,160 @@ html[data-theme="oled"] #appShell .mobile-more-menu button.active {
   font-variant-numeric: tabular-nums;
 }
 
+/* Центр кольца плана дня: процент + мелкая подпись «план» */
+#appShell .plan-card-top .score-ring {
+  grid-auto-rows: min-content;
+  align-content: center;
+  row-gap: 2px;
+}
+
+#appShell .plan-card-top .score-ring span {
+  font-size: 28px;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+#appShell .plan-card-top .score-ring .ring-cap {
+  display: block;
+  position: relative;
+  z-index: 2;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  line-height: 1;
+}
+
+/* Радужное заполнение кольца плана дня: пока прогресса нет — нейтральный
+   трек, при появлении процента дуга окрашивается в спектр. */
+#appShell .score-ring.is-rainbow {
+  background:
+    conic-gradient(from -90deg,
+      #ef4444 0deg, #f97316 52deg, #facc15 104deg, #22c55e 156deg,
+      #06b6d4 208deg, #3b82f6 260deg, #8b5cf6 312deg, #ef4444 360deg) 0 0 / 100% 100% no-repeat,
+    conic-gradient(from -90deg, transparent var(--p, 0%), rgba(2, 132, 199, 0.12) var(--p, 0%) 360deg);
+  box-shadow: 0 6px 22px rgba(56, 189, 248, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+/* Радужное свечение повторяет дугу прогресса (видно только заполненную часть) */
+#appShell .score-ring.is-rainbow::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+  background: conic-gradient(from -90deg,
+    #ef4444 0deg, #f97316 52deg, #facc15 104deg, #22c55e 156deg,
+    #06b6d4 208deg, #3b82f6 260deg, #8b5cf6 312deg, #ef4444 360deg);
+  filter: blur(9px);
+  opacity: 0.3;
+  -webkit-mask: conic-gradient(from -90deg, #000 var(--p, 0%), transparent var(--p, 0%));
+  mask: conic-gradient(from -90deg, #000 var(--p, 0%), transparent var(--p, 0%));
+}
+
+#appShell .score-ring.is-rainbow.is-full::before {
+  opacity: 0.48;
+}
+
+/* Строка калорий над кольцом */
+#appShell .plan-kcal-line {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 5px;
+  width: 100%;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Линия заполнения калорий: растёт слева направо по проценту */
+#appShell .plan-kcal-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: var(--k, 0%);
+  max-width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--sky);
+  transition: width 0.55s var(--ease), background 0.3s var(--ease);
+}
+
+#appShell .plan-kcal-line.is-rainbow::after {
+  background: linear-gradient(90deg, #ef4444, #f97316, #facc15, #22c55e, #06b6d4, #3b82f6, #8b5cf6);
+  background-size: 100% 100%;
+}
+
+#appShell .plan-kcal-line.is-over::after {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+#appShell .plan-kcal-line .pk-val {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.4px;
+}
+
+#appShell .plan-kcal-line .pk-goal {
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
+#appShell .plan-kcal-line .pk-left {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+#appShell .plan-kcal-line.is-over .pk-val,
+#appShell .plan-kcal-line.is-over .pk-left {
+  color: var(--danger);
+}
+
+#appShell .plan-kcal-line.is-done .pk-left {
+  color: var(--success-strong);
+  border-color: var(--border-strong);
+  background: var(--success-soft);
+}
+
+/* Узкие экраны: строка калорий остаётся в одну линию, но компактнее */
+@media (max-width: 560px) {
+  #appShell .plan-kcal-line {
+    font-size: 12.5px;
+    gap: 0 4px;
+  }
+
+  #appShell .plan-kcal-line .pk-val {
+    font-size: 14.5px;
+  }
+
+  #appShell .plan-kcal-line .pk-goal {
+    font-size: 12px;
+  }
+
+  #appShell .plan-kcal-line .pk-left {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+}
+
 #appShell .plan-ring-rows .row {
   display: flex;
   align-items: baseline;
@@ -2976,12 +3130,18 @@ html[data-theme="light"] #appShell :is(
 /* Исключение: ячейки горизонтальных лент метрик (.gmd-cell, .plan-metric).
    Там подпись и значение обязаны оставаться в одну строку — иначе
    «УГЛЕВОДЫ» рвётся на «УГЛЕ / ВОД / Ы», а «0 / 135 г» на три строки.
-   Специфичность (1,2,1) выше, чем у правила выше (1,1,1). */
+   Специфичность (1,2,1) выше, чем у правила выше (1,1,1).
+   ВАЖНО: white-space:nowrap здесь не должен перебивать ellipsis —
+   на узких колонках длинное значение обрезается многоточием, а не
+   выезжает за пределы карточки. */
 #appShell .gmd-cell :is(span, b, em),
 #appShell .plan-metric :is(span, b, em) {
   overflow-wrap: normal;
   word-break: keep-all;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Длинные слова и ссылки не распирают контейнер.
@@ -3141,7 +3301,10 @@ html[data-theme="light"] #appShell :is(
   min-width: 0;
 }
 
-/* 31.5. Узкие экраны: план дня в одну колонку, кольцо по центру */
+/* 31.5. Узкие экраны: план дня в одну колонку, кольцо по центру.
+   Колонки ленты метрик (.plan-metrics) здесь НЕ переопределяем —
+   их задаёт index.html, иначе 5 колонок не влезали в 390px и цифры
+   («0/3 010 ккал») обрезались по краям. */
 @media (max-width: 640px) {
   #appShell .plan-split {
     display: grid !important;
@@ -3159,6 +3322,7 @@ html[data-theme="light"] #appShell :is(
     width: 100%;
     min-width: 0;
     align-items: center;
+    justify-content: center;
   }
 
   #appShell .plan-row-top {
@@ -3509,16 +3673,9 @@ html[data-theme="light"] #appShell .muscle-map .label {
 
   /* Горизонтальные ленты метрик НЕ схлопываем в одну колонку:
      они специально сделаны в ряд, чтобы экономить вертикаль.
-     Колонки задаём явно — `revert` здесь откатывал к `none`
-     и все ячейки вставали друг под другом. */
-  #appShell .plan-metrics {
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-  }
-
-  /* Ленты .gmd-strip (калории и БЖУ) намеренно НЕ трогаем здесь:
-     их колонки задаёт diet-modes.js. Два источника истины на одно
-     свойство с !important спорили друг с другом — лента то схлопывалась
-     в столбик, то обрезала подписи. */
+     Колонки ленты «План дня» задаёт index.html (5 в ряд на широких,
+     3+2 на узких). Здесь правило не дублируем: два источника истины
+     на одно свойство с !important спорили друг с другом. */
 
   #appShell :is(.plan-split, .food-progress, .rec-body) {
     grid-template-columns: minmax(0, 1fr) !important;
