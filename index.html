@@ -2884,6 +2884,16 @@ window.GM.core.renderCalendar = renderCalendar;
 window.GM.core.toast = toast;
 window.GM.core.save = save;
 window.GM.core.switchView = window.switchView;
+/* Модалки: gym-ui.js вызывает GM.openModal/GM.closeModal (14 мест),
+   но эти функции объявлены в IIFE и в window их не было */
+window.GM.core.openModal = openModal;
+window.GM.core.closeModal = window.closeModal;
+window.GM.openModal = openModal;
+window.GM.closeModal = window.closeModal;
+/* Рендереры, которые модули зовут через global.renderXxx */
+window.GM.core.renderFood = renderFood;
+window.GM.core.renderAch = renderAch;
+window.GM.core.renderOverview = renderOverview;
 
 function renderWorkout() {
   renderSplit();
