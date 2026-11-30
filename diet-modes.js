@@ -347,7 +347,7 @@
   var HTML =
     '<div class="card gmd-card">' +
       '<h3><span class="ico">🎯</span> Режим питания и калории на день</h3>' +
-      '<div class="gmd-modes" id="gmdModes"></div>' +
+      '<div class="gmd-head-row"><div class="gmd-modes" id="gmdModes"></div></div>' +
       '<div class="gmd-desc" id="gmdDesc"></div>' +
       '<div class="gmd-kpis">' +
         '<div class="gmd-kpi"><b id="gmdTarget">—</b><span>ккал цель</span></div>' +
@@ -360,16 +360,19 @@
         '<div class="gmd-m"><span>Жиры</span><b id="gmdFv">—</b><div class="gmd-mb"><i id="gmdFb"></i></div></div>' +
         '<div class="gmd-m"><span>Углеводы</span><b id="gmdCv">—</b><div class="gmd-mb"><i id="gmdCb"></i></div></div>' +
       '</div>' +
-      '<div class="gmd-tips" id="gmdTips"></div>' +
       '<div class="gmd-advice">' +
-        '<div class="gmd-advice-col">' +
-          '<h4>🍽 Совет по еде</h4>' +
-          '<ul id="gmdFoodTip"></ul>' +
-        '</div>' +
-        '<div class="gmd-advice-col">' +
-          '<h4>💧 Совет по воде</h4>' +
-          '<ul id="gmdWaterTip"></ul>' +
-        '</div>' +
+        '<details class="gmd-acc" id="gmdAccTips">' +
+          '<summary><span class="gmd-acc-ico" aria-hidden="true">💡</span><span class="gmd-acc-t">Советы по режиму</span><span class="gmd-acc-n" id="gmdTipsN"></span><span class="gmd-acc-arrow" aria-hidden="true">▾</span></summary>' +
+          '<div class="gmd-acc-body"><ul id="gmdTips"></ul></div>' +
+        '</details>' +
+        '<details class="gmd-acc" id="gmdAccFood">' +
+          '<summary><span class="gmd-acc-ico" aria-hidden="true">🍽</span><span class="gmd-acc-t">Совет по еде</span><span class="gmd-acc-n" id="gmdFoodN"></span><span class="gmd-acc-arrow" aria-hidden="true">▾</span></summary>' +
+          '<div class="gmd-acc-body"><ul id="gmdFoodTip"></ul></div>' +
+        '</details>' +
+        '<details class="gmd-acc" id="gmdAccWater">' +
+          '<summary><span class="gmd-acc-ico" aria-hidden="true">💧</span><span class="gmd-acc-t">Совет по воде</span><span class="gmd-acc-n" id="gmdWaterN"></span><span class="gmd-acc-arrow" aria-hidden="true">▾</span></summary>' +
+          '<div class="gmd-acc-body"><ul id="gmdWaterTip"></ul></div>' +
+        '</details>' +
       '</div>' +
       '<div class="btn-row">' +
         '<button class="btn sm" data-gmd="profile">⚙️ Мои данные</button>' +
@@ -449,16 +452,38 @@
     '.gmd-m b{display:block;font-size:13px;font-weight:800;margin-top:4px}' +
     '.gmd-mb{height:5px;border-radius:99px;background:#0d1424;overflow:hidden;margin-top:7px}' +
     '.gmd-mb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#2dd4bf);transition:width .45s}' +
-    '.gmd-tips{margin-top:14px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.24);border-radius:14px;padding:11px 13px}' +
-    '.gmd-tips ul{margin:0;padding-left:16px}' +
-    '.gmd-tips li{font-size:11.5px;line-height:1.6;color:#dbe4f5;margin-bottom:3px}' +
-    '.gmd-advice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}' +
-    '@media(max-width:640px){.gmd-advice{grid-template-columns:1fr}}' +
-    '.gmd-advice-col{background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.24);border-radius:14px;padding:11px 13px}' +
-    '.gmd-advice-col h4{margin:0 0 8px;font-size:12px;color:#5eead4;font-weight:800;letter-spacing:.3px}' +
-    '.gmd-advice-col ul{margin:0;padding-left:16px}' +
-    '.gmd-advice-col li{font-size:11.5px;line-height:1.6;color:#dbe4f5;margin-bottom:5px}' +
-    '.gmd-advice-col li:last-child{margin-bottom:0}' +
+    /* --- аккордеон советов: свёрнут по умолчанию, экономит экран --- */
+    '.gmd-advice{display:flex;flex-direction:column;gap:8px;margin-top:12px}' +
+    '.gmd-acc{background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.22);border-radius:13px;overflow:hidden;transition:border-color .2s,background .2s}' +
+    '.gmd-acc[open]{background:rgba(45,212,191,.09);border-color:rgba(45,212,191,.38)}' +
+    '.gmd-acc>summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none;font-family:inherit;user-select:none;-webkit-tap-highlight-color:transparent}' +
+    '.gmd-acc>summary::-webkit-details-marker{display:none}' +
+    '.gmd-acc>summary::marker{content:""}' +
+    '.gmd-acc-ico{font-size:13px;line-height:1;flex:0 0 auto}' +
+    '.gmd-acc-t{font-size:12px;font-weight:800;letter-spacing:.3px;color:#5eead4;flex:1 1 auto;min-width:0}' +
+    '.gmd-acc-n{font-size:10.5px;font-weight:800;color:#8b9ab5;background:rgba(255,255,255,.06);border-radius:99px;padding:2px 8px;flex:0 0 auto;font-variant-numeric:tabular-nums}' +
+    '.gmd-acc-arrow{font-size:11px;color:#5eead4;flex:0 0 auto;transition:transform .22s}' +
+    '.gmd-acc[open] .gmd-acc-arrow{transform:rotate(180deg)}' +
+    '.gmd-acc-body{padding:0 12px 11px}' +
+    '.gmd-acc-body ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}' +
+    '.gmd-acc-body li{position:relative;padding-left:14px;font-size:11.5px;line-height:1.55;color:#dbe4f5}' +
+    '.gmd-acc-body li::before{content:"▸";position:absolute;left:0;top:0;color:#5eead4;font-size:10px;line-height:1.8}' +
+    '.gmd-acc-body li:last-child{margin-bottom:0}' +
+    /* --- компактная шапка: режим + калории в одну строку --- */
+    '.gmd-head-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}' +
+    '.gmd-head-row .gmd-modes{flex:1 1 auto;min-width:0;margin-bottom:0}' +
+    '.gmd-mode-trigger{padding:9px 11px;font-size:12.5px;border-radius:12px;box-shadow:0 4px 14px rgba(139,92,246,.18)}' +
+    '.gmd-mode-trigger .gmd-mt-left b{font-size:14px}' +
+    '.gmd-desc{font-size:11.5px;line-height:1.5;padding:8px 11px;margin-bottom:10px;border-radius:12px}' +
+    '.gmd-kpis{gap:7px;margin-bottom:5px}' +
+    '.gmd-kpi{padding:8px 9px;border-radius:12px}' +
+    '.gmd-kpi b{font-size:19px;letter-spacing:-.4px}' +
+    '.gmd-kpi span{font-size:9.5px;margin-top:2px}' +
+    '.gmd-macros{gap:7px;margin-top:9px}' +
+    '.gmd-m{padding:8px 9px;border-radius:12px}' +
+    '.gmd-m span{font-size:9.5px}' +
+    '.gmd-m b{font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}' +
+    '.gmd-mb{height:4px;margin-top:5px}' +
     '.gmd-form{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}' +
     '.gmd-hint{margin-top:12px;font-size:12px;line-height:1.65;color:#c9d5ec;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.24);border-radius:14px;padding:11px 13px}' +
     '.gmd-hint b{color:#5eead4}' +
@@ -612,7 +637,10 @@
     document.getElementById('gmdDesc').textContent = MODES[state.mode].desc;
     var tips = MODES[state.mode].tips, th = '';
     for (var j = 0; j < tips.length; j++) th += li(tips[j]);
-    document.getElementById('gmdTips').innerHTML = '<h4 style="margin:0 0 8px;font-size:12px;color:#fcd34d;font-weight:800;letter-spacing:.3px">💡 Советы по режиму</h4><ul>' + th + '</ul>';
+    var tipsBox = document.getElementById('gmdTips');
+    if (tipsBox) tipsBox.innerHTML = th;
+    var tipsN = document.getElementById('gmdTipsN');
+    if (tipsN) tipsN.textContent = tips.length;
     renderAdvice();
   }
 
@@ -624,6 +652,8 @@
       var fh = '';
       for (var i = 0; i < ft.length; i++) fh += li(ft[i]);
       foodBox.innerHTML = fh;
+      var fn = document.getElementById('gmdFoodN');
+      if (fn) fn.textContent = ft.length;
     }
     var waterBox = document.getElementById('gmdWaterTip');
     if (waterBox) {
@@ -631,6 +661,8 @@
       var wh = '';
       for (var k = 0; k < 3; k++) wh += li(WATER_TIPS[(start + k) % WATER_TIPS.length]);
       waterBox.innerHTML = wh;
+      var wn = document.getElementById('gmdWaterN');
+      if (wn) wn.textContent = 3;
     }
   }
 
