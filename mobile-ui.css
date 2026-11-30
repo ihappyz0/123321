@@ -76,28 +76,28 @@ html[data-theme="light"] #appShell .view h1,
 html[data-theme="light"] #appShell .view h2,
 html[data-theme="light"] #appShell .view h3,
 html[data-theme="light"] #appShell .view h4,
-html[data-theme="light"] #appShell .view li { color: #0f2942 !important; }
+html[data-theme="light"] #appShell .view li { color: var(--text) !important; }
 html[data-theme="light"] #appShell .view .muted,
 html[data-theme="light"] #appShell .view .kpi-sub,
 html[data-theme="light"] #appShell .view .field label,
 html[data-theme="light"] #appShell .view .tiny,
-html[data-theme="light"] #appShell .view .d { color: #5b7391 !important; }
+html[data-theme="light"] #appShell .view .d { color: var(--text-muted) !important; }
 html[data-theme="light"] #appShell input,
 html[data-theme="light"] #appShell select,
 html[data-theme="light"] #appShell textarea {
-  background: #f7fcff !important;
-  color: #0f2942 !important;
-  border-color: rgba(2, 132, 199, 0.22) !important;
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  border-color: var(--border-strong) !important;
 }
-html[data-theme="light"] #appShell .btn { background: #dceefb; color: #0f2942; }
-html[data-theme="light"] #appShell .btn.ghost { background: transparent; color: #5b7391; }
+html[data-theme="light"] #appShell .btn { background: var(--surface-3); color: var(--text); }
+html[data-theme="light"] #appShell .btn.ghost { background: transparent; color: var(--text-muted); }
 html[data-theme="light"] #appShell .tab,
-html[data-theme="light"] #appShell .tb-btn { color: #5b7391; }
+html[data-theme="light"] #appShell .tb-btn { color: var(--text-muted); }
 html[data-theme="light"] #appShell .tab.active,
-html[data-theme="light"] #appShell .tb-btn.active { color: #0284c7; background: rgba(2, 132, 199, 0.1); }
-html[data-theme="light"] #appShell .chip { background: #e8f4fd; color: #5b7391; }
-html[data-theme="light"] #appShell .modal-box { background: #ffffff; color: #0f2942; }
-html[data-theme="light"] #appShell .toast { background: #ffffff; color: #0f2942; border-color: rgba(2, 132, 199, 0.2); }
+html[data-theme="light"] #appShell .tb-btn.active { color: var(--accent); background: var(--accent-soft); }
+html[data-theme="light"] #appShell .chip { background: var(--surface-3); color: var(--text-muted); }
+html[data-theme="light"] #appShell .modal-box { background: var(--surface); color: var(--text); }
+html[data-theme="light"] #appShell .toast { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
 html[data-theme="light"] #appShell .mobile-more-menu { background: #ffffff !important; color: #0f2942 !important; }
 html[data-theme="light"] #appShell .mobile-more-menu button { color: #0f2942 !important; background: transparent !important; }
 html[data-theme="light"] #appShell .mobile-more-menu button.active { background: rgba(2, 132, 199, 0.12) !important; color: #0284c7 !important; }
