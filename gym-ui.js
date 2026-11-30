@@ -156,6 +156,7 @@
       '<span>📅 ' + weekCount + '/' + target + ' за неделю</span>' +
       '</div>' +
       '</div>' +
+      '<div class="gtc-map">' + miniMuscleMap(tw.focus) + '</div>' +
       '<div class="gtc-actions">' +
       '<button class="btn" onclick="GM.ui.startToday()">▶ Начать</button>' +
       '<button class="btn ghost" onclick="GM.ui.openWorkoutTab(\'programs\')">Программы</button>' +
@@ -222,6 +223,17 @@
     var S = GM.state();
     if (!S.activeWorkout) S.activeWorkout = null;
     return S.activeWorkout;
+  }
+
+  /* Возвращает активную тренировку, создавая её из сегодняшнего плана,
+     если пользователь нажал «Начать» без явного выбора программы. */
+  function ensureActiveOrStart() {
+    var S = GM.state();
+    if (S.activeWorkout) return S.activeWorkout;
+    var tw = todayWorkout();
+    if (!tw || !tw.exercises || !tw.exercises.length) return null;
+    startWorkoutFrom(tw);
+    return GM.state().activeWorkout;
   }
 
   function startWorkoutFrom(def) {
