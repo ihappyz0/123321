@@ -2191,12 +2191,11 @@
       return;
     }
     if (act === 'quick') {
-      openQuick();
+      gotoQuick(qTab || 'search');
       return;
     }
     if (act === 'qtab') {
-      qTab = btn.getAttribute('data-tab');
-      renderQuickTab();
+      gotoQuick(btn.getAttribute('data-tab'));
       return;
     }
     if (act === 'addG') {
@@ -2318,4 +2317,9 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 60); });
   else setTimeout(boot, 60);
+
+  /* Публичный API: другие модули (gym-ui, навигация) могут открыть
+     блок «Что ты съел?» и переключить в нём вкладку. */
+  window.GMD = window.GMD || {};
+  window.GMD.gotoQuick = gotoQuick;
 })();
