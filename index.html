@@ -586,16 +586,18 @@ body.nav-open .nav-overlay{opacity:1}
    процент в узком бейдже, под строкой — тонкая полоса-индикатор.
    Никаких рамок-карточек и градиентных цифр: блок читается как «приборная
    панель», а не как набор плиток. */
-.plan-metrics{display:grid;gap:9px;min-width:0}
-.plan-metric{min-width:0;display:grid;gap:5px}
-.plan-metric-top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:baseline;gap:8px;min-width:0}
-.plan-metric-name{font-size:11.5px;font-weight:700;color:var(--text-muted);letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plan-metric-val{font-size:12.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.2px}
+/* Лента метрик: 5 равных колонок в один ряд. Каждая колонка — подпись,
+   значение и полоса-индикатор под ними. Никаких карточек и рамок. */
+.plan-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;min-width:0;flex:1 1 auto}
+.plan-metric{min-width:0;display:grid;gap:4px;align-content:start}
+.plan-metric-top{display:grid;gap:1px;min-width:0}
+.plan-metric-name{font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-metric-val{font-size:12.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.2px;line-height:1.25}
 .plan-metric-val i{font-style:normal;font-weight:600;color:var(--text-faint);margin:0 1px}
-.plan-metric-val em{font-style:normal;font-weight:600;font-size:10px;color:var(--text-faint);margin-left:2px}
-.plan-metric-pct{font-size:10px;font-weight:800;color:var(--text-muted);background:var(--surface-3);border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
-.plan-metric.is-done .plan-metric-pct{background:var(--success-soft);color:var(--success-strong)}
-.plan-metric-track{height:5px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.plan-metric-val em{font-style:normal;font-weight:600;font-size:9.5px;color:var(--text-faint);margin-left:2px}
+.plan-metric-pct{font-size:9.5px;font-weight:800;color:var(--text-muted);font-variant-numeric:tabular-nums;line-height:1.2}
+.plan-metric.is-done .plan-metric-pct{color:var(--success-strong)}
+.plan-metric-track{height:4px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin-top:1px}
 .plan-metric-track > i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .45s ease}
 .plan-metric-track > i.green{background:linear-gradient(90deg,#10b981,#34d399)}
 .plan-metric-track > i.amber{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
@@ -618,6 +620,16 @@ body.nav-open .nav-overlay{opacity:1}
 @media(max-width:640px){
   .plan-card-top .plan-ring-wrap{flex-direction:row;justify-content:flex-start}
   .plan-card-top .plan-ring-wrap .kpi-sub{max-width:100%}
+}
+/* Узкий экран: лента метрик уходит в 2 ряда по 3 и 2 колонки,
+   чтобы цифры не сжимались в нечитаемое. */
+@media(max-width:520px){
+  .plan-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 10px}
+  .plan-metric:nth-child(4),
+  .plan-metric:nth-child(5){grid-column:span 1}
+}
+@media(max-width:360px){
+  .plan-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* Чек-ин: свёрнутая карточка-кнопка */
@@ -2192,8 +2204,9 @@ function renderPlanRing(force) {
       week2 += S.workouts.filter(function (w) { return w.date === wk; }).length;
     }
     var adviceHtml = coachAdvice(t2, g2, week2, S.profile.plan || 4);
-    /* coachAdvice отдаёт обёртку .advice — внутрь <ul> её вкладывать нельзя,
-       иначе получается <ul><div><ul>… и маркеры едут. Забираем только <li>. */
+    /* coachAdvice отдаёт обёртку .advice — вкладывать её внутрь списка нельзя,
+       иначе получается вложенный список в блоке и маркеры едут.
+       Забираем только элементы li и переносим их в наш список. */
     var tmp = document.createElement('div');
     tmp.innerHTML = adviceHtml;
     var items = tmp.querySelectorAll('li');
