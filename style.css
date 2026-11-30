@@ -2142,25 +2142,11 @@ html[data-theme="light"] #appShell .gm-subtab.active {
   position: relative;
   margin-bottom: 14px;
   padding: 18px;
-  border: 1px solid rgba(2, 132, 199, 0.2);
+  border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  background:
-    radial-gradient(600px 240px at 100% 0%, rgba(16, 185, 129, 0.16), transparent 62%),
-    linear-gradient(150deg, #ffffff, #eef8ff);
-  box-shadow: var(--sh-2), var(--sh-inset);
+  background: var(--surface-2);
+  box-shadow: var(--sh-1);
   overflow: hidden;
-}
-
-#appShell .gm-today-card::after {
-  content: "";
-  position: absolute;
-  top: -60px;
-  right: -60px;
-  width: 180px;
-  height: 180px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(2, 132, 199, 0.16), transparent 68%);
-  pointer-events: none;
 }
 
 #appShell .gm-checkin-card {
