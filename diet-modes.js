@@ -1925,7 +1925,15 @@
       try {
         det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
       } catch (e) {
-        det = new window.BarcodeDetector();
+        try {
+          det = new window.BarcodeDetector();
+        } catch (e2) {
+          /* Конструктор есть, но создать детектор не удалось (например,
+             формат не поддержан) — не оставляем поток камеры висеть. */
+          stopBarcode();
+          if (hint) hint.textContent = 'Сканер недоступен — введи цифры штрихкода вручную ниже.';
+          return;
+        }
       }
       var tick = function () {
         if (!bcStream) return;
