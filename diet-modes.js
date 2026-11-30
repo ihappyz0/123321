@@ -2556,8 +2556,18 @@
     host.className = 'gmd-host';
     host.innerHTML = HTML;
     var root = findRoot();
-    if (root && root.firstChild) root.insertBefore(host, root.firstChild);
-    else root.appendChild(host);
+    if (root) {
+      /* Карточка «Добавки на сегодня» живёт в том же контейнере, но должна
+         идти сразу за карточкой «Режим питания и калории на день», а не
+         перед ней. Поэтому вставляем блок режима перед карточкой добавок,
+         если она есть, иначе — первым элементом контейнера. */
+      var supp = document.getElementById('suppCard');
+      if (supp && supp.parentNode === root) root.insertBefore(host, supp);
+      else if (root.firstChild) root.insertBefore(host, root.firstChild);
+      else root.appendChild(host);
+    } else {
+      document.body.appendChild(host);
+    }
 
     document.addEventListener('click', onClick, true);
     document.addEventListener('keydown', onKey);
