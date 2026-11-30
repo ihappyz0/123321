@@ -990,7 +990,15 @@
       '<button class="btn ghost" type="button" data-gm-privacy>🔒 Политика конфиденциальности</button>' +
       '<button class="btn ghost" type="button" data-gm-terms>📄 Условия использования</button>' +
       '<button class="btn ghost" style="color:#fca5a5;border-color:rgba(248,113,113,.35)" onclick="GM.ui.confirmReset()">Удалить все данные</button>' +
-      '</div></div>';
+      '</div>' +
+      /* Apple 5.1.1(v) / Google Play: удаление данных доступно внутри
+         приложения И по публичной веб-ссылке. Аккаунтов нет, поэтому
+         удаление = стирание всех локальных данных; веб-страница
+         объясняет это и даёт инструкцию для всех платформ. */
+      '<div class="kpi-sub" style="margin-top:10px;line-height:1.6">Удаление необратимо и происходит мгновенно на этом устройстве. ' +
+      'Инструкция и публичная страница удаления: ' +
+      '<a href="delete-account.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:700">удаление данных</a>.</div>' +
+      '</div>';
 
     box.innerHTML = html;
   }
