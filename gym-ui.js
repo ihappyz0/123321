@@ -156,31 +156,48 @@
     };
   }
 
-  function miniMuscleMap(focus) {
+  /* Человечек-схема убран: вместо него — читаемые названия групп мышц. */
+  var FOCUS_LABELS = {
+    chest: 'Грудь',
+    lats: 'Спина',
+    upperback: 'Верх спины',
+    frontdelt: 'Плечи',
+    biceps: 'Бицепс',
+    triceps: 'Трицепс',
+    abs: 'Пресс',
+    glutes: 'Ягодицы',
+    quads: 'Квадрицепс',
+    hams: 'Бицепс бедра',
+    calves: 'Икры',
+    cardio: 'Кардио'
+  };
+
+  function focusChips(focus) {
     focus = focus || [];
-    var parts = {
-      chest: 'M50 34 q-13 0 -13 11 q0 9 13 9 q13 0 13 -9 q0 -11 -13 -11',
-      lats: 'M37 46 q-6 6 -4 18 l6 0 q-1 -10 3 -14',
-      quads: 'M44 96 q-3 14 0 26 l7 0 q2 -14 0 -26',
-      frontdelt: 'M50 30 q-16 0 -17 8 l6 3 q3 -5 11 -5',
-      biceps: 'M30 52 q-4 8 0 16 l5 -2 q-2 -7 0 -12',
-      triceps: 'M70 52 q4 8 0 16 l-5 -2 q2 -7 0 -12',
-      abs: 'M50 56 l-6 0 0 20 12 0 0 -20 z',
-      glutes: 'M50 84 q-9 0 -9 7 q0 6 9 6 q9 0 9 -6 q0 -7 -9 -7',
-      hams: 'M44 100 q-2 12 0 22 l7 0 q2 -12 0 -22',
-      upperback: 'M50 40 q-10 0 -12 8 l24 0 q-2 -8 -12 -8',
-      calves: 'M45 126 q-2 8 0 14 l6 0 q2 -6 0 -14',
-      cardio: 'M50 60 q-8 0 -8 8 q0 8 8 8 q8 0 8 -8 q0 -8 -8 -8'
-    };
-    var svg = '<svg class="gm-mini-map" viewBox="0 0 100 150" aria-hidden="true">';
-    svg += '<circle cx="50" cy="18" r="10" fill="none" stroke="rgba(148,163,184,.5)" stroke-width="2"/>';
-    svg += '<path d="M50 28 v52 M50 40 L28 58 M50 40 L72 58 M50 80 L40 140 M50 80 L60 140" fill="none" stroke="rgba(148,163,184,.4)" stroke-width="2" stroke-linecap="round"/>';
-    Object.keys(parts).forEach(function (k) {
-      var on = focus.indexOf(k) >= 0;
-      svg += '<path d="' + parts[k] + '" fill="' + (on ? '#2dd4bf' : 'rgba(45,212,191,.14)') + '" stroke="' + (on ? '#5eead4' : 'rgba(94,234,212,.25)') + '" stroke-width="1"/>';
+    if (!focus.length) return '';
+    var h = '<div class="gtc-focus">';
+    focus.forEach(function (k) {
+      var label = FOCUS_LABELS[k] || k;
+      h += '<span class="gtc-focus-chip">' + esc(label) + '</span>';
     });
-    svg += '</svg>';
-    return svg;
+    return h + '</div>';
+  }
+
+  /* Кольцо недели: сколько тренировок закрыто из цели. */
+  function weekRing(count, target) {
+    target = Math.max(1, Number(target) || 4);
+    var pct = Math.max(0, Math.min(1, count / target));
+    var r = 20;
+    var c = 2 * Math.PI * r;
+    var off = c * (1 - pct);
+    return '<div class="gtc-ring" role="img" aria-label="' + count + ' из ' + target + ' тренировок за неделю">' +
+      '<svg viewBox="0 0 52 52" aria-hidden="true">' +
+      '<circle cx="26" cy="26" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="5"/>' +
+      '<circle cx="26" cy="26" r="' + r + '" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" ' +
+      'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 26 26)"/>' +
+      '</svg>' +
+      '<b>' + count + '<i>/' + target + '</i></b>' +
+      '</div>';
   }
 
   function renderTodayCard() {
@@ -192,12 +209,18 @@
     var weekCount = weekWorkouts();
     var target = Number(S.profile && S.profile.perWeek) || 4;
 
+    /* 1. Тренировка уже идёт */
     if (active && active.startedAt) {
+      var startedAt = String(active.startedAt).slice(11, 16);
       box.innerHTML =
-        '<div class="gtc-body">' +
-        '<span class="gtc-kicker">● Идёт тренировка</span>' +
+        '<div class="gtc-head">' +
+        '<span class="gtc-kicker is-live">● Идёт тренировка</span>' +
+        weekRing(weekCount, target) +
+        '</div>' +
         '<h3>' + esc(active.title || 'Активная тренировка') + '</h3>' +
-        '<div class="gtc-meta"><span>Упражнений: ' + (active.exercises || []).length + '</span><span>Начата в ' + esc(active.startedAt.slice(11, 16)) + '</span></div>' +
+        '<div class="gtc-meta">' +
+        '<span>🏋 ' + (active.exercises || []).length + ' упражнений</span>' +
+        (startedAt ? '<span>⏱ старт в ' + esc(startedAt) + '</span>' : '') +
         '</div>' +
         '<div class="gtc-actions">' +
         '<button class="btn" onclick="GM.ui.openWorkoutTab(\'active\')">▶ Продолжить</button>' +
@@ -207,33 +230,40 @@
     }
 
     var done = weekCount >= target;
+
+    /* 2. День отдыха */
     var isRest = tw.source === 'rest' || !tw.exercises || !tw.exercises.length;
     if (isRest) {
       box.innerHTML =
-        '<div class="gtc-body">' +
-        '<span class="gtc-kicker">☾ День отдыха</span>' +
+        '<div class="gtc-head">' +
+        '<span class="gtc-kicker is-rest">☾ День отдыха</span>' +
+        weekRing(weekCount, target) +
+        '</div>' +
         '<h3>' + esc(tw.title || 'Восстановление') + '</h3>' +
         '<div class="gtc-meta">' +
-        '<span>📅 ' + weekCount + '/' + target + ' за неделю</span>' +
         '<span>💤 Сон и лёгкая активность</span>' +
-        '</div>' +
+        '<span>🚶 Прогулка 20–30 мин</span>' +
         '</div>' +
         '<div class="gtc-actions">' +
         '<button class="btn ghost" onclick="GM.ui.openWorkoutTab(\'programs\')">📋 Программы</button>' +
         '</div>';
       return;
     }
+
+    /* 3. Обычный тренировочный день */
     box.innerHTML =
-      '<div class="gtc-body">' +
-      '<span class="gtc-kicker">' + (done ? '✓ Неделя закрыта' : 'Сегодня по плану') + '</span>' +
+      '<div class="gtc-head">' +
+      '<span class="gtc-kicker' + (done ? ' is-done' : '') + '">' +
+      (done ? '✓ Неделя закрыта' : 'Сегодня по плану') +
+      '</span>' +
+      weekRing(weekCount, target) +
+      '</div>' +
       '<h3>' + esc(tw.title) + '</h3>' +
       '<div class="gtc-meta">' +
       '<span>⏱ ~' + tw.minutes + ' мин</span>' +
       '<span>🏋 ' + tw.exercises.length + ' упражнений</span>' +
-      '<span>📅 ' + weekCount + '/' + target + ' за неделю</span>' +
       '</div>' +
-      '</div>' +
-      '<div class="gtc-map">' + miniMuscleMap(tw.focus) + '</div>' +
+      focusChips(tw.focus) +
       '<div class="gtc-actions">' +
       '<button class="btn" onclick="GM.ui.startToday()">▶ Начать</button>' +
       '<button class="btn ghost" onclick="GM.ui.openWorkoutTab(\'programs\')">Программы</button>' +
