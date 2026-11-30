@@ -1,0 +1,12 @@
+53: #appShell .tab-bar{display:none}
+55: #appShell .tab-bar{display:none!important}
+56: #appShell .tab-bar{position:fixed;inset:auto 0 0;z-index:90;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 72px repeat(2,minmax(0,1fr));align-items:
+60: #appShell .tab-bar{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+153: #appShell .tab-bar{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+158: #appShell .tab-bar{display:none}
+159: #appShell .tab-bar{display:none!important}
+160: #appShell .tab-bar{position:fixed;inset:auto 0 0;z-index:90;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 72px repeat(2,minmax(0,1fr));align-items:
+205: #appShell .tab-bar{display:none}
+206: #appShell .tab-bar{display:none!important}
+207: #appShell .tab-bar{position:fixed;inset:auto 0 0;z-index:90;display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 72px repeat(2,minmax(0,1fr));align-items:
+209: #appShell .tab-bar{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
