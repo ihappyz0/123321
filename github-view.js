@@ -13,10 +13,15 @@
 
   var GM = global.GM = global.GM || {};
 
+  /* Версия вынесена в отдельную константу: внутри литерала REPO обращение
+     к REPO.version невозможно — переменная ещё не инициализирована
+     (var хойстится как undefined → TypeError при чтении .version). */
+  var VERSION = '1.0.0';
+
   var REPO = {
     name: 'GymMind',
     tagline: 'Трекер тренировок, питания и восстановления. Работает офлайн, данные остаются на устройстве.',
-    version: '1.0.0',
+    version: VERSION,
     links: [
       {
         id: 'repo',
@@ -39,7 +44,7 @@
         icon: '🚀',
         title: 'Версии и обновления',
         desc: 'Что нового в последних сборках',
-        status: 'v' + REPO.version,
+        status: 'v' + VERSION,
         url: 'https://github.com/releases'
       }
     ]
