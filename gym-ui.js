@@ -884,6 +884,33 @@
       renderCheckin();
     },
 
+    /* Единая точка входа при смене основного раздела.
+       Ядро (window.switchView в index.html) вызывает её после переключения
+       .view.active, чтобы панели GM.* перерисовались, даже если пользователь
+       пришёл в раздел не через GM.ui.openWorkoutTab, а по нижней навигации. */
+    onViewChange: function (name) {
+      try {
+        if (name === 'workout') {
+          renderActive();
+          renderProgramsPane();
+          renderTimersPane();
+        } else if (name === 'progress') {
+          renderProgressPane();
+        } else if (name === 'settings') {
+          renderSettingsPane();
+        } else if (name === 'programs') {
+          renderProgramsPane();
+        } else if (name === 'recovery') {
+          mountRecovery();
+        } else if (name === 'overview' || name === 'food' || name === 'diet') {
+          renderTodayCard();
+          renderCheckin();
+        }
+      } catch (e) {
+        if (global.console) console.warn('GM.ui.onViewChange(' + name + '):', e);
+      }
+    },
+
     /* тренировка */
     renderActive: renderActive,
     openWorkoutTab: function (tab) {
