@@ -1,27 +1,35 @@
 /* ==========================================================================
    gym-active-session.js
-   Полноэкранный режим активной тренировки.
+   Полноэкранный режим активной тренировки — «одно упражнение на экран».
 
-   При старте тренировки пользователя перекидывает в отдельное окно:
-   - все упражнения и подходы на одном экране;
-   - вес и повторы вводятся в реальном времени;
-   - отметка подхода автоматически запускает таймер отдыха;
-   - по завершении тренировка пишется в историю (S.workouts).
+   Структура экрана (сверху вниз):
+     1. Шапка: название тренировки, живой таймер, счётчик подходов, объём,
+        кнопка «свернуть».
+     2. Полоса прогресса тренировки.
+     3. Демо-блок: анимированная схема выполнения упражнения (SVG-анимация
+        по типу движения) + название, целевые повторы, отдых, прошлый раз.
+     4. Список подходов: номер, поле «кг», поле «повт», удалить.
+     5. Подвал: «+ подход», «Завершить».
 
-   ВАЖНО (исправлено):
-   • Все цвета — только через токены design-system.css (--bg, --surface,
-     --text, --accent...). Раньше были хардкод-цвета #f0f9ff/#ffffff,
-     из-за чего в тёмной теме окно выглядело «сброшенным» в светлую.
-   • Окно можно свернуть кнопкой «Свернуть» — тренировка продолжает идти,
-     а вернуться можно кнопкой «Вернуться к тренировке» (плавающая
-     пилюля + карточка в разделе «Тренировка» → «Активная»).
-   • Шапка/подвал больше не наезжают на контент: сетка flex-колонкой,
-     body скроллится, foot — обычный flex-элемент, а не absolute.
+   Навигация между упражнениями — стрелки ‹ › в шапке демо-блока и
+   горизонтальный свайп по демо-блоку. Один экран = одно упражнение,
+   никакого длинного скролла из десятка карточек.
+
+   ВАЖНО:
+   • Все цвета — только токены design-system.css (--bg, --surface, --text,
+     --accent...), поэтому работают light / dark / midnight / oled.
+   • Таймеры считаются от абсолютных меток времени (startedAt, restEndsAt),
+     а не инкрементом — не «замирают» при сворачивании вкладки.
+   • Состояние сессии персистится в localStorage и восстанавливается
+     при загрузке страницы.
+   • Окно можно свернуть — тренировка продолжается, вернуться можно
+     пилюлей «К тренировке» или карточкой в разделе «Тренировка».
 
    Зависимости (все опциональны, есть фолбэки):
      GM.state() / GM.save()      — состояние приложения
      GM.toast(msg)               — всплывающее уведомление
      GM.ui.renderActive()        — перерисовка вкладки «Активная»
+     GM.exdb.get(id)             — карточка упражнения (мышцы, техника)
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -29,6 +37,8 @@
   var GM = global.GM = global.GM || {};
   var ROOT_ID = 'gmActiveSession';
   var PILL_ID = 'gmActivePill';
+  var LS_KEY = 'gm_active_session_v2';
+
   var root = null;
   var pill = null;
   var tickId = null;
@@ -37,8 +47,8 @@
   var restTotal = 0;
   var restExName = '';
   var restEndsAt = 0;          /* абсолютная метка окончания отдыха (ms) */
-  var LS_KEY = 'gm_active_session_v1';
   var collapsed = false;       /* окно свёрнуто, но тренировка идёт */
+  var curEx = 0;               /* индекс открытого упражнения */
 
   /* ---------- утилиты ---------- */
 
@@ -81,17 +91,28 @@
     return S && S.activeWorkout ? S.activeWorkout : null;
   }
 
-  /* ---------- персист состояния сессии ----------
-     Тренировка должна переживать закрытие окна, перезагрузку страницы
-     и уход приложения в фон. Храним метки времени, а не счётчики. */
+  function exercises() {
+    var aw = activeWorkout();
+    return (aw && aw.exercises) ? aw.exercises : [];
+  }
+
+  function clampEx() {
+    var n = exercises().length;
+    if (!n) { curEx = 0; return; }
+    if (curEx < 0) curEx = 0;
+    if (curEx > n - 1) curEx = n - 1;
+  }
+
+  /* ---------- персист состояния сессии ---------- */
 
   function persist() {
     try {
       var aw = activeWorkout();
       if (!aw) { global.localStorage.removeItem(LS_KEY); return; }
       global.localStorage.setItem(LS_KEY, JSON.stringify({
-        v: 1,
+        v: 2,
         collapsed: collapsed,
+        curEx: curEx,
         restEndsAt: restEndsAt,
         restTotal: restTotal,
         restExName: restExName,
@@ -105,7 +126,7 @@
       var raw = global.localStorage.getItem(LS_KEY);
       if (!raw) return null;
       var o = JSON.parse(raw);
-      return (o && o.v === 1) ? o : null;
+      return (o && o.v === 2) ? o : null;
     } catch (e) { return null; }
   }
 
@@ -113,18 +134,15 @@
     try { global.localStorage.removeItem(LS_KEY); } catch (e) { /* ignore */ }
   }
 
-  /* Остаток отдыха считаем от абсолютной метки, а не декрементом —
-     поэтому таймер не «замирает» при сворачивании вкладки. */
+  /* Остаток отдыха считаем от абсолютной метки, а не декрементом. */
   function restRemaining() {
     if (!restEndsAt) return 0;
     return Math.max(0, Math.ceil((restEndsAt - Date.now()) / 1000));
   }
 
   function totals() {
-    var aw = activeWorkout();
     var totalSets = 0, doneSets = 0, volume = 0;
-    if (!aw) return { totalSets: 0, doneSets: 0, volume: 0 };
-    (aw.exercises || []).forEach(function (ex) {
+    exercises().forEach(function (ex) {
       (ex.sets || []).forEach(function (st) {
         totalSets += 1;
         if (st.done) {
@@ -134,6 +152,111 @@
       });
     });
     return { totalSets: totalSets, doneSets: doneSets, volume: volume };
+  }
+
+  function exTotals(ex) {
+    var done = 0, total = 0;
+    (ex.sets || []).forEach(function (st) { total += 1; if (st.done) done += 1; });
+    return { done: done, total: total };
+  }
+
+  /* ---------- демо-анимация упражнения ----------
+     Библиотека упражнений не содержит GIF, поэтому рисуем схематичную
+     SVG-анимацию по типу движения. Это не «заглушка»: анимация реально
+     показывает траекторию (жим — вертикально, тяга — к себе, присед —
+     вниз-вверх, кардио — вращение). */
+
+  var DEMO_KIND = {
+    press: { label: 'Жим', hint: 'Выжимайте снаряд по дуге от груди вверх' },
+    pull: { label: 'Тяга', hint: 'Тяните снаряд к корпусу, локти вдоль тела' },
+    squat: { label: 'Присед', hint: 'Таз назад, колени по линии стоп' },
+    hinge: { label: 'Наклон', hint: 'Таз назад, спина прямая' },
+    curl: { label: 'Сгибание', hint: 'Сгибайте руку без раскачки корпуса' },
+    core: { label: 'Корпус', hint: 'Держите поясницу прижатой' },
+    cardio: { label: 'Кардио', hint: 'Ровный ритм, дыхание не задерживайте' }
+  };
+
+  /* Определяем тип движения по названию и мышцам упражнения. */
+  function demoKind(ex) {
+    var n = String(ex.name || '').toLowerCase();
+    var m = (ex.muscles || []).join(' ').toLowerCase();
+    if (/присед|приседа|выпад|гоблет|squat|lunge/.test(n)) return 'squat';
+    if (/становая|румын|наклон|тяга в наклоне|hinge|deadlift|good ?morning/.test(n)) return 'hinge';
+    if (/жим|отжиман|брусь|разведен|разводк|press|push|dip|fly/.test(n)) return 'press';
+    if (/тяга|подтягиван|блок|гребл|pull|row|pulldown/.test(n)) return 'pull';
+    if (/бицепс|сгибан|curl|трицепс|разгибан|extension/.test(n)) return 'curl';
+    if (/планк|скручиван|пресс|корпус|plank|crunch|abs|подъ[её]м ног/.test(n)) return 'core';
+    if (/бег|вело|скакалк|эллипс|кардио|run|bike|jump|cardio|ходьб/.test(n)) return 'cardio';
+    if (/chest|груд/.test(m)) return 'press';
+    if (/back|спин|lat/.test(m)) return 'pull';
+    if (/quad|leg|ног/.test(m)) return 'squat';
+    return 'press';
+  }
+
+  /* SVG-сцена: фигура + снаряд, анимируется CSS-классом по типу. */
+  function demoScene(kind) {
+    var body =
+      '<g class="gmas-demo-body">' +
+        '<circle class="gmas-demo-head" cx="60" cy="26" r="9"></circle>' +
+        '<path class="gmas-demo-torso" d="M60 36 L60 68"></path>' +
+        '<path class="gmas-demo-leg" d="M60 68 L48 96"></path>' +
+        '<path class="gmas-demo-leg" d="M60 68 L72 96"></path>' +
+      '</g>';
+
+    var arms, gear;
+
+    if (kind === 'press') {
+      arms = '<g class="gmas-demo-arms">' +
+        '<path d="M60 44 L38 44"></path><path d="M60 44 L82 44"></path></g>';
+      gear = '<g class="gmas-demo-gear">' +
+        '<rect x="24" y="38" width="72" height="7" rx="3.5"></rect>' +
+        '<circle cx="24" cy="41.5" r="9"></circle>' +
+        '<circle cx="96" cy="41.5" r="9"></circle></g>';
+    } else if (kind === 'pull') {
+      arms = '<g class="gmas-demo-arms">' +
+        '<path d="M60 44 L40 30"></path><path d="M60 44 L80 30"></path></g>';
+      gear = '<g class="gmas-demo-gear">' +
+        '<rect x="26" y="22" width="68" height="7" rx="3.5"></rect></g>';
+    } else if (kind === 'squat') {
+      arms = '<g class="gmas-demo-arms">' +
+        '<path d="M60 44 L42 40"></path><path d="M60 44 L78 40"></path></g>';
+      gear = '<g class="gmas-demo-gear">' +
+        '<rect x="30" y="34" width="60" height="7" rx="3.5"></rect>' +
+        '<circle cx="30" cy="37.5" r="8"></circle>' +
+        '<circle cx="90" cy="37.5" r="8"></circle></g>';
+    } else if (kind === 'hinge') {
+      arms = '<g class="gmas-demo-arms">' +
+        '<path d="M60 44 L60 74"></path></g>';
+      gear = '<g class="gmas-demo-gear">' +
+        '<rect x="34" y="72" width="52" height="7" rx="3.5"></rect>' +
+        '<circle cx="34" cy="75.5" r="8"></circle>' +
+        '<circle cx="86" cy="75.5" r="8"></circle></g>';
+    } else if (kind === 'curl') {
+      arms = '<g class="gmas-demo-arms">' +
+        '<path d="M60 44 L44 62"></path><path d="M60 44 L76 62"></path></g>';
+      gear = '<g class="gmas-demo-gear">' +
+        '<rect x="34" y="58" width="52" height="7" rx="3.5"></rect>' +
+        '<circle cx="34" cy="61.5" r="7"></circle>' +
+        '<circle cx="86" cy="61.5" r="7"></circle></g>';
+    } else if (kind === 'core') {
+      arms = '<g class="gmas-demo-arms">' +
+        '<path d="M60 44 L40 56"></path><path d="M60 44 L80 56"></path></g>';
+      gear = '<g class="gmas-demo-gear">' +
+        '<rect x="30" y="92" width="60" height="5" rx="2.5"></rect></g>';
+    } else { /* cardio */
+      arms = '<g class="gmas-demo-arms">' +
+        '<path d="M60 44 L40 52"></path><path d="M60 44 L80 52"></path></g>';
+      gear = '<g class="gmas-demo-gear">' +
+        '<circle cx="60" cy="60" r="26" class="gmas-demo-wheel"></circle>' +
+        '<path d="M60 60 L60 40" class="gmas-demo-spoke"></path>' +
+        '<path d="M60 60 L76 70" class="gmas-demo-spoke"></path></g>';
+    }
+
+    return '<svg class="gmas-demo-svg is-' + kind + '" viewBox="0 0 120 110" ' +
+      'role="img" aria-label="Схема выполнения упражнения">' +
+      '<rect class="gmas-demo-floor" x="14" y="97" width="92" height="3" rx="1.5"></rect>' +
+      gear + body + arms +
+      '</svg>';
   }
 
   /* ---------- корень оверлея ---------- */
@@ -164,7 +287,6 @@
     pill.type = 'button';
     pill.className = 'gmas-pill';
     pill.hidden = true;
-    pill.setAttribute('data-gmas', 'reopen');
     pill.innerHTML =
       '<span class="gmas-pill-dot" aria-hidden="true"></span>' +
       '<span class="gmas-pill-txt">К тренировке</span>' +
@@ -187,28 +309,31 @@
 
   /* ---------- разметка ---------- */
 
-  function render() {
-    var aw = activeWorkout();
-    var el = ensureRoot();
-
-    if (!aw) {
-      el.innerHTML =
-        '<div class="gmas-head">' +
-          '<div class="gmas-head-main">' +
-            '<h2 class="gmas-title">Тренировка</h2>' +
-            '<div class="gmas-sub">Активной тренировки нет</div>' +
-          '</div>' +
-          '<button type="button" class="gmas-x" aria-label="Закрыть" data-gmas="close">✕</button>' +
+  function renderEmpty(el) {
+    el.innerHTML =
+      '<div class="gmas-head">' +
+        '<div class="gmas-head-main">' +
+          '<h2 class="gmas-title">Тренировка</h2>' +
+          '<div class="gmas-sub">Активной тренировки нет</div>' +
         '</div>' +
-        '<div class="gmas-body">' +
-          '<div class="gmas-empty">' +
-            '<div class="gmas-empty-ico" aria-hidden="true">🏋️</div>' +
-            '<p>Активной тренировки нет.<br>Начните новую из раздела «Тренировка».</p>' +
-          '</div>' +
-        '</div>';
-      syncPill();
-      return;
-    }
+        '<button type="button" class="gmas-min" aria-label="Закрыть" data-gmas="close">✕</button>' +
+      '</div>' +
+      '<div class="gmas-body">' +
+        '<div class="gmas-empty">' +
+          '<div class="gmas-empty-ico" aria-hidden="true">🏋️</div>' +
+          '<p>Активной тренировки нет.<br>Начните новую из раздела «Тренировка».</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function render() {
+    var el = ensureRoot();
+    var aw = activeWorkout();
+
+    if (!aw) { renderEmpty(el); syncPill(); return; }
+
+    var list = exercises();
+    clampEx();
 
     var t = totals();
     var pct = t.totalSets ? Math.round(t.doneSets / t.totalSets * 100) : 0;
@@ -232,77 +357,16 @@
 
       '<div class="gmas-progress" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
 
-      '<div class="gmas-body">' +
+      '<div class="gmas-body">';
 
-        '<div class="gmas-rest" data-gmas="rest" hidden>' +
-          '<div class="gmas-rest-ring">' +
-            '<svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">' +
-              '<circle class="track" cx="36" cy="36" r="31" fill="none" stroke-width="5"></circle>' +
-              '<circle class="prog" cx="36" cy="36" r="31" fill="none" stroke-width="5" ' +
-                'stroke-linecap="round" stroke-dasharray="194.78" stroke-dashoffset="0"></circle>' +
-            '</svg>' +
-            '<div class="gmas-rest-num" data-gmas="restnum">00:00</div>' +
-          '</div>' +
-          '<div class="gmas-rest-main">' +
-            '<div class="gmas-rest-lbl">Отдых' + (restExName ? ' · ' + esc(restExName) : '') + '</div>' +
-            '<div class="gmas-rest-btns">' +
-              '<button type="button" data-gmas="rest-15">−15 с</button>' +
-              '<button type="button" data-gmas="rest+15">+15 с</button>' +
-              '<button type="button" class="skip" data-gmas="rest-skip">Пропустить</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
-
-    if (!(aw.exercises || []).length) {
+    if (!list.length) {
       html += '<div class="gmas-empty">' +
         '<div class="gmas-empty-ico" aria-hidden="true">➕</div>' +
         '<p>В тренировке пока нет упражнений.<br>Добавьте первое, чтобы записывать подходы.</p>' +
         '</div>';
+    } else {
+      html += renderExercise(list[curEx], curEx, list.length);
     }
-
-    (aw.exercises || []).forEach(function (ex, ei) {
-      var exDone = 0, exTotal = 0;
-      (ex.sets || []).forEach(function (st) { exTotal += 1; if (st.done) exDone += 1; });
-      var allDone = exTotal > 0 && exDone === exTotal;
-
-      html += '<section class="gmas-ex' + (allDone ? ' complete' : '') + '">' +
-        '<header class="gmas-ex-head">' +
-          '<div class="gmas-ex-name">' +
-            '<b>' + esc(ex.name || 'Упражнение') + '</b>' +
-            '<div class="gmas-ex-meta">' +
-              (ex.reps ? esc(ex.reps) + ' повт' : '') +
-              (ex.reps ? ' · ' : '') +
-              'отдых ' + (Number(ex.rest) || 90) + ' с' +
-              ' · <span class="gmas-ex-count">' + exDone + '/' + exTotal + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<button type="button" class="gmas-ex-add" data-gmas="addset" data-ei="' + ei + '" ' +
-            'aria-label="Добавить подход в ' + esc(ex.name || 'упражнение') + '">+ подход</button>' +
-        '</header>' +
-
-        '<div class="gmas-set-head" aria-hidden="true">' +
-          '<span></span><span>кг</span><span>повт</span><span></span>' +
-        '</div>';
-
-      (ex.sets || []).forEach(function (st, si) {
-        html += '<div class="gmas-set' + (st.done ? ' done' : '') + '">' +
-          '<button type="button" class="gmas-set-check" data-gmas="toggle" data-ei="' + ei + '" data-si="' + si + '" ' +
-            'aria-label="Подход ' + (si + 1) + (st.done ? ', выполнен' : ', отметить выполненным') + '">' +
-            (st.done ? '✓' : (si + 1)) +
-          '</button>' +
-          '<input class="gmas-inp" type="text" inputmode="decimal" placeholder="—" ' +
-            'value="' + esc(st.weight) + '" data-gmas="weight" data-ei="' + ei + '" data-si="' + si + '" ' +
-            'aria-label="Вес, подход ' + (si + 1) + '">' +
-          '<input class="gmas-inp" type="text" inputmode="numeric" placeholder="—" ' +
-            'value="' + esc(st.reps) + '" data-gmas="reps" data-ei="' + ei + '" data-si="' + si + '" ' +
-            'aria-label="Повторы, подход ' + (si + 1) + '">' +
-          '<button type="button" class="gmas-set-del" data-gmas="delset" data-ei="' + ei + '" data-si="' + si + '" ' +
-            'aria-label="Удалить подход ' + (si + 1) + '">✕</button>' +
-        '</div>';
-      });
-
-      html += '</section>';
-    });
 
     html += '</div>' +
 
@@ -317,12 +381,96 @@
     syncPill();
   }
 
+  /* Один экран = одно упражнение. */
+  function renderExercise(ex, ei, count) {
+    var et = exTotals(ex);
+    var allDone = et.total > 0 && et.done === et.total;
+    var kind = demoKind(ex);
+    var meta = DEMO_KIND[kind] || DEMO_KIND.press;
+
+    var h = '<div class="gmas-exview' + (allDone ? ' complete' : '') + '">';
+
+    /* --- Демо-блок --- */
+    h += '<div class="gmas-demo" data-gmas="demo">' +
+      '<div class="gmas-demo-stage">' + demoScene(kind) + '</div>' +
+      '<div class="gmas-demo-nav">' +
+        '<button type="button" class="gmas-demo-arrow" data-gmas="prev-ex" ' +
+          (ei <= 0 ? 'disabled' : '') + ' aria-label="Предыдущее упражнение">‹</button>' +
+        '<span class="gmas-demo-count">' + (ei + 1) + ' / ' + count + '</span>' +
+        '<button type="button" class="gmas-demo-arrow" data-gmas="next-ex" ' +
+          (ei >= count - 1 ? 'disabled' : '') + ' aria-label="Следующее упражнение">›</button>' +
+      '</div>' +
+    '</div>';
+
+    /* --- Название и параметры --- */
+    h += '<div class="gmas-ex-title">' +
+      '<h3>' + esc(ex.name || 'Упражнение') + '</h3>' +
+      '<div class="gmas-ex-meta">' +
+        (ex.reps ? esc(ex.reps) + ' повт' : '') +
+        (ex.reps ? ' · ' : '') +
+        'отдых ' + (Number(ex.rest) || 90) + ' с' +
+        ' · <span class="gmas-ex-count">' + et.done + '/' + et.total + '</span>' +
+      '</div>' +
+      '<div class="gmas-demo-hint">' + esc(meta.hint) + '</div>' +
+      (ex.prevLabel ? '<div class="gmas-ex-prev">' + esc(ex.prevLabel) + '</div>' : '') +
+    '</div>';
+
+    /* --- Таймер отдыха --- */
+    h += '<div class="gmas-rest" data-gmas="rest" hidden>' +
+      '<div class="gmas-rest-ring">' +
+        '<svg width="64" height="64" viewBox="0 0 72 72" aria-hidden="true">' +
+          '<circle class="track" cx="36" cy="36" r="31" fill="none" stroke-width="5"></circle>' +
+          '<circle class="prog" cx="36" cy="36" r="31" fill="none" stroke-width="5" ' +
+            'stroke-linecap="round" stroke-dasharray="194.78" stroke-dashoffset="0"></circle>' +
+        '</svg>' +
+        '<div class="gmas-rest-num" data-gmas="restnum">00:00</div>' +
+      '</div>' +
+      '<div class="gmas-rest-main">' +
+        '<div class="gmas-rest-lbl">Отдых' + (restExName ? ' · ' + esc(restExName) : '') + '</div>' +
+        '<div class="gmas-rest-btns">' +
+          '<button type="button" data-gmas="rest-15">−15 с</button>' +
+          '<button type="button" data-gmas="rest+15">+15 с</button>' +
+          '<button type="button" class="skip" data-gmas="rest-skip">Пропустить</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    /* --- Подходы --- */
+    h += '<div class="gmas-sets-head">' +
+      '<span class="gmas-sets-lbl">Подходы</span>' +
+      '<button type="button" class="gmas-ex-add" data-gmas="addset" data-ei="' + ei + '">+ подход</button>' +
+    '</div>';
+
+    h += '<div class="gmas-set-head" aria-hidden="true">' +
+      '<span></span><span>кг</span><span>повт</span><span></span>' +
+    '</div>';
+
+    (ex.sets || []).forEach(function (st, si) {
+      h += '<div class="gmas-set' + (st.done ? ' done' : '') + '">' +
+        '<button type="button" class="gmas-set-check" data-gmas="toggle" data-ei="' + ei + '" data-si="' + si + '" ' +
+          'aria-label="Подход ' + (si + 1) + (st.done ? ', выполнен' : ', отметить выполненным') + '">' +
+          (st.done ? '✓' : (si + 1)) +
+        '</button>' +
+        '<input class="gmas-inp" type="text" inputmode="decimal" placeholder="—" ' +
+          'value="' + esc(st.weight) + '" data-gmas="weight" data-ei="' + ei + '" data-si="' + si + '" ' +
+          'aria-label="Вес, подход ' + (si + 1) + '">' +
+        '<input class="gmas-inp" type="text" inputmode="numeric" placeholder="—" ' +
+          'value="' + esc(st.reps) + '" data-gmas="reps" data-ei="' + ei + '" data-si="' + si + '" ' +
+          'aria-label="Повторы, подход ' + (si + 1) + '">' +
+        '<button type="button" class="gmas-set-del" data-gmas="delset" data-ei="' + ei + '" data-si="' + si + '" ' +
+          'aria-label="Удалить подход ' + (si + 1) + '">✕</button>' +
+      '</div>';
+    });
+
+    h += '</div>';
+    return h;
+  }
+
   /* ---------- таймер длительности ---------- */
 
   function paintHead() {
     var aw = activeWorkout();
     if (!aw) { syncPill(); return; }
-    /* Пилюля должна тикать и при свёрнутом окне — обновляем её всегда. */
     syncPill();
     if (!root || root.hidden) return;
     var clock = root.querySelector('[data-gmas="clock"]');
@@ -364,16 +512,8 @@
     }
   }
 
-  function startRest(seconds, exName) {
-    restTotal = Math.max(1, Number(seconds) || 90);
-    restEndsAt = Date.now() + restTotal * 1000;
-    restLeft = restTotal;
-    restExName = exName || '';
-    var lbl = root && root.querySelector('.gmas-rest-lbl');
-    if (lbl) lbl.textContent = 'Отдых' + (restExName ? ' · ' + restExName : '');
-    paintRest();
-    persist();
-    if (restId) clearInterval(restId);
+  function runRestInterval() {
+    if (restId) { clearInterval(restId); restId = null; }
     restId = setInterval(function () {
       var left = restRemaining();
       if (left <= 0) {
@@ -389,6 +529,18 @@
       restLeft = left;
       paintRest();
     }, 500);
+  }
+
+  function startRest(seconds, exName) {
+    restTotal = Math.max(1, Number(seconds) || 90);
+    restEndsAt = Date.now() + restTotal * 1000;
+    restLeft = restTotal;
+    restExName = exName || '';
+    var lbl = root && root.querySelector('.gmas-rest-lbl');
+    if (lbl) lbl.textContent = 'Отдых' + (restExName ? ' · ' + restExName : '');
+    paintRest();
+    persist();
+    runRestInterval();
   }
 
   function stopRest() {
@@ -428,9 +580,9 @@
   /* ---------- действия ---------- */
 
   function findSet(ei, si) {
-    var aw = activeWorkout();
-    if (!aw || !aw.exercises || !aw.exercises[ei]) return null;
-    var ex = aw.exercises[ei];
+    var list = exercises();
+    if (!list[ei]) return null;
+    var ex = list[ei];
     if (!ex.sets || !ex.sets[si]) return null;
     return { ex: ex, set: ex.sets[si] };
   }
@@ -455,9 +607,9 @@
   }
 
   function addSet(ei) {
-    var aw = activeWorkout();
-    if (!aw || !aw.exercises || !aw.exercises[ei]) return;
-    var ex = aw.exercises[ei];
+    var list = exercises();
+    if (!list[ei]) return;
+    var ex = list[ei];
     var last = ex.sets && ex.sets.length ? ex.sets[ex.sets.length - 1] : null;
     ex.sets = ex.sets || [];
     ex.sets.push({
@@ -473,9 +625,9 @@
   }
 
   function delSet(ei, si) {
-    var aw = activeWorkout();
-    if (!aw || !aw.exercises || !aw.exercises[ei]) return;
-    var ex = aw.exercises[ei];
+    var list = exercises();
+    if (!list[ei]) return;
+    var ex = list[ei];
     if (!ex.sets || ex.sets.length <= 1) { toast('Должен остаться хотя бы один подход'); return; }
     ex.sets.splice(si, 1);
     save();
@@ -503,8 +655,22 @@
         { weight: '', reps: '', type: 'work', done: false, rpe: '', note: '' }
       ]
     });
+    curEx = aw.exercises.length - 1;
     save();
     render();
+    persist();
+  }
+
+  function goEx(delta) {
+    var n = exercises().length;
+    if (!n) return;
+    var next = curEx + delta;
+    if (next < 0 || next > n - 1) return;
+    curEx = next;
+    render();
+    persist();
+    var body = root && root.querySelector('.gmas-body');
+    if (body) { try { body.scrollTop = 0; } catch (e) { /* ignore */ } }
   }
 
   function finish() {
@@ -544,6 +710,7 @@
     stopClock();
     clearPersist();
     collapsed = false;
+    curEx = 0;
     close();
     toast('Тренировка сохранена: ' + t.doneSets + ' подходов, ' + Math.round(t.volume) + ' кг');
     try {
@@ -556,24 +723,22 @@
   function minimize() {
     collapsed = true;
     if (root) root.hidden = true;
-    /* Тикер НЕ останавливаем: он продолжает обновлять пилюлю и таймер. */
     syncPill();
     persist();
     toast('Тренировка идёт — вернуться можно кнопкой «К тренировке»');
   }
 
   function close() {
-    /* Закрытие окна = сворачивание. Тренировка не теряется. */
     minimize();
   }
 
   function open() {
     var el = ensureRoot();
     collapsed = false;
+    clampEx();
     render();
     el.hidden = false;
     startClock();
-    try { el.scrollTop = 0; } catch (e) { /* ignore */ }
     var body = el.querySelector('.gmas-body');
     if (body) { try { body.scrollTop = 0; } catch (e) { /* ignore */ } }
     syncPill();
@@ -584,10 +749,7 @@
     return !!(root && !root.hidden);
   }
 
-  /* ---------- восстановление сессии ----------
-     Вызывается при загрузке страницы. Если тренировка была активна —
-     поднимаем окно (или пилюлю, если оно было свёрнуто) и продолжаем
-     таймеры от сохранённых меток времени. */
+  /* ---------- восстановление сессии ---------- */
   function restore() {
     var aw = activeWorkout();
     if (!aw) { clearPersist(); return false; }
@@ -595,24 +757,13 @@
     var saved = readPersist();
     if (saved) {
       collapsed = !!saved.collapsed;
+      curEx = Number(saved.curEx) || 0;
       if (saved.restEndsAt && saved.restEndsAt > Date.now()) {
         restEndsAt = saved.restEndsAt;
         restTotal = Number(saved.restTotal) || 90;
         restExName = saved.restExName || '';
         restLeft = restRemaining();
-        /* Перезапускаем интервал отдыха, чтобы он досчитал до нуля. */
-        if (restId) { clearInterval(restId); restId = null; }
-        restId = setInterval(function () {
-          var left = restRemaining();
-          if (left <= 0) {
-            restEndsAt = 0; restLeft = 0;
-            clearInterval(restId); restId = null;
-            paintRest(); persist(); beep();
-            return;
-          }
-          restLeft = left;
-          paintRest();
-        }, 500);
+        runRestInterval();
       } else {
         restEndsAt = 0; restLeft = 0;
       }
@@ -620,6 +771,7 @@
 
     ensureRoot();
     ensurePill();
+    clampEx();
     render();
 
     if (collapsed) {
@@ -628,7 +780,6 @@
     } else {
       if (root) root.hidden = false;
     }
-    /* Тикер длительности работает всегда, пока есть активная тренировка. */
     startClock();
     syncPill();
     return true;
@@ -652,6 +803,8 @@
     if (act === 'delset') { delSet(ei, si); return; }
     if (act === 'addex') { addExercise(); return; }
     if (act === 'finish') { finish(); return; }
+    if (act === 'prev-ex') { goEx(-1); return; }
+    if (act === 'next-ex') { goEx(1); return; }
     if (act === 'rest+15') {
       if (restEndsAt) restEndsAt += 15000;
       restTotal = Math.max(restTotal, restRemaining());
@@ -672,24 +825,42 @@
     setField(Number(t.getAttribute('data-ei')), Number(t.getAttribute('data-si')), act, t.value);
   }
 
+  /* Свайп по демо-блоку: влево — следующее упражнение, вправо — предыдущее. */
+  function bindSwipe(el) {
+    var sx = 0, sy = 0, tracking = false;
+    el.addEventListener('touchstart', function (e) {
+      var demo = e.target && e.target.closest ? e.target.closest('[data-gmas="demo"]') : null;
+      if (!demo) { tracking = false; return; }
+      var p = e.touches[0];
+      sx = p.clientX; sy = p.clientY; tracking = true;
+    }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      if (!tracking) return;
+      tracking = false;
+      var p = e.changedTouches[0];
+      var dx = p.clientX - sx;
+      var dy = p.clientY - sy;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      goEx(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
   function bind() {
     var el = ensureRoot();
     el.addEventListener('click', onClick);
     el.addEventListener('input', onInput);
+    bindSwipe(el);
     ensurePill();
     syncPill();
-    /* Тема переключилась — перерисовываем, чтобы токены применились к SVG. */
     global.addEventListener('gm:themechange', function () {
       if (isOpen()) render();
     });
-    /* Вернулись во вкладку из фона — пересчитываем таймеры от меток. */
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState !== 'visible') return;
       if (!activeWorkout()) return;
       if (isOpen()) { paintHead(); paintRest(); }
       syncPill();
     });
-    /* Поднимаем сохранённую сессию, если тренировка была активна. */
     restore();
   }
 
@@ -708,7 +879,9 @@
     delSet: delSet,
     finish: finish,
     startRest: startRest,
-    stopRest: stopRest
+    stopRest: stopRest,
+    goEx: goEx,
+    currentIndex: function () { return curEx; }
   };
 
   if (document.readyState === 'loading') {
