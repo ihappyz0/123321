@@ -1,0 +1,3041 @@
+/* ==========================================================================
+   GymMind · style.css
+   Премиальный слой оформления: "Health & MedTech Clean".
+   Подключается ПОСЛЕДНИМ, поэтому переопределяет визуал базовых стилей,
+   не меняя структуру разметки и логику JS.
+
+   Принципы:
+   • Светлая база #f0f9ff + акценты #0284c7 (sky) и #10b981 (emerald).
+   • Матовое стекло (backdrop-filter) на панелях и модалках.
+   • Мягкие многослойные тени, крупные радиусы, тонкие градиентные обводки.
+   • Кольцевые индикаторы активности, чистые метрики тела.
+   • Полная адаптация: 320–430px (iPhone SE → Pro Max), планшет, ПК.
+   • Уважение prefers-reduced-motion и prefers-color-scheme.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. ДИЗАЙН-ТОКЕНЫ
+   -------------------------------------------------------------------------- */
+#appShell,
+.gm-privacy-modal {
+  /* Поверхности */
+  --bg: #f0f9ff;
+  --bg-2: #e6f4fd;
+  --surface: #ffffff;
+  --surface-2: #f7fbff;
+  --surface-3: #eef7fe;
+  --tile: #ffffff;
+  --tile2: #f1f8fe;
+
+  /* Линии и тени */
+  --line: rgba(2, 132, 199, 0.14);
+  --line-strong: rgba(2, 132, 199, 0.26);
+  --ring: rgba(2, 132, 199, 0.18);
+
+  /* Текст */
+  --text: #0c2a3d;
+  --text-2: #1d4a63;
+  --muted: #5b7f95;
+  --muted-2: #7c9cb0;
+
+  /* Акценты */
+  --sky: #0284c7;
+  --sky-600: #0369a1;
+  --sky-300: #7dd3fc;
+  --teal: #10b981;
+  --teal-600: #059669;
+  --teal-300: #6ee7b7;
+  --purple: #6366f1;
+  --indigo: #4f46e5;
+  --amber: #f59e0b;
+  --pink: #ec4899;
+  --red: #ef4444;
+  --green: #10b981;
+
+  /* Градиенты */
+  --grad-primary: linear-gradient(135deg, #0284c7 0%, #10b981 100%);
+  --grad-sky: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  --grad-mint: linear-gradient(135deg, #34d399 0%, #059669 100%);
+  --grad-soft: linear-gradient(150deg, #ffffff 0%, #f2faff 100%);
+  --grad-glass: linear-gradient(150deg, rgba(255, 255, 255, 0.92), rgba(240, 249, 255, 0.78));
+
+  /* Геометрия */
+  --r-xs: 10px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  /* Тени */
+  --sh-1: 0 1px 2px rgba(12, 42, 61, 0.05), 0 2px 8px rgba(2, 132, 199, 0.06);
+  --sh-2: 0 2px 6px rgba(12, 42, 61, 0.06), 0 10px 26px rgba(2, 132, 199, 0.09);
+  --sh-3: 0 8px 20px rgba(12, 42, 61, 0.08), 0 24px 56px rgba(2, 132, 199, 0.14);
+  --sh-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* Движение */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 0.22s;
+}
+
+/* --------------------------------------------------------------------------
+   2. БАЗОВЫЙ ФОН И ТИПОГРАФИКА
+   -------------------------------------------------------------------------- */
+#appShell {
+  background:
+    radial-gradient(1100px 620px at 6% -14%, rgba(56, 189, 248, 0.22), transparent 62%),
+    radial-gradient(900px 560px at 100% -8%, rgba(16, 185, 129, 0.16), transparent 60%),
+    radial-gradient(760px 520px at 50% 108%, rgba(99, 102, 241, 0.1), transparent 65%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
+}
+
+#appShell .view,
+#appShell .view p,
+#appShell .view label,
+#appShell .view small,
+#appShell .view span,
+#appShell .view li,
+#appShell .view h1,
+#appShell .view h2,
+#appShell .view h3,
+#appShell .view h4,
+#appShell .view strong,
+#appShell .view b {
+  color: inherit;
+}
+
+#appShell .view .muted,
+#appShell .view .kpi-sub,
+#appShell .view .field label,
+#appShell .view .tiny,
+#appShell .view .d,
+#appShell .muted,
+#appShell .kpi-sub {
+  color: var(--muted) !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. ТОПБАР И НАВИГАЦИЯ
+   -------------------------------------------------------------------------- */
+#appShell .topbar {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 22px rgba(2, 132, 199, 0.07);
+}
+
+#appShell .brand h1 {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: var(--grad-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--sky);
+}
+
+#appShell .brand p {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+#appShell .logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--grad-primary);
+  color: #fff;
+  font-size: 20px;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.32), var(--sh-inset);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease);
+}
+
+#appShell .logo:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.38), var(--sh-inset);
+}
+
+#appShell .chip {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: var(--sh-1);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+#appShell .chip.grad {
+  color: #fff;
+  border-color: transparent;
+  background: var(--grad-primary);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+}
+
+#appShell .tabs {
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line);
+}
+
+#appShell .tabs-in::before {
+  color: var(--muted-2) !important;
+}
+
+#appShell .tab {
+  border-radius: var(--r-pill);
+  padding: 9px 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+#appShell .tab:hover {
+  background: rgba(2, 132, 199, 0.08);
+  color: var(--sky-600);
+}
+
+#appShell .tab.active {
+  background: var(--grad-primary);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+}
+
+#appShell .nav-divider {
+  background: var(--line);
+}
+
+/* --------------------------------------------------------------------------
+   4. НИЖНЯЯ ПАНЕЛЬ (Bottom Tab Bar)
+   -------------------------------------------------------------------------- */
+#appShell .tab-bar {
+  background: rgba(255, 255, 255, 0.86) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  border-top: 1px solid var(--line) !important;
+  box-shadow: 0 -6px 26px rgba(2, 132, 199, 0.1);
+}
+
+#appShell .tb-btn {
+  color: var(--muted-2);
+  border-radius: 14px;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease),
+    transform var(--dur) var(--ease-out);
+}
+
+#appShell .tb-btn:active {
+  transform: scale(0.94);
+}
+
+#appShell .tb-btn.active {
+  color: var(--sky-600);
+  background: rgba(2, 132, 199, 0.09);
+}
+
+#appShell .tb-btn.active .tb-ico {
+  filter: drop-shadow(0 2px 6px rgba(2, 132, 199, 0.35));
+}
+
+#appShell .tb-lbl {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+#appShell .tb-more-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+#appShell .mobile-more-menu {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-lg) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  box-shadow: var(--sh-3) !important;
+  animation: gm-pop-in 0.18s var(--ease-out);
+}
+
+#appShell .mobile-more-menu button {
+  color: var(--text) !important;
+  border-radius: var(--r-sm) !important;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+#appShell .mobile-more-menu button:hover {
+  background: rgba(2, 132, 199, 0.07);
+}
+
+#appShell .mobile-more-menu button.active {
+  background: rgba(2, 132, 199, 0.11) !important;
+  color: var(--sky-600) !important;
+}
+
+@keyframes gm-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. ЗАГОЛОВКИ СТРАНИЦ
+   -------------------------------------------------------------------------- */
+#appShell .page-heading {
+  margin: 6px 0 18px;
+}
+
+#appShell .page-heading h2 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.9px;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+#appShell .page-heading p {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 62ch;
+}
+
+/* --------------------------------------------------------------------------
+   6. КАРТОЧКИ И СЕТКИ
+   -------------------------------------------------------------------------- */
+#appShell .bento {
+  gap: 16px;
+}
+
+#appShell .card,
+#appShell .view .card {
+  position: relative;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--grad-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: var(--sh-1), var(--sh-inset);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+/* Тонкая градиентная кромка сверху — «дорогой» акцент */
+#appShell .card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: linear-gradient(90deg, rgba(2, 132, 199, 0.55), rgba(16, 185, 129, 0.45), transparent 78%);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+#appShell .card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--sh-2), var(--sh-inset);
+}
+
+#appShell .card h3 {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: -0.25px;
+  color: var(--text);
+}
+
+#appShell .card h4 {
+  color: var(--text);
+  font-weight: 750;
+}
+
+#appShell .divider {
+  height: 1px;
+  margin: 14px 0;
+  background: linear-gradient(90deg, transparent, var(--line), transparent);
+}
+
+#appShell .row {
+  border-bottom: 1px solid var(--line);
+}
+
+#appShell .row:last-child {
+  border-bottom: 0;
+}
+
+#appShell .empty {
+  padding: 22px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   7. KPI-МЕТРИКИ
+   -------------------------------------------------------------------------- */
+#appShell .kpi {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  line-height: 1.05;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+#appShell .kpi-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+#appShell .unit {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#appShell .kpi-sub {
+  margin-top: 5px;
+  color: var(--muted) !important;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+#appShell .tag {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+#appShell .tag.teal,
+#appShell .view .tag.teal {
+  color: var(--teal-600) !important;
+  border-color: rgba(16, 185, 129, 0.28);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   8. КНОПКИ
+   -------------------------------------------------------------------------- */
+#appShell .btn {
+  position: relative;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #fff;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 750;
+  letter-spacing: -0.1px;
+  box-shadow: var(--sh-1);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease),
+    background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+#appShell .btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+  box-shadow: var(--sh-2);
+}
+
+#appShell .btn:active {
+  transform: translateY(0) scale(0.985);
+  box-shadow: var(--sh-1);
+}
+
+#appShell .btn.primary {
+  border-color: transparent;
+  background: var(--grad-primary);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.32), var(--sh-inset);
+}
+
+#appShell .btn.primary:hover {
+  box-shadow: 0 10px 26px rgba(2, 132, 199, 0.4), var(--sh-inset);
+}
+
+#appShell .btn.teal {
+  border-color: transparent;
+  background: var(--grad-mint);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3), var(--sh-inset);
+}
+
+#appShell .btn.teal:hover {
+  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.38), var(--sh-inset);
+}
+
+#appShell .btn.ghost {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+#appShell .btn.ghost:hover {
+  background: #fff;
+  color: var(--sky-600);
+  border-color: var(--sky-300);
+}
+
+#appShell .btn.sm {
+  min-height: 38px;
+  padding: 8px 13px;
+  font-size: 11.5px;
+  border-radius: var(--r-xs);
+}
+
+#appShell .btn.full {
+  width: 100%;
+}
+
+#appShell .btn-row {
+  gap: 9px;
+}
+
+/* --------------------------------------------------------------------------
+   9. ПОЛЯ ВВОДА
+   -------------------------------------------------------------------------- */
+#appShell input,
+#appShell select,
+#appShell textarea {
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: #fff;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: inset 0 1px 2px rgba(12, 42, 61, 0.04);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+#appShell input:hover,
+#appShell select:hover,
+#appShell textarea:hover {
+  border-color: rgba(2, 132, 199, 0.36);
+}
+
+#appShell input:focus,
+#appShell select:focus,
+#appShell textarea:focus {
+  outline: none;
+  border-color: var(--sky);
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--ring), inset 0 1px 2px rgba(12, 42, 61, 0.03);
+}
+
+#appShell input::placeholder,
+#appShell textarea::placeholder {
+  color: var(--muted-2);
+  font-weight: 500;
+}
+
+#appShell .field label {
+  margin-bottom: 7px;
+  color: var(--muted) !important;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+#appShell select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235b7f95' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   10. БЫСТРЫЕ ДЕЙСТВИЯ
+   -------------------------------------------------------------------------- */
+#appShell .quick-action {
+  position: relative;
+  padding: 14px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--grad-soft);
+  color: var(--text);
+  box-shadow: var(--sh-1);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+#appShell .quick-action:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--sh-2);
+}
+
+#appShell .quick-action:active {
+  transform: translateY(0) scale(0.99);
+}
+
+#appShell .quick-action .qa-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(16, 185, 129, 0.14));
+  border: 1px solid rgba(2, 132, 199, 0.16);
+  font-size: 20px;
+}
+
+#appShell .quick-action b {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 750;
+}
+
+#appShell .quick-action small {
+  color: var(--muted) !important;
+  font-size: 11px;
+}
+
+/* --------------------------------------------------------------------------
+   11. БАННЕР И СОВЕТЫ
+   -------------------------------------------------------------------------- */
+#appShell .banner {
+  padding: 15px 16px;
+  border: 1px solid rgba(2, 132, 199, 0.18);
+  border-radius: var(--r-md);
+  background: linear-gradient(115deg, rgba(2, 132, 199, 0.1), rgba(16, 185, 129, 0.08));
+  box-shadow: var(--sh-1);
+}
+
+#appShell .banner b {
+  color: var(--text);
+  font-size: 13px;
+}
+
+#appShell .banner span {
+  color: var(--muted) !important;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+#appShell .advice {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+#appShell .advice h4 {
+  color: var(--teal-600);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+#appShell .advice ul,
+#appShell .advice-list {
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+#appShell .advice-list li::marker {
+  color: var(--teal);
+}
+
+/* --------------------------------------------------------------------------
+   12. ПЛАН ДНЯ И КОЛЬЦЕВЫЕ ИНДИКАТОРЫ
+   -------------------------------------------------------------------------- */
+#appShell .plan-split {
+  gap: 18px;
+}
+
+#appShell .score-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #fff 76%, transparent 77% 100%),
+    conic-gradient(from -90deg, var(--sky) 0%, var(--teal) var(--p, 0%), rgba(2, 132, 199, 0.12) var(--p, 0%) 100%);
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  transition: background 0.5s var(--ease);
+}
+
+#appShell .score-ring span {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+#appShell .plan-ring-rows .row {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 11.5px;
+}
+
+#appShell .plan-ring-rows .row b {
+  color: var(--text);
+  font-weight: 800;
+}
+
+#appShell .plan-row {
+  margin: 9px 0;
+}
+
+#appShell .plan-row-top {
+  font-size: 11.5px;
+  color: var(--text-2);
+  font-weight: 650;
+}
+
+/* --------------------------------------------------------------------------
+   13. ПИТАНИЕ: КОЛЬЦО КБЖУ, ЛЕГЕНДА, ГРАФИКИ
+   -------------------------------------------------------------------------- */
+#appShell .food-progress {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+#appShell .food-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 118px;
+  height: 118px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #fff 74%, transparent 75% 100%),
+    conic-gradient(from -90deg, #0284c7 0deg, #10b981 var(--p, 0deg), rgba(2, 132, 199, 0.12) var(--p, 0deg) 360deg);
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+  transition: background 0.5s var(--ease);
+}
+
+#appShell .food-ring-inner {
+  display: grid;
+  place-items: center;
+  gap: 1px;
+}
+
+#appShell .food-ring .pct {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.9px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+#appShell .food-legend {
+  display: grid;
+  gap: 8px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+#appShell .food-legend > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--text-2);
+}
+
+#appShell .chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: 96px;
+  padding: 12px 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(240, 249, 255, 0.7));
+  overflow: hidden;
+}
+
+#appShell .chart > * {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 6px 6px 3px 3px;
+  background: var(--grad-sky);
+  transition: height 0.45s var(--ease-out), filter var(--dur) var(--ease);
+}
+
+#appShell .chart > *:hover {
+  filter: brightness(1.08) saturate(1.1);
+}
+
+#appShell .bar {
+  height: 7px;
+  border-radius: var(--r-pill);
+  background: rgba(2, 132, 199, 0.12);
+  overflow: hidden;
+}
+
+#appShell .bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--grad-primary);
+  transition: width 0.5s var(--ease-out);
+}
+
+#appShell .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+/* --------------------------------------------------------------------------
+   14. ПОДТАБЫ И ПАНЕЛИ
+   -------------------------------------------------------------------------- */
+#appShell .gm-subtabs {
+  display: flex;
+  gap: 7px;
+  margin: 0 0 16px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--sh-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+#appShell .gm-subtabs::-webkit-scrollbar {
+  display: none;
+}
+
+#appShell .gm-subtab {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease-out);
+}
+
+#appShell .gm-subtab:hover {
+  background: rgba(2, 132, 199, 0.08);
+  color: var(--sky-600);
+}
+
+#appShell .gm-subtab.active {
+  background: var(--grad-primary);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+}
+
+#appShell .gm-subtab:active {
+  transform: scale(0.97);
+}
+
+#appShell .gm-pane {
+  animation: gm-pane-in 0.24s var(--ease-out);
+}
+
+@keyframes gm-pane-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   15. СЕГМЕНТЫ И ЧИПЫ-ФИЛЬТРЫ
+   -------------------------------------------------------------------------- */
+#appShell .seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+#appShell .gchip {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), transform var(--dur) var(--ease-out);
+}
+
+#appShell .gchip:hover {
+  border-color: var(--sky-300);
+  color: var(--sky-600);
+}
+
+#appShell .gchip.on,
+#appShell .view .gchip.on {
+  border-color: transparent;
+  background: var(--grad-primary);
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.26);
+}
+
+#appShell .gchip:active {
+  transform: scale(0.97);
+}
+
+#appShell .chips-row {
+  gap: 7px;
+}
+
+/* --------------------------------------------------------------------------
+   16. ШАБЛОНЫ ПРОГРАММ И БИБЛИОТЕКА УПРАЖНЕНИЙ
+   -------------------------------------------------------------------------- */
+#appShell .template-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--grad-soft);
+  box-shadow: var(--sh-1);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+#appShell .template-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--line-strong);
+  box-shadow: var(--sh-2);
+}
+
+#appShell .template-card h4 {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+#appShell .template-card p {
+  color: var(--muted) !important;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+#appShell .tc-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.16), rgba(16, 185, 129, 0.16));
+  border: 1px solid rgba(2, 132, 199, 0.2);
+  font-size: 17px;
+}
+
+#appShell .tc-head b {
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+#appShell .tc-sub {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+#appShell .tc-desc {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+#appShell .ex-s-item {
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #fff;
+  box-shadow: var(--sh-1);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+#appShell .ex-s-item:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+  box-shadow: var(--sh-2);
+}
+
+#appShell .ex-s-item .es-body b {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 750;
+}
+
+#appShell .ex-s-item .es-meta {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+#appShell .ex-tag {
+  color: var(--teal-600);
+  font-weight: 700;
+}
+
+#appShell .ex-suggest {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: #fff;
+  box-shadow: var(--sh-3);
+  overflow: auto;
+}
+
+#appShell .ex-s-empty {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+#appShell .ex-row {
+  border-bottom: 1px solid var(--line);
+}
+
+#appShell .ex-row:last-child {
+  border-bottom: 0;
+}
+
+#appShell .exf input {
+  min-height: 42px;
+  padding: 9px 8px;
+  font-size: 12.5px;
+  border-radius: var(--r-xs);
+}
+
+#appShell .exf .del,
+#appShell .del {
+  min-height: 42px;
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  border-radius: var(--r-xs);
+  background: rgba(239, 68, 68, 0.07);
+  color: var(--red);
+  font-weight: 800;
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease-out);
+}
+
+#appShell .exf .del:hover,
+#appShell .del:hover {
+  background: rgba(239, 68, 68, 0.14);
+}
+
+#appShell .exf .del:active,
+#appShell .del:active {
+  transform: scale(0.94);
+}
+
+/* --------------------------------------------------------------------------
+   17. ТАЙМЕРЫ
+   -------------------------------------------------------------------------- */
+#appShell .timer-widget {
+  padding: 14px 16px;
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  border-radius: var(--r-md);
+  background: linear-gradient(130deg, rgba(16, 185, 129, 0.09), rgba(2, 132, 199, 0.08));
+  box-shadow: var(--sh-1);
+}
+
+#appShell .timer-time,
+#appShell .timer-widget .timer-time {
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+#appShell .timer-preset {
+  min-height: 36px;
+  padding: 8px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  background: #fff;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+#appShell .timer-preset:hover {
+  color: var(--sky-600);
+  border-color: var(--sky-300);
+  background: rgba(2, 132, 199, 0.06);
+}
+
+/* Плавающая панель отдыха */
+#appShell .gm-rest-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 240;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(94vw, 440px);
+  padding: 10px 12px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(2, 132, 199, 0.22);
+  border-radius: var(--r-lg);
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  box-shadow: var(--sh-3);
+  animation: gm-rest-in 0.26s var(--ease-out);
+}
+
+@keyframes gm-rest-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+#appShell .gm-rest-bar .rb-time {
+  flex: 0 0 auto;
+  min-width: 62px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: var(--sky-600);
+  font-variant-numeric: tabular-nums;
+}
+
+#appShell .gm-rest-bar .rb-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#appShell .gm-rest-bar .rb-btn {
+  flex: 0 0 auto;
+  min-width: 46px;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  background: #fff;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease-out);
+}
+
+#appShell .gm-rest-bar .rb-btn:hover {
+  background: rgba(2, 132, 199, 0.07);
+}
+
+#appShell .gm-rest-bar .rb-btn:active {
+  transform: scale(0.95);
+}
+
+#appShell .gm-rest-bar .rb-btn.skip {
+  border-color: transparent;
+  background: var(--grad-primary);
+  color: #fff;
+}
+
+/* Полноэкранный таймер */
+#appShell .gm-fullscreen-timer {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(900px 600px at 50% 0%, rgba(2, 132, 199, 0.28), transparent 62%),
+    radial-gradient(700px 500px at 50% 100%, rgba(16, 185, 129, 0.22), transparent 60%),
+    #04121d;
+  color: #eaf6ff;
+  text-align: center;
+}
+
+#appShell .gm-fullscreen-timer.open {
+  display: flex;
+}
+
+#appShell .gm-fullscreen-timer .ft-mode {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+#appShell .gm-fullscreen-timer .ft-clock {
+  font-size: clamp(58px, 19vw, 132px);
+  font-weight: 800;
+  letter-spacing: -3px;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 8px 40px rgba(56, 189, 248, 0.45);
+}
+
+#appShell .gm-fullscreen-timer .ft-sub {
+  font-size: 13px;
+  font-weight: 650;
+  color: #a8c8dd;
+}
+
+#appShell .gm-fullscreen-timer .ft-progress {
+  width: min(88vw, 420px);
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+#appShell .gm-fullscreen-timer .ft-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #38bdf8, #34d399);
+  transition: width 0.3s linear;
+}
+
+#appShell .gm-fullscreen-timer .ft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+#appShell .gm-fullscreen-timer .btn {
+  min-height: 48px;
+  padding: 12px 22px;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #eaf6ff;
+  box-shadow: none;
+}
+
+#appShell .gm-fullscreen-timer .btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+#appShell .gm-fullscreen-timer .btn.primary {
+  border-color: transparent;
+  background: var(--grad-primary);
+  color: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   18. КАРТА ВОССТАНОВЛЕНИЯ
+   -------------------------------------------------------------------------- */
+#appShell .rec-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+#appShell .rec-title-clean {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+#appShell .rec-sub {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+#appShell .rec-summary {
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+#appShell .rec-legend {
+  gap: 12px;
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+#appShell .rec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+#appShell .rec-body {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(240, 249, 255, 0.72));
+}
+
+#appShell .rec-item {
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #fff;
+  box-shadow: var(--sh-1);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease);
+}
+
+#appShell .rec-item:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--sh-2);
+}
+
+#appShell .rec-item-top {
+  color: var(--text-2);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+#appShell .rec-track {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: rgba(2, 132, 199, 0.12);
+}
+
+#appShell .rec-item.st-trained .fill {
+  background: linear-gradient(90deg, #f87171, #ef4444);
+}
+
+#appShell .rec-item.st-recovering .fill {
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+
+#appShell .rec-item.st-ready .fill {
+  background: linear-gradient(90deg, #34d399, #10b981);
+}
+
+#appShell .rec-tooltip {
+  padding: 9px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--text);
+  font-size: 10.5px;
+  font-weight: 650;
+  box-shadow: var(--sh-2);
+}
+
+/* Тело в SVG — светлая «медтех» палитра */
+#appShell .muscle-map .body-base {
+  fill: #e2eef7;
+  stroke: #b6d4e8;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+#appShell .muscle-map .body-part {
+  fill: #c7dceb;
+  stroke: #ffffff;
+  stroke-width: 1;
+  transition: fill var(--dur) var(--ease), opacity var(--dur) var(--ease),
+    filter var(--dur) var(--ease);
+  cursor: pointer;
+}
+
+#appShell .muscle-map .body-part:hover {
+  fill: #7dd3fc;
+  stroke: #0284c7;
+  stroke-width: 1.4;
+}
+
+#appShell .muscle-map .body-part.st-trained {
+  fill: #ef4444;
+  stroke: #fecaca;
+}
+
+#appShell .muscle-map .body-part.st-recovering {
+  fill: #f59e0b;
+  stroke: #fde68a;
+}
+
+#appShell .muscle-map .body-part.st-ready {
+  fill: #10b981;
+  stroke: #a7f3d0;
+}
+
+#appShell .muscle-map .body-part.st-new {
+  fill: #c7dceb;
+  stroke: #ffffff;
+}
+
+#appShell .muscle-map .body-part.planned {
+  fill: #6366f1;
+  stroke: #c7d2fe;
+}
+
+#appShell .muscle-map .body-part.active,
+#appShell .muscle-map .body-part.pinned {
+  stroke: #ec4899;
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 6px rgba(236, 72, 153, 0.55));
+}
+
+#appShell .muscle-map .label {
+  fill: #7c9cb0;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   19. КАЛЕНДАРЬ
+   -------------------------------------------------------------------------- */
+#appShell .cal-head {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+#appShell .cal-week {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#appShell .cal-grid {
+  gap: 6px;
+}
+
+#appShell .cal-cell {
+  position: relative;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: #fff;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+#appShell .cal-cell:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+  box-shadow: var(--sh-1);
+}
+
+#appShell .cal-cell.empty {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+
+#appShell .cal-cell.done {
+  border-color: rgba(16, 185, 129, 0.32);
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--teal-600);
+}
+
+#appShell .cal-cell.planned {
+  border-color: rgba(99, 102, 241, 0.3);
+  background: rgba(99, 102, 241, 0.09);
+  color: var(--indigo);
+}
+
+#appShell .cal-cell.today {
+  outline: 2px solid var(--sky);
+  outline-offset: 1px;
+  color: var(--sky-600);
+  font-weight: 800;
+}
+
+#appShell .cal-dots {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+  margin-top: 3px;
+}
+
+#appShell .cal-dots .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+#appShell .cal-dots .dot.green {
+  background: var(--teal);
+}
+
+#appShell .cal-dots .dot.purple {
+  background: var(--purple);
+}
+
+#appShell .cal-dots .dot.gray {
+  background: #cbd5e1;
+}
+
+/* --------------------------------------------------------------------------
+   20. ДОСТИЖЕНИЯ, ОТЧЁТЫ, ВИДЕО
+   -------------------------------------------------------------------------- */
+#appShell .ach {
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--grad-soft);
+  box-shadow: var(--sh-1);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease);
+}
+
+#appShell .ach:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-2);
+}
+
+#appShell .ach.locked {
+  opacity: 0.62;
+  filter: grayscale(0.5);
+}
+
+#appShell .ach.unlocked {
+  border-color: rgba(16, 185, 129, 0.3);
+  background: linear-gradient(150deg, rgba(16, 185, 129, 0.1), rgba(255, 255, 255, 0.95));
+}
+
+#appShell .report-good,
+#appShell .report-issue {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+#appShell .report-good {
+  border: 1px solid rgba(16, 185, 129, 0.26);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+#appShell .report-issue {
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+#appShell .report-good b {
+  color: var(--teal-600) !important;
+}
+
+#appShell .vcard {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: #fff;
+  box-shadow: var(--sh-1);
+  overflow: hidden;
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease);
+}
+
+#appShell .vcard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-2);
+}
+
+#appShell .vcover {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(16, 185, 129, 0.14));
+}
+
+#appShell .vframe {
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: #04121d;
+}
+
+#appShell .vbody {
+  padding: 12px 13px;
+}
+
+#appShell .vbody b {
+  color: var(--text);
+  font-weight: 750;
+}
+
+#appShell .steps {
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+#appShell .steps li::marker {
+  color: var(--sky);
+  font-weight: 800;
+}
+
+#appShell .upload {
+  padding: 20px 16px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+#appShell .upload:hover {
+  border-color: var(--sky);
+  background: rgba(2, 132, 199, 0.05);
+  color: var(--sky-600);
+}
+
+/* --------------------------------------------------------------------------
+   21. МОДАЛКИ (Bottom Sheet на мобиле)
+   -------------------------------------------------------------------------- */
+#appShell .modal,
+.gm-privacy-modal {
+  background: rgba(6, 32, 48, 0.42);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+}
+
+#appShell .modal-box,
+.gm-privacy-box {
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--r-xl);
+  background: rgba(255, 255, 255, 0.97);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  color: var(--text);
+  box-shadow: var(--sh-3);
+  animation: gm-sheet-in 0.26s var(--ease-out);
+}
+
+@keyframes gm-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+#appShell .modal-box h3,
+.gm-privacy-box h2 {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.gm-privacy-box h3 {
+  color: var(--teal-600);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.gm-privacy-box p,
+.gm-privacy-box li {
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.gm-privacy-close {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
+  background: #fff;
+  color: var(--text-2);
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease-out);
+}
+
+.gm-privacy-close:hover {
+  background: rgba(2, 132, 199, 0.08);
+  transform: scale(1.04);
+}
+
+.gm-privacy-link {
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--muted);
+  font-weight: 700;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+
+.gm-privacy-link:hover {
+  color: var(--sky-600);
+  border-color: var(--sky-300);
+  background: rgba(2, 132, 199, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   22. ТОСТЫ И PR-УВЕДОМЛЕНИЯ
+   -------------------------------------------------------------------------- */
+#appShell .toast {
+  padding: 12px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--r-pill);
+  background: rgba(12, 42, 61, 0.94);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: #f0f9ff;
+  font-size: 12.5px;
+  font-weight: 650;
+  box-shadow: var(--sh-3);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease-out);
+}
+
+#appShell .toast.show {
+  transform: translateX(-50%) translateY(-2px);
+}
+
+#appShell .gm-pr-toast {
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 320;
+  display: none;
+  padding: 13px 22px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--r-pill);
+  background: var(--grad-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  box-shadow: 0 12px 34px rgba(2, 132, 199, 0.42);
+  animation: gm-pr-in 0.32s var(--ease-out);
+}
+
+#appShell .gm-pr-toast.show {
+  display: block;
+}
+
+@keyframes gm-pr-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   23. КАРТОЧКИ ОБЗОРА: СЕГОДНЯШНЯЯ ТРЕНИРОВКА И ЧЕК-ИН
+   -------------------------------------------------------------------------- */
+#appShell .gm-today-card {
+  position: relative;
+  margin-bottom: 14px;
+  padding: 18px;
+  border: 1px solid rgba(2, 132, 199, 0.2);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(600px 240px at 100% 0%, rgba(16, 185, 129, 0.16), transparent 62%),
+    linear-gradient(150deg, #ffffff, #eef8ff);
+  box-shadow: var(--sh-2), var(--sh-inset);
+  overflow: hidden;
+}
+
+#appShell .gm-today-card::after {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(2, 132, 199, 0.16), transparent 68%);
+  pointer-events: none;
+}
+
+#appShell .gm-checkin-card {
+  border-color: rgba(16, 185, 129, 0.22);
+  background: linear-gradient(150deg, rgba(16, 185, 129, 0.07), rgba(255, 255, 255, 0.95));
+}
+
+/* --------------------------------------------------------------------------
+   24. АБОНЕМЕНТ / КАРТА ЗАЛА
+   -------------------------------------------------------------------------- */
+#appShell .gm-pass-full {
+  position: fixed;
+  inset: 0;
+  z-index: 310;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(6, 32, 48, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+#appShell .gm-pass-full.open {
+  display: flex;
+}
+
+#appShell .gm-pass-full img {
+  max-width: min(92vw, 520px);
+  max-height: 84dvh;
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-3);
+}
+
+/* --------------------------------------------------------------------------
+   25. СКРОЛЛБАРЫ
+   -------------------------------------------------------------------------- */
+#appShell main.wrap::-webkit-scrollbar,
+#appShell .list::-webkit-scrollbar,
+#appShell .modal-box::-webkit-scrollbar,
+.gm-privacy-box::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+#appShell main.wrap::-webkit-scrollbar-thumb,
+#appShell .list::-webkit-scrollbar-thumb,
+#appShell .modal-box::-webkit-scrollbar-thumb,
+.gm-privacy-box::-webkit-scrollbar-thumb {
+  border-radius: var(--r-pill);
+  background: rgba(2, 132, 199, 0.24);
+}
+
+#appShell main.wrap::-webkit-scrollbar-thumb:hover,
+#appShell .list::-webkit-scrollbar-thumb:hover {
+  background: rgba(2, 132, 199, 0.4);
+}
+
+#appShell main.wrap::-webkit-scrollbar-track,
+#appShell .list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   26. АДАПТАЦИЯ: ПЛАНШЕТ И ПК
+   -------------------------------------------------------------------------- */
+@media (min-width: 821px) {
+  #appShell main.wrap {
+    max-width: 980px;
+    padding: 26px 24px 44px;
+  }
+
+  #appShell .tabs-in {
+    max-width: 980px;
+  }
+
+  #appShell .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  #appShell .card {
+    padding: 20px;
+  }
+
+  #appShell .page-heading h2 {
+    font-size: 28px;
+  }
+
+  #appShell .gm-rest-bar {
+    bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 1180px) {
+  #appShell main.wrap {
+    max-width: 1120px;
+  }
+
+  #appShell .tabs-in {
+    max-width: 1120px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   27. АДАПТАЦИЯ: СМАРТФОНЫ 360–430px
+   -------------------------------------------------------------------------- */
+@media (max-width: 820px) {
+  #appShell main.wrap {
+    /* нижний отступ задаёт mobile-ui.css (высота таб-бара + safe-area) */
+    padding-top: 14px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  #appShell .bento {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  #appShell .card {
+    padding: 15px;
+    border-radius: var(--r-md);
+  }
+
+  #appShell .card::before {
+    border-radius: var(--r-md) var(--r-md) 0 0;
+  }
+
+  #appShell .page-heading {
+    margin: 2px 0 14px;
+  }
+
+  #appShell .page-heading h2 {
+    font-size: 22px;
+    letter-spacing: -0.7px;
+  }
+
+  #appShell .page-heading p {
+    font-size: 12.5px;
+  }
+
+  #appShell .quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  #appShell .quick-action {
+    padding: 12px 11px;
+    gap: 9px;
+  }
+
+  #appShell .quick-action .qa-ico {
+    width: 36px;
+    height: 36px;
+    font-size: 17px;
+    border-radius: 11px;
+  }
+
+  #appShell .quick-action b {
+    font-size: 11.5px;
+  }
+
+  #appShell .quick-action small {
+    font-size: 10px;
+  }
+
+  #appShell .kpi {
+    font-size: 26px;
+  }
+
+  #appShell .score-ring {
+    width: 92px;
+    height: 92px;
+  }
+
+  #appShell .score-ring span {
+    font-size: 19px;
+  }
+
+  #appShell .food-ring {
+    width: 104px;
+    height: 104px;
+  }
+
+  #appShell .food-ring .pct {
+    font-size: 20px;
+  }
+
+  #appShell .food-progress {
+    gap: 14px;
+  }
+
+  #appShell .plan-split {
+    gap: 14px;
+  }
+
+  #appShell .gm-subtabs {
+    border-radius: var(--r-md);
+    padding: 4px;
+  }
+
+  #appShell .gm-subtab {
+    min-height: 42px;
+    padding: 9px 13px;
+    font-size: 11.5px;
+  }
+
+  #appShell .modal-box {
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    padding: 20px 16px calc(22px + env(safe-area-inset-bottom));
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    border-bottom: 0;
+  }
+
+  #appShell .gm-rest-bar {
+    bottom: calc(var(--gm-tabbar-h, 64px) + 14px + env(safe-area-inset-bottom));
+    width: calc(100vw - 20px);
+    max-width: 460px;
+    padding: 9px 10px;
+    gap: 6px;
+  }
+
+  #appShell .gm-rest-bar .rb-time {
+    min-width: 56px;
+    font-size: 18px;
+  }
+
+  #appShell .gm-rest-bar .rb-btn {
+    min-width: 44px;
+    min-height: 42px;
+    padding: 7px 9px;
+  }
+
+  #appShell .toast {
+    max-width: calc(100vw - 28px);
+  }
+
+  #appShell .cal-cell {
+    min-height: 42px;
+    font-size: 12px;
+  }
+
+  #appShell .rec-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+
+  #appShell .template-grid,
+  #appShell .exercise-library-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #appShell .gm-today-card {
+    padding: 15px;
+    border-radius: var(--r-md);
+  }
+}
+
+/* Узкие экраны: iPhone SE / 360px */
+@media (max-width: 380px) {
+  #appShell main.wrap {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  #appShell .card {
+    padding: 13px;
+  }
+
+  #appShell .page-heading h2 {
+    font-size: 20px;
+  }
+
+  #appShell .quick-grid {
+    gap: 7px;
+  }
+
+  #appShell .quick-action {
+    padding: 10px 9px;
+    gap: 7px;
+  }
+
+  #appShell .quick-action .qa-ico {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+
+  #appShell .quick-action b {
+    font-size: 10.5px;
+  }
+
+  #appShell .quick-action small {
+    font-size: 9px;
+  }
+
+  #appShell .kpi {
+    font-size: 23px;
+  }
+
+  #appShell .score-ring {
+    width: 82px;
+    height: 82px;
+  }
+
+  #appShell .score-ring span {
+    font-size: 17px;
+  }
+
+  #appShell .food-ring {
+    width: 92px;
+    height: 92px;
+  }
+
+  #appShell .food-ring .pct {
+    font-size: 18px;
+  }
+
+  #appShell .btn {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+
+  #appShell .btn.sm {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+
+  #appShell .gm-subtab {
+    padding: 8px 11px;
+    font-size: 11px;
+  }
+
+  #appShell .cal-grid {
+    gap: 4px;
+  }
+
+  #appShell .cal-cell {
+    min-height: 38px;
+    font-size: 11.5px;
+  }
+
+  #appShell .gm-fullscreen-timer .ft-clock {
+    letter-spacing: -2px;
+  }
+}
+
+/* Ландшафт на телефоне */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1000px) {
+  #appShell main.wrap {
+    padding-top: 10px;
+  }
+
+  #appShell .gm-rest-bar {
+    bottom: calc(var(--gm-tabbar-h, 64px) + 8px + env(safe-area-inset-bottom));
+  }
+
+  #appShell .gm-fullscreen-timer .ft-clock {
+    font-size: clamp(44px, 12vh, 84px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   28. ДОСТУПНОСТЬ И СИСТЕМНЫЕ ПРЕДПОЧТЕНИЯ
+   -------------------------------------------------------------------------- */
+#appShell button:focus-visible,
+#appShell a:focus-visible,
+#appShell input:focus-visible,
+#appShell select:focus-visible,
+#appShell textarea:focus-visible,
+#appShell [role="button"]:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #appShell *,
+  #appShell *::before,
+  #appShell *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  #appShell .card:hover,
+  #appShell .quick-action:hover,
+  #appShell .template-card:hover,
+  #appShell .ex-s-item:hover,
+  #appShell .rec-item:hover,
+  #appShell .cal-cell:hover,
+  #appShell .ach:hover,
+  #appShell .vcard:hover,
+  #appShell .btn:hover {
+    transform: none;
+  }
+}
+
+/* Тёмная системная тема — мягкий ночной вариант «MedTech» */
+@media (prefers-color-scheme: dark) {
+  #appShell {
+    --bg: #071a26;
+    --bg-2: #0a2231;
+    --surface: #0d2b3d;
+    --surface-2: #0b2434;
+    --surface-3: #103247;
+    --tile: #0d2b3d;
+    --tile2: #103247;
+    --line: rgba(125, 211, 252, 0.16);
+    --line-strong: rgba(125, 211, 252, 0.3);
+    --ring: rgba(56, 189, 248, 0.24);
+    --text: #e6f5ff;
+    --text-2: #c3e2f4;
+    --muted: #8fb4c9;
+    --muted-2: #6f95ab;
+    --grad-soft: linear-gradient(150deg, #0d2b3d 0%, #0a2231 100%);
+    --grad-glass: linear-gradient(150deg, rgba(13, 43, 61, 0.94), rgba(10, 34, 49, 0.86));
+    --sh-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.24);
+    --sh-2: 0 4px 12px rgba(0, 0, 0, 0.34), 0 14px 32px rgba(0, 0, 0, 0.3);
+    --sh-3: 0 10px 26px rgba(0, 0, 0, 0.4), 0 28px 64px rgba(0, 0, 0, 0.42);
+    --sh-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    background:
+      radial-gradient(1100px 620px at 6% -14%, rgba(56, 189, 248, 0.16), transparent 62%),
+      radial-gradient(900px 560px at 100% -8%, rgba(16, 185, 129, 0.12), transparent 60%),
+      var(--bg);
+  }
+
+  #appShell .topbar {
+    background: rgba(7, 26, 38, 0.82);
+    border-bottom-color: var(--line);
+  }
+
+  #appShell .tabs {
+    background: rgba(7, 26, 38, 0.7);
+  }
+
+  #appShell .tab-bar {
+    background: rgba(7, 26, 38, 0.9) !important;
+  }
+
+  #appShell .chip,
+  #appShell .btn,
+  #appShell .gchip,
+  #appShell .timer-preset,
+  #appShell .gm-rest-bar .rb-btn,
+  #appShell .ex-s-item,
+  #appShell .rec-item,
+  #appShell .cal-cell,
+  #appShell .vcard,
+  #appShell input,
+  #appShell select,
+  #appShell textarea,
+  #appShell .mobile-more-menu,
+  #appShell .modal-box,
+  .gm-privacy-box,
+  .gm-privacy-close,
+  .gm-privacy-link {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--line);
+  }
+
+  #appShell .btn.ghost {
+    background: transparent;
+  }
+
+  #appShell .btn.primary,
+  #appShell .btn.teal,
+  #appShell .gchip.on,
+  #appShell .gm-subtab.active,
+  #appShell .tab.active,
+  #appShell .chip.grad {
+    color: #fff;
+  }
+
+  #appShell .score-ring {
+    background:
+      radial-gradient(closest-side, var(--surface) 76%, transparent 77% 100%),
+      conic-gradient(from -90deg, #38bdf8 0%, #34d399 var(--p, 0%), rgba(125, 211, 252, 0.14) var(--p, 0%) 100%);
+  }
+
+  #appShell .food-ring {
+    background:
+      radial-gradient(closest-side, var(--surface) 74%, transparent 75% 100%),
+      conic-gradient(from -90deg, #38bdf8 0deg, #34d399 var(--p, 0deg), rgba(125, 211, 252, 0.14) var(--p, 0deg) 360deg);
+  }
+
+  #appShell .chart,
+  #appShell .rec-body {
+    background: linear-gradient(180deg, rgba(13, 43, 61, 0.9), rgba(10, 34, 49, 0.7));
+  }
+
+  #appShell .food-legend > *,
+  #appShell .plan-ring-rows .row,
+  #appShell .advice,
+  #appShell .empty,
+  #appShell .upload {
+    background: rgba(13, 43, 61, 0.72);
+    border-color: var(--line);
+  }
+
+  #appShell .gm-today-card {
+    background:
+      radial-gradient(600px 240px at 100% 0%, rgba(16, 185, 129, 0.14), transparent 62%),
+      linear-gradient(150deg, #0d2b3d, #0a2231);
+  }
+
+  #appShell .gm-checkin-card {
+    background: linear-gradient(150deg, rgba(16, 185, 129, 0.1), rgba(13, 43, 61, 0.95));
+  }
+
+  #appShell .muscle-map .body-base {
+    fill: #123a4f;
+    stroke: #2a5f7d;
+  }
+
+  #appShell .muscle-map .body-part {
+    fill: #1c4a63;
+    stroke: #0a2231;
+  }
+
+  #appShell .muscle-map .body-part.st-new {
+    fill: #1c4a63;
+    stroke: #0a2231;
+  }
+
+  #appShell .muscle-map .label {
+    fill: #6f95ab;
+  }
+
+  #appShell .rec-tooltip {
+    background: rgba(13, 43, 61, 0.98);
+    color: var(--text);
+  }
+
+  #appShell .toast {
+    background: rgba(230, 245, 255, 0.96);
+    color: #071a26;
+  }
+
+  #appShell .modal,
+  .gm-privacy-modal {
+    background: rgba(2, 12, 18, 0.66);
+  }
+
+  #appShell .modal-box,
+  .gm-privacy-box {
+    background: rgba(13, 43, 61, 0.98);
+  }
+
+  #appShell .gm-rest-bar {
+    background: rgba(13, 43, 61, 0.96);
+  }
+
+  #appShell .gm-rest-bar .rb-time {
+    color: #7dd3fc;
+  }
+
+  #appShell .ex-suggest {
+    background: var(--surface);
+  }
+
+  #appShell .cal-cell.done {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+  }
+
+  #appShell .cal-cell.planned {
+    background: rgba(99, 102, 241, 0.18);
+    color: #c7d2fe;
+  }
+
+  #appShell .cal-cell.today {
+    color: #7dd3fc;
+  }
+
+  #appShell .ach.unlocked {
+    background: linear-gradient(150deg, rgba(16, 185, 129, 0.16), rgba(13, 43, 61, 0.95));
+  }
+
+  #appShell .report-good {
+    background: rgba(16, 185, 129, 0.14);
+  }
+
+  #appShell .report-issue {
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  #appShell .advice-list,
+  #appShell .steps,
+  .gm-privacy-box p,
+  .gm-privacy-box li {
+    color: var(--text-2);
+  }
+
+  #appShell main.wrap::-webkit-scrollbar-thumb,
+  #appShell .list::-webkit-scrollbar-thumb {
+    background: rgba(125, 211, 252, 0.28);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   29. КОМПОНЕНТЫ, ГЕНЕРИРУЕМЫЕ ИЗ JS
+   (достижения, графики, библиотека, добавки, видео, шапка)
+   -------------------------------------------------------------------------- */
+
+/* --- Шапка --- */
+#appShell .topbar-in {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 16px;
+}
+
+#appShell .top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-wrap: nowrap;
+}
+
+#appShell .hamburger {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: #fff;
+  color: var(--text-2);
+  font-size: 17px;
+  cursor: pointer;
+  box-shadow: var(--sh-1);
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease);
+}
+
+#appShell .hamburger:hover {
+  background: rgba(2, 132, 199, 0.07);
+  border-color: var(--line-strong);
+}
+
+#appShell .hamburger:active {
+  transform: scale(0.94);
+}
+
+#appShell .nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(6, 32, 48, 0.4);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+
+#appShell .nav-overlay.open,
+#appShell .nav-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* --- Иконки в заголовках карточек --- */
+#appShell .ico {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: 7px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(16, 185, 129, 0.14));
+  border: 1px solid rgba(2, 132, 199, 0.16);
+  font-size: 13px;
+  vertical-align: -6px;
+}
+
+#appShell .lbl {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#appShell .small,
+#appShell .view .small {
+  font-size: 11px;
+}
+
+#appShell .meta {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+/* --- План дня --- */
+#appShell .plan-card {
+  border-color: rgba(2, 132, 199, 0.2);
+}
+
+#appShell .plan-ring-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+/* --- График-столбцы (waterChart / suppChart / weightChart) --- */
+#appShell .chart .c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  height: 100%;
+  min-width: 0;
+  background: transparent;
+}
+
+#appShell .chart .c i {
+  display: block;
+  width: 100%;
+  min-height: 3px;
+  border-radius: 6px 6px 3px 3px;
+  background: var(--grad-sky);
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.22);
+  transition: height 0.45s var(--ease-out), filter var(--dur) var(--ease);
+}
+
+#appShell .chart .c:hover i {
+  filter: brightness(1.1) saturate(1.15);
+}
+
+#appShell .chart .c span {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* --- Легенда-строки (lg) --- */
+#appShell .lg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+#appShell .lg i {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+#appShell .lg b {
+  margin-left: auto;
+  color: var(--text);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Полоса прогресса с цветовыми вариантами --- */
+#appShell .bar.green i {
+  background: var(--grad-mint);
+}
+
+#appShell .bar.amber i {
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+
+#appShell .bar.red i {
+  background: linear-gradient(90deg, #f87171, #ef4444);
+}
+
+#appShell .bar.purple i {
+  background: linear-gradient(90deg, #818cf8, #6366f1);
+}
+
+#appShell .bar.pink i {
+  background: linear-gradient(90deg, #f472b6, #ec4899);
+}
+
+/* --- Цветовые акценты KPI и тегов --- */
+#appShell .kpi.pink {
+  color: var(--pink);
+}
+
+#appShell .kpi.teal {
+  color: var(--teal-600);
+}
+
+#appShell .kpi.amber {
+  color: var(--amber);
+}
+
+#appShell .kpi.purple {
+  color: var(--purple);
+}
+
+#appShell .tag.red {
+  color: var(--red);
+  border-color: rgba(239, 68, 68, 0.28);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+#appShell .tag.amber {
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.3);
+  background: rgba(245, 158, 11, 0.1);
+}
+
+#appShell .tag.green {
+  color: var(--teal-600);
+  border-color: rgba(16, 185, 129, 0.28);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+#appShell .tag.purple {
+  color: var(--indigo);
+  border-color: rgba(99, 102, 241, 0.28);
+  background: rgba(99, 102, 241, 0.09);
+}
+
+/* --- Достижения --- */
+#appShell .a-ico {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(16, 185, 129, 0.14));
+  border: 1px solid rgba(2, 132, 199, 0.18);
+  font-size: 19px;
+}
+
+#appShell .ach.unlocked .a-ico {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(2, 132, 199, 0.18));
+  border-color: rgba(16, 185, 129, 0.34);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.22);
+}
+
+#appShell .b-ico {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  background: rgba(2, 132, 199, 0.1);
+  border: 1px solid rgba(2, 132, 199, 0.16);
+  font-size: 16px;
+}
+
+#appShell .done-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--grad-mint);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.32);
+}
+
+/* --- Библиотека упражнений: строки и поля --- */
+#appShell .exercise-tools {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+#appShell .es-ico {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(16, 185, 129, 0.12));
+  border: 1px solid rgba(2, 132, 199, 0.16);
+  font-size: 17px;
+}
+
+#appShell .ex-s-eff {
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+#appShell .ex-s-eff.high,
+#appShell .ex-s-eff.green {
+  color: var(--teal-600);
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.26);
+}
+
+#appShell .ex-s-eff.mid,
+#appShell .ex-s-eff.amber {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+#appShell .ex-s-eff.low,
+#appShell .ex-s-eff.gray {
+  color: var(--muted);
+  background: rgba(91, 127, 149, 0.1);
+  border: 1px solid var(--line);
+}
+
+/* --- Поля подходов (вес / повторы / подходы) --- */
+#appShell .e-name {
+  min-width: 0;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 750;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#appShell .e-sets,
+#appShell .e-reps,
+#appShell .e-w {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 8px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--r-xs);
+}
+
+#appShell .e-w {
+  color: var(--sky-600);
+}
+
+#appShell .e-reps {
+  color: var(--teal-600);
+}
+
+/* --- Тренировка: сплит и основная колонка --- */
+#appShell .workout-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+#appShell .ws-main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* --- Добавки --- */
+#appShell .supp-block {
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.78);
+  margin-bottom: 10px;
+}
+
+#appShell .supp-block b {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+#appShell .supp-block ul {
+  margin: 0;
+  padding-left: 17px;
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+#appShell .supp-block ul li::marker {
+  color: var(--teal);
+}
+
+#appShell .supp-personal,
+#appShell .supp-timing {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* --- Видео-уроки --- */
+#appShell .vgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+#appShell .vcard .play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--sky-600);
+  font-size: 15px;
+  box-shadow: 0 6px 18px rgba(2, 132, 199, 0.28);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease);
+}
+
+#appShell .vcard:hover .play {
+  transform: scale(1.08);
+  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.36);
+}
+
+#appShell .vcard .dur {
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  background: rgba(12, 42, 61, 0.78);
+  color: #f0f9ff;
+  font-size: 10px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+#appShell .u-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 8px;
+  border-radius: 11px;
+  background: rgba(2, 132, 199, 0.1);
+  border: 1px solid rgba(2, 132, 199, 0.16);
+  font-size: 16px;
+  vertical-align: -10px;
+}
+
+#appShell .fix {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--teal);
+  border-radius: 0 var(--r-xs) var(--r-xs) 0;
+  background: rgba(16, 185, 129, 0.07);
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* --- Календарь: номер дня --- */
+#appShell .cal-num {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+/* --- Сетка из двух колонок внутри карточек --- */
+#appShell .col-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* --- Служебные утилиты --- */
+#appShell .n {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+#appShell .w {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+#appShell .c {
+  min-width: 0;
+}
+
+#appShell .dur {
+  font-variant-numeric: tabular-nums;
+}
+
+#appShell .cls,
+#appShell .fix,
+#appShell .app-shell {
+  /* маркерные классы из JS — визуально нейтральны */
+  min-width: 0;
+}
+
+/* --- Адаптив для JS-компонентов --- */
+@media (max-width: 820px) {
+  #appShell .topbar-in {
+    padding: 9px 14px;
+    gap: 10px;
+  }
+
+  #appShell .vgrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  #appShell .col-2 {
+    gap: 8px;
+  }
+
+  #appShell .ico {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+    vertical-align: -5px;
+  }
+
+  #appShell .lg {
+    font-size: 10.5px;
+    padding: 6px 9px;
+  }
+}
+
+@media (max-width: 380px) {
+  #appShell .topbar-in {
+    padding: 8px 11px;
+    gap: 8px;
+  }
+
+  #appShell .a-ico,
+  #appShell .es-ico {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+
+  #appShell .e-sets,
+  #appShell .e-reps,
+  #appShell .e-w {
+    min-height: 40px;
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  #appShell .chart .c span {
+    font-size: 8px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   30. ПЕЧАТЬ (экспорт отчётов)
+   -------------------------------------------------------------------------- */
+@media print {
+  #appShell {
+    background: #fff;
+  }
+
+  #appShell .topbar,
+  #appShell .tabs,
+  #appShell .tab-bar,
+  #appShell .gm-rest-bar,
+  #appShell .toast,
+  #appShell .gm-pr-toast {
+    display: none !important;
+  }
+
+  #appShell .card {
+    break-inside: avoid;
+    box-shadow: none;
+    border-color: #cbd5e1;
+    background: #fff;
+  }
+}
