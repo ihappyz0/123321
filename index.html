@@ -232,8 +232,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <div id="appShell" class="app-shell">
 <!-- Базовая раскладка оболочки. ВАЖНО: этот блок намеренно минимален.
      Раньше здесь дублировались правила .tab-bar / .tb-btn / .bento из
-     design-system.css, но inline-<style> в <body> имеет более поздний
-     порядок каскада и перебивал дизайн-систему (панель «отклеивалась»,
+     design-system.css, но inline-стили в body имеют более поздний
+     порядок каскада и перебивали дизайн-систему (панель «отклеивалась»,
      FAB съезжал, темы не применялись). Единственный источник истины для
      раскладки — design-system.css. -->
 <style id="gymmind-app-layout">
@@ -400,9 +400,10 @@ textarea{resize:vertical;min-height:74px}
 .report-issue .fix{font-size:12px;color:var(--success);margin-top:7px;line-height:1.55}
 .report-good{background:var(--success-soft);border:1px solid var(--border-strong);border-radius:14px;padding:13px;margin-bottom:10px}
 .report-good p{font-size:12px;color:var(--text);line-height:1.6}
-.score-ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;background:conic-gradient(var(--teal) var(--p), var(--surface-3) 0);position:relative;flex:0 0 auto}
-.score-ring::after{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--surface)}
+.score-ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;background:conic-gradient(from -90deg, var(--teal) var(--p,0%), var(--surface-3) var(--p,0%));position:relative;flex:0 0 auto;isolation:isolate}
+.score-ring::after{content:'';position:absolute;inset:8px;border-radius:50%;background:var(--surface);z-index:1}
 .score-ring span{position:relative;z-index:2}
+.score-ring .ring-cap{position:relative;z-index:2}
 .ach{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);transition:.2s}
 .ach.locked{opacity:.55}
 .ach.unlocked{border-color:var(--border-strong);background:linear-gradient(140deg,var(--success-soft),var(--surface))}
@@ -567,10 +568,13 @@ body.nav-open .nav-overlay{opacity:1}
 .rec-item.st-new .fill{background:var(--rec-idle)}
 
 
-/* --- План дня (обзор) --- */
+/* --- План дня (обзор) ---
+   Раскладка: сверху кольцо прогресса по центру, под ним — лента метрик
+   (калории / белки / жиры / углеводы / вода) в один ряд, затем быстрые
+   кнопки воды. Такая вертикаль читается как «приборная панель»: сначала
+   общий процент, потом расшифровка по каждому показателю. */
 .plan-card{margin-bottom:16px}
-.plan-split{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
-@media(max-width:640px){.plan-split{grid-template-columns:1fr;gap:14px}}
+.plan-split{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
 
 /* Компактный блок «План дня» наверху Обзора */
 .plan-card-top{padding:14px 16px}
@@ -579,35 +583,137 @@ body.nav-open .nav-overlay{opacity:1}
 .plan-more{border:1px solid var(--line);background:var(--surface-2);color:var(--text-muted);font:inherit;font-size:12px;font-weight:700;padding:0 12px;min-height:32px;border-radius:999px;cursor:pointer;transition:color .18s,border-color .18s,background .18s}
 .plan-more:hover{color:var(--accent);border-color:var(--accent)}
 .plan-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.plan-card-top .plan-ring-wrap{min-width:0;flex-direction:row;gap:12px;align-items:center}
-.plan-card-top .plan-ring-wrap .score-ring{width:76px;height:76px;font-size:20px;flex:0 0 auto}
-.plan-card-top .plan-ring-wrap .kpi-sub{text-align:left;max-width:220px;font-size:12px;line-height:1.4;margin:0}
-.plan-card-top #planBars{min-width:0}
+/* Кольцо — по центру карточки, подпись под ним в одну-две строки */
+.plan-card-top .plan-ring-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;width:100%}
+/* Кольцо: 112px, внутри — процент и мелкая подпись «план» */
+.plan-card-top .plan-ring-wrap .score-ring{width:112px;height:112px;flex:0 0 auto;grid-auto-rows:min-content;align-content:center;row-gap:2px;margin-top:2px}
+.plan-card-top .plan-ring-wrap .kpi-sub{text-align:center;max-width:280px;font-size:12px;line-height:1.45;margin:0}
+.plan-card-top .plan-ring-wrap .score-ring span{font-size:28px;font-weight:800;letter-spacing:-1px;line-height:1;color:var(--text);font-variant-numeric:tabular-nums}
+.plan-card-top .plan-ring-wrap .score-ring .ring-cap{
+  display:block;font-size:9px;font-weight:800;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--text-faint);line-height:1;
+}
+
+/* --- Калории над кольцом: одна строка «🔥 0 / 3 010 ккал · осталось 3 010» ---
+   Строка живёт над кольцом и выровнена по его центру. Числа табличные,
+   чтобы при вводе еды строка не «дёргалась» по ширине. */
+.plan-kcal-line{
+  display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;
+  gap:0 5px;width:100%;max-width:100%;
+  font-size:13px;line-height:1.25;font-weight:700;color:var(--text-muted);
+  font-variant-numeric:tabular-nums;letter-spacing:-.1px;
+  text-align:center;white-space:nowrap;
+  /* Линия-разделитель под калориями: тонкая, чтобы строка читалась как
+     «шапка» кольца, а не как случайный текст. */
+  position:relative;padding-bottom:8px;border-bottom:1px solid var(--line);
+  /* Радужный градиент фиксированной ширины: линия заполнения показывает
+     прогресс, но не «растягивает» цвета на всю ширину карточки. */
+  --rainbow:linear-gradient(90deg,#ef4444,#f97316,#facc15,#22c55e,#06b6d4,#3b82f6,#8b5cf6);
+}
+/* Линия заполнения: растёт слева направо по проценту калорий.
+   Пустая — нейтральная, при прогрессе — радуга, при переборе — красная. */
+.plan-kcal-line::after{
+  content:'';position:absolute;left:0;bottom:-1px;height:2px;border-radius:999px;
+  width:var(--k,0%);max-width:100%;
+  background:var(--accent);
+  transition:width .55s cubic-bezier(.22,1,.36,1),background .3s ease;
+}
+/* Радуга не сжимается вместе с линией: градиент задан на всю ширину
+   строки, а видимая часть ограничена шириной псевдоэлемента. */
+.plan-kcal-line.is-rainbow::after{
+  background:var(--rainbow);
+  background-size:100% 100%;
+}
+.plan-kcal-line.is-over::after{background:linear-gradient(90deg,#ef4444,#f87171)}
+@media(prefers-reduced-motion:reduce){.plan-kcal-line::after{transition:none}}
+.plan-kcal-line .pk-ico{font-size:12px;line-height:1;transform:translateY(-1px)}
+.plan-kcal-line .pk-val{font-size:15px;font-weight:800;color:var(--text);letter-spacing:-.4px}
+.plan-kcal-line .pk-goal{font-size:12.5px;font-weight:700;color:var(--text-faint)}
+.plan-kcal-line .pk-left{
+  flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--text-muted);
+  padding:2px 8px;border-radius:999px;background:var(--surface-2);
+  border:1px solid var(--line);letter-spacing:0;
+}
+.plan-kcal-line.is-over .pk-val{color:var(--danger)}
+.plan-kcal-line.is-over .pk-left{color:var(--danger);border-color:var(--danger);background:var(--danger-soft)}
+.plan-kcal-line.is-done .pk-left{color:var(--success-strong);border-color:var(--border-strong);background:var(--success-soft)}
+
+@media(max-width:560px){
+  .plan-kcal-line{font-size:12.5px;gap:0 4px}
+  .plan-kcal-line .pk-val{font-size:14.5px}
+  .plan-kcal-line .pk-goal{font-size:12px}
+  .plan-kcal-line .pk-left{font-size:10px;padding:2px 7px}
+}
+
+/* --- Радужное кольцо прогресса ---
+   Пока прогресса нет — спокойный серый трек. Как только появляется
+   заполнение, дуга окрашивается в радужный спектр (красный → оранжевый →
+   жёлтый → зелёный → бирюзовый → синий → фиолетовый) и плавно «доезжает»
+   до текущего процента. Радуга фиксирована по всей окружности, поэтому
+   цвет в точке дуги зависит от прогресса: 20% — красноватый, 100% — полный
+   спектр. */
+.score-ring{
+  --ring-track:var(--surface-3);
+  --ring-rainbow:conic-gradient(from -90deg,
+    #ef4444 0deg, #f97316 52deg, #facc15 104deg, #22c55e 156deg,
+    #06b6d4 208deg, #3b82f6 260deg, #8b5cf6 312deg, #ef4444 360deg);
+  background:conic-gradient(from -90deg, var(--teal) var(--p,0%), var(--ring-track) var(--p,0%));
+  transition:background .5s ease;
+}
+/* Радуга: спектр виден только на заполненной дуге, остальное — трек */
+.score-ring.is-rainbow{
+  background:
+    var(--ring-rainbow) 0 0 / 100% 100% no-repeat,
+    conic-gradient(from -90deg, transparent var(--p,0%), var(--ring-track) var(--p,0%) 360deg);
+}
+/* Мягкое свечение под радугой — только когда прогресс есть */
+.score-ring.is-rainbow::before{
+  content:'';position:absolute;inset:-3px;border-radius:50%;z-index:0;
+  background:var(--ring-rainbow);
+  filter:blur(9px);opacity:.32;pointer-events:none;
+  /* Свечение повторяет дугу: видно только заполненную часть кольца */
+  -webkit-mask:conic-gradient(from -90deg, #000 var(--p), transparent var(--p));
+  mask:conic-gradient(from -90deg, #000 var(--p), transparent var(--p));
+}
+.score-ring.is-rainbow.is-full::before{opacity:.5}
+@media(prefers-reduced-motion:reduce){.score-ring{transition:none}}
+.plan-card-top #planBars{min-width:0;width:100%}
 
 /* --- Метрики плана: собственный стиль, не копия карточек «Режима питания» ---
-   Принцип: одна плотная строка = подпись слева, значение по центру-справа,
-   процент в узком бейдже, под строкой — тонкая полоса-индикатор.
-   Никаких рамок-карточек и градиентных цифр: блок читается как «приборная
-   панель», а не как набор плиток. */
-/* Лента метрик: 5 равных колонок в один ряд. Каждая колонка — подпись,
-   значение и полоса-индикатор под ними. Никаких карточек и рамок. */
-.plan-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;min-width:0;flex:1 1 auto}
-.plan-metric{min-width:0;display:grid;gap:4px;align-content:start}
+   Принцип: одна колонка = подпись сверху, значение «съедено / цель»,
+   процент и тонкая полоса-индикатор. Никаких рамок-карточек и градиентных
+   цифр: блок читается как «приборная панель», а не как набор плиток. */
+/* Лента метрик: 5 равных колонок в один ряд. */
+.plan-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;min-width:0;width:100%}
+.plan-metric{min-width:0;display:grid;gap:3px;align-content:start}
 .plan-metric-top{display:grid;gap:1px;min-width:0}
-.plan-metric-name{font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plan-metric-val{font-size:12.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.2px;line-height:1.25}
-.plan-metric-val i{font-style:normal;font-weight:600;color:var(--text-faint);margin:0 1px}
-.plan-metric-val em{font-style:normal;font-weight:600;font-size:9.5px;color:var(--text-faint);margin-left:2px}
-.plan-metric-pct{font-size:9.5px;font-weight:800;color:var(--text-muted);font-variant-numeric:tabular-nums;line-height:1.2}
+.plan-metric-name{font-size:9.5px;font-weight:800;color:var(--text-muted);letter-spacing:.2px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Значение: «0/3 010» + единица. Съеденное — основным цветом и крупно,
+   норма — приглушённая, чтобы глаз цеплялся за прогресс, а не за план. */
+.plan-metric-val{font-size:12.5px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.3px;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+/* Разряды разделяем тонким пробелом: «3 010» не переносится, но и не
+   слипается в «3010» — читается как в системных приложениях iOS. */
+.plan-metric-val i{font-style:normal;font-weight:700;color:var(--text-faint);margin:0 1px;word-spacing:-.5px}
+.plan-metric-val em{font-style:normal;font-weight:700;font-size:9px;color:var(--text-faint);margin-left:2px;letter-spacing:0}
+.plan-metric-pct{font-size:9.5px;font-weight:800;color:var(--text-muted);font-variant-numeric:tabular-nums;line-height:1.15}
 .plan-metric.is-done .plan-metric-pct{color:var(--success-strong)}
-.plan-metric-track{height:4px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin-top:1px}
+.plan-metric-track{height:4px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin-top:2px}
 .plan-metric-track > i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .45s ease}
 .plan-metric-track > i.green{background:linear-gradient(90deg,#10b981,#34d399)}
 .plan-metric-track > i.amber{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
 .plan-metric-track > i.red{background:linear-gradient(90deg,#ef4444,#f87171)}
 .plan-metric-track > i.purple{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
 .plan-metric-track > i.pink{background:linear-gradient(90deg,#ec4899,#f472b6)}
-@media(prefers-reduced-motion:reduce){.plan-metric-track > i{transition:none}}
+@keyframes gmPlanIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.plan-metric{animation:gmPlanIn .28s ease both}
+.plan-metric:nth-child(2){animation-delay:.03s}
+.plan-metric:nth-child(3){animation-delay:.06s}
+.plan-metric:nth-child(4){animation-delay:.09s}
+.plan-metric:nth-child(5){animation-delay:.12s}
+@media(prefers-reduced-motion:reduce){
+  .plan-metric-track > i{transition:none}
+  .plan-metric{animation:none}
+}
 .plan-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .plan-chip{flex:1 1 auto;min-width:0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,transform .12s}
 .plan-chip:hover{border-color:var(--accent);color:var(--accent)}
@@ -620,19 +726,22 @@ body.nav-open .nav-overlay{opacity:1}
 .plan-card-top.plan-expanded .plan-split{display:none}
 .plan-ring-rows{display:grid;gap:6px}
 .plan-ring-rows[hidden]{display:none!important}
-@media(max-width:640px){
-  .plan-card-top .plan-ring-wrap{flex-direction:row;justify-content:flex-start}
-  .plan-card-top .plan-ring-wrap .kpi-sub{max-width:100%}
-}
-/* Узкий экран: лента метрик уходит в 2 ряда по 3 и 2 колонки,
+/* Узкий экран: лента метрик уходит в 2 ряда (3 + 2 колонки),
    чтобы цифры не сжимались в нечитаемое. */
 @media(max-width:520px){
-  .plan-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 10px}
+  .plan-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
   .plan-metric:nth-child(4),
   .plan-metric:nth-child(5){grid-column:span 1}
+  .plan-metric-val{font-size:12px}
 }
 @media(max-width:360px){
   .plan-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plan-metric-name{font-size:9px}
+  .plan-metric-val{font-size:11.5px}
+  .plan-kcal-line{font-size:12px;gap:0 4px}
+  .plan-kcal-line .pk-val{font-size:14px}
+  .plan-kcal-line .pk-goal{font-size:11.5px}
+  .plan-kcal-line .pk-left{font-size:10px;padding:2px 6px}
 }
 
 /* Чек-ин: свёрнутая карточка-кнопка */
@@ -726,7 +835,8 @@ html[data-theme="light"] .gm-sheet .gm-scale button.on{background:#0284c7;color:
   #workoutStats .kpi{font-size:32px}
 }
 .plan-ring-wrap{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:132px}
-.plan-ring-wrap .score-ring{width:104px;height:104px;font-size:27px}
+.plan-ring-wrap .score-ring{width:104px;height:104px}
+.plan-ring-wrap .score-ring span{font-size:26px}
 .plan-ring-wrap .kpi-sub{text-align:center;max-width:190px;margin-top:0;line-height:1.45}
 .plan-row{margin-bottom:11px}
 .plan-row:last-child{margin-bottom:0}
@@ -767,7 +877,8 @@ html[data-theme="light"] .gm-sheet .gm-scale button.on{background:#0284c7;color:
 @media(max-width:820px){
   .plan-split{grid-template-columns:1fr !important;gap:16px !important}
   .plan-ring-wrap{width:100%;min-width:0;align-items:center}
-  .plan-ring-wrap .score-ring{width:96px;height:96px;font-size:25px}
+  .plan-ring-wrap .score-ring{width:96px;height:96px}
+  .plan-ring-wrap .score-ring span{font-size:24px}
   .plan-ring-wrap .kpi-sub{max-width:100%;text-align:center}
   .plan-row-top{flex-wrap:nowrap;gap:6px}
   .plan-row-top b{font-size:11.5px}
@@ -781,7 +892,8 @@ html[data-theme="light"] .gm-sheet .gm-scale button.on{background:#0284c7;color:
   .plan-row-top{font-size:11px;gap:3px;margin-bottom:5px}
   .plan-row-top b{font-size:11px;font-weight:700}
   .plan-row .bar{height:7px}
-  .plan-ring-wrap .score-ring{width:84px;height:84px;font-size:22px}
+  .plan-ring-wrap .score-ring{width:84px;height:84px}
+  .plan-ring-wrap .score-ring span{font-size:22px}
   .plan-ring-wrap .kpi-sub{font-size:11px;line-height:1.4}
   .plan-card .btn-row{gap:7px}
   .plan-card .btn-row .btn{flex:1 1 calc(50% - 4px);padding:10px 8px;font-size:12px}
@@ -819,7 +931,8 @@ html[data-theme="light"] .gm-sheet .gm-scale button.on{background:#0284c7;color:
   .macro .m .val{font-size:12px}
   .plan-split{gap:14px}
   .plan-ring-wrap{min-width:0}
-  .plan-ring-wrap .score-ring{width:92px;height:92px;font-size:24px}
+  .plan-ring-wrap .score-ring{width:92px;height:92px}
+  .plan-ring-wrap .score-ring span{font-size:23px}
   .plan-row-top{font-size:11.5px;flex-wrap:nowrap;gap:6px}
   .cal-grid,.cal-week{gap:4px}
   .cal-cell{border-radius:9px;font-size:11px}
@@ -850,7 +963,8 @@ html[data-theme="light"] .gm-sheet .gm-scale button.on{background:#0284c7;color:
   .ach .a-ico{font-size:21px}
   .ach b{font-size:12.5px}
   .ach p{font-size:10.5px}
-  .score-ring{width:74px;height:74px;font-size:21px}
+  .score-ring{width:74px;height:74px}
+  .score-ring span{font-size:20px}
   .modal{padding:10px}
   .modal-box{padding:15px;border-radius:17px;max-height:92vh}
   .exf{grid-template-columns:1fr 1fr 1fr;gap:6px}
@@ -909,13 +1023,13 @@ html[data-theme="light"] .gm-sheet .gm-scale button.on{background:#0284c7;color:
   input,select,textarea{font-size:16px}
 }
 body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
-
 /* --- Safe-area: горизонтальные вырезы (портрет/ландшафт iPhone) --- */
 .topbar{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc(18px + env(safe-area-inset-right))}
 .tabs{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 .modal{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 .toast{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+/* Конец блока базовых стилей: тег закрывается ниже, перед Privacy Policy. */
 
 /* --- Офлайн-индикатор --- */
 #gmOfflineBadge{position:fixed;left:50%;transform:translate(-50%,-140%);top:calc(env(safe-area-inset-top) + 8px);z-index:260;
@@ -929,7 +1043,7 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
 /* --- Нижняя навигация ---
    Раскладку панели (grid 2·FAB·2), отступы, safe-area, цвета табов и FAB
    задаёт ТОЛЬКО design-system.css (#appShell .tab-bar / .tb-btn / .nav-fab).
-   Здесь ничего не дублируем — иначе inline-<style> перебивает дизайн-систему. */
+   Здесь ничего не дублируем — иначе inline-стили перебивают дизайн-систему. */
 @media(min-width:820px){.tab-bar{display:none}}
 /* Мобильная навигация и управление областью просмотра */
 @media(max-width:820px){
@@ -957,6 +1071,14 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
 .gm-privacy-box p,.gm-privacy-box li{font-size:12.5px;line-height:1.7;color:var(--text);margin-bottom:6px}
 .gm-privacy-box ul{padding-left:18px;margin:0}
 .gm-privacy-close{position:absolute;right:16px;top:16px;width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;cursor:pointer;font-family:inherit}
+/* Мобильная адаптация модалки политики: лист снизу + safe-area. */
+@media(max-width:560px){
+  .gm-privacy-modal{align-items:flex-end;padding:0}
+  .gm-privacy-box{width:100%;max-height:92dvh;border-radius:20px 20px 0 0;padding:20px calc(18px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+  .gm-privacy-box h2{font-size:16px}
+  .gm-privacy-box p,.gm-privacy-box li{font-size:12px;line-height:1.65}
+}
+@media(prefers-reduced-motion:reduce){.gm-privacy-box{animation:none}}
 </style>
 
 <!-- Политика конфиденциальности: доступна из приложения (Apple 5.1.1) -->
@@ -1041,7 +1163,8 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
   <section class="view active" id="view-overview">
     <div class="page-heading"><h2>Сегодня</h2><p id="overviewSubtitle">Твоя тренировка, самочувствие и прогресс — в одном месте.</p></div>
 
-    <!-- План дня — на самом верху, компактно: кольцо + полосы + быстрые действия -->
+    <!-- План дня — на самом верху: кольцо прогресса по центру,
+         под ним лента метрик (калории / БЖУ / вода) и быстрые кнопки воды -->
     <div class="card plan-card plan-card-top" id="planCard">
       <div class="plan-head">
         <h3><span class="ico">🎯</span> План дня</h3>
@@ -1049,15 +1172,23 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
       </div>
       <div class="plan-split">
         <div class="plan-ring-wrap">
-          <div class="score-ring" id="planRing" style="--p:0%"><span id="planRingVal">0%</span></div>
+          <!-- Калории — линией над кольцом: «🔥 съедено / цель ккал» + остаток.
+               Внутри кольца только процент, чтобы центр читался мгновенно. -->
+          <div class="plan-kcal-line" id="planKcalLine" aria-live="polite">
+            <span class="pk-ico" aria-hidden="true">🔥</span>
+            <b class="pk-val" id="planKcalVal">0</b>
+            <span class="pk-goal" id="planKcalGoal">/ 0 ккал</span>
+            <span class="pk-left" id="planKcalLeft">осталось 0</span>
+          </div>
+          <div class="score-ring" id="planRing" style="--p:0%" role="img" aria-label="Выполнение плана дня: 0%"><span id="planRingVal">0%</span><small class="ring-cap" aria-hidden="true">план</small></div>
           <p class="kpi-sub" id="planRingHint">—</p>
         </div>
-        <div class="plan-metrics" id="planBars"></div>
+        <div class="plan-metrics" id="planBars" role="list" aria-label="Показатели плана дня"></div>
       </div>
       <div class="plan-quick" role="group" aria-label="Быстрое добавление воды">
-        <button type="button" class="plan-chip" onclick="addWater(200)">💧 +200</button>
-        <button type="button" class="plan-chip" onclick="addWater(250)">💧 +250</button>
-        <button type="button" class="plan-chip" onclick="addWater(500)">💧 +500</button>
+        <button type="button" class="plan-chip" onclick="addWater(200)" aria-label="Добавить 200 миллилитров воды">💧 +200</button>
+        <button type="button" class="plan-chip" onclick="addWater(250)" aria-label="Добавить 250 миллилитров воды">💧 +250</button>
+        <button type="button" class="plan-chip" onclick="addWater(500)" aria-label="Добавить 500 миллилитров воды">💧 +500</button>
         <button type="button" class="plan-chip ghost" onclick="openWaterSheet()">Другое</button>
       </div>
       <div class="plan-details" id="planDetails" hidden>
@@ -2152,39 +2283,92 @@ function renderPlanRing(force) {
   if (!barsBox) return;
 
   var items = planItems();
-  var sig = items.map(function (i) { return Math.round(i.v) + '/' + Math.round(i.g); }).join('|');
+  /* Сигнатура включает и цель, и факт: при смене режима питания (цель
+     выросла или упала) карточка обязана перерисоваться, даже если
+     съеденное не менялось. */
+  var sig = items.map(function (i) {
+    return Math.round(i.v) + '/' + Math.round(i.g);
+  }).join('|');
+  /* Кольцо, строка калорий и линия-индикатор обновляются ВСЕГДА, даже если
+     сигнатура не изменилась: при смене темы или перерисовке они не должны
+     «застревать» на старом значении, а стоимость обновления минимальна. */
+  var pct = planPct(items);
+  var ring = $('#planRing');
+  if (ring) {
+    ring.style.setProperty('--p', pct + '%');
+    ring.setAttribute('aria-label', 'Выполнение плана дня: ' + pct + '%');
+    /* Радуга включается только при реальном прогрессе: пустое кольцо
+       остаётся нейтральным, иначе спектр выглядел бы как «уже выполнено». */
+    ring.classList.toggle('is-rainbow', pct > 0);
+    ring.classList.toggle('is-full', pct >= 100);
+  }
+  var rv = $('#planRingVal');
+  if (rv) rv.textContent = pct + '%';
+
+  /* Строка калорий над кольцом: «🔥 съедено / цель ккал» + остаток.
+     Это одна линия: слева факт и цель, справа плашка «осталось/перебор»,
+     а под текстом — линия заполнения по проценту калорий. */
+  var kcalItem = items[0] || { v: 0, g: 0 };
+  var kcalVal = $('#planKcalVal'), kcalGoal = $('#planKcalGoal'),
+      kcalLeft = $('#planKcalLeft'), kcalLine = $('#planKcalLine');
+  var overK = kcalItem.v > kcalItem.g;
+  var doneK = kcalItem.g > 0 && kcalItem.v >= kcalItem.g;
+  var kPct = kcalItem.g ? Math.max(0, Math.min(100, Math.round(kcalItem.v / kcalItem.g * 100))) : 0;
+
+  if (kcalVal) kcalVal.textContent = fmt(kcalItem.v);
+  if (kcalGoal) kcalGoal.textContent = '/ ' + fmt(kcalItem.g) + ' ккал';
+  if (kcalLeft) {
+    var leftK = Math.abs(Math.round(kcalItem.g - kcalItem.v));
+    kcalLeft.textContent = overK ? 'перебор ' + fmt(leftK) : 'осталось ' + fmt(leftK);
+    /* Плашка не должна рваться по словам на узких экранах */
+    kcalLeft.style.whiteSpace = 'nowrap';
+  }
+  if (kcalLine) {
+    kcalLine.style.setProperty('--k', kPct + '%');
+    kcalLine.classList.toggle('is-over', overK);
+    kcalLine.classList.toggle('is-done', doneK && !overK);
+    /* Радуга — только при реальном прогрессе и без перебора */
+    kcalLine.classList.toggle('is-rainbow', kPct > 0 && !overK);
+    kcalLine.setAttribute('aria-label',
+      'Калории: ' + fmt(kcalItem.v) + ' из ' + fmt(kcalItem.g) + ' ккал, ' +
+      (overK ? 'перебор ' + fmt(Math.abs(Math.round(kcalItem.g - kcalItem.v)))
+             : 'осталось ' + fmt(Math.abs(Math.round(kcalItem.g - kcalItem.v)))));
+  }
+
   if (!force && sig === planSig) return;
   planSig = sig;
 
-  var pct = planPct(items);
-
-  /* Метрики плана: «плитка-строка» — подпись + значение, под ними тонкая
-     полоса. Своя визуальная система, отличная от карточек «Режима питания»:
-     здесь нет рамок-карточек и градиентных цифр, только плотные строки. */
+  /* Метрики плана: колонка «подпись → значение → процент → шкала».
+     Своя визуальная система, отличная от карточек «Режима питания»:
+     здесь нет рамок-карточек и градиентных цифр, только плотные колонки. */
   barsBox.innerHTML = items.map(function (i) {
     var p = i.g ? Math.max(0, Math.min(100, Math.round(i.v / i.g * 100))) : 0;
     var done = p >= 100;
-    return '<div class="plan-metric' + (done ? ' is-done' : '') + '">' +
+    /* Компактная запись значения: «0/3 010» + единица. Пробел-разделитель
+       внутри числа ставит fmt(), поэтому «/» пишем без пробелов — иначе
+       на узкой колонке строка рвалась на две. */
+    return '<div class="plan-metric' + (done ? ' is-done' : '') + '" role="listitem" aria-label="' +
+        i.n + ': ' + fmt(i.v) + ' из ' + fmt(i.g) + ' ' + i.u + ', ' + p + '%">' +
       '<div class="plan-metric-top">' +
         '<span class="plan-metric-name">' + i.n + '</span>' +
         '<b class="plan-metric-val">' + fmt(i.v) + '<i>/' + fmt(i.g) + '</i><em>' + i.u + '</em></b>' +
         '<span class="plan-metric-pct">' + p + '%</span>' +
       '</div>' +
-      '<div class="plan-metric-track"><i class="' + i.cls + '" style="width:' + p + '%"></i></div>' +
+      '<div class="plan-metric-track" aria-hidden="true"><i class="' + i.cls + '" style="width:' + p + '%"></i></div>' +
     '</div>';
   }).join('');
 
-  var ring = $('#planRing');
-  if (ring) ring.style.setProperty('--p', pct + '%');
-  var rv = $('#planRingVal');
-  if (rv) rv.textContent = pct + '%';
-
   var hint = $('#planRingHint');
+  /* Подпись под кольцом зависит от процента — обновляем всегда, чтобы
+     текст не отставал от цифры при быстрых правках дневника. */
   if (hint) {
     var g = macroGoal(), t = sumFood(todayFood());
+    var leftKcal = Math.max(0, g.kcal - t.kcal);
+    var leftProt = Math.max(0, g.p - t.p);
+    var leftWater = Math.max(0, waterGoal() - waterToday());
     if (pct >= 100) hint.textContent = 'План дня закрыт полностью. Отдых и сон 7–9 часов.';
-    else if (pct >= 60) hint.textContent = 'Хороший темп: осталось ' + fmt(Math.max(0, g.kcal - t.kcal)) + ' ккал.';
-    else if (pct > 0) hint.textContent = 'Меньше половины плана. Следующий шаг — белок и вода.';
+    else if (pct >= 60) hint.textContent = 'Хороший темп: осталось ' + fmt(leftKcal) + ' ккал и ' + fmt(leftProt) + ' г белка.';
+    else if (pct > 0) hint.textContent = 'До цели ' + fmt(leftKcal) + ' ккал, ' + fmt(leftProt) + ' г белка и ' + fmt(leftWater) + ' мл воды.';
     else hint.textContent = 'Дневник пуст. Добавьте первый приём пищи.';
   }
 
@@ -2192,8 +2376,10 @@ function renderPlanRing(force) {
   if (rows) {
     rows.innerHTML = items.map(function (i) {
       var p = i.g ? Math.max(0, Math.min(100, Math.round(i.v / i.g * 100))) : 0;
+      var left = Math.max(0, Math.round((i.g - i.v) * 10) / 10);
+      var leftTxt = left > 0 ? ' · осталось ' + fmt(left) : ' · цель закрыта';
       return '<div class="row"><span class="muted small">' + i.n + '</span>' +
-        '<b>' + fmt(i.v) + ' / ' + fmt(i.g) + ' ' + i.u + ' · ' + p + '%</b></div>';
+        '<b>' + fmt(i.v) + ' / ' + fmt(i.g) + ' ' + i.u + ' · ' + p + '%' + leftTxt + '</b></div>';
     }).join('');
   }
 
@@ -2205,18 +2391,17 @@ function renderPlanRing(force) {
       var wd = new Date(); wd.setDate(wd.getDate() - wi);
       var wk = iso(wd);
       week2 += S.workouts.filter(function (w) { return w.date === wk; }).length;
-    }
-    var adviceHtml = coachAdvice(t2, g2, week2, S.profile.plan || 4);
+    }    var adviceHtml = coachAdvice(t2, g2, week2, S.profile.plan || 4);
     /* coachAdvice отдаёт обёртку .advice — вкладывать её внутрь списка нельзя,
        иначе получается вложенный список в блоке и маркеры едут.
        Забираем только элементы li и переносим их в наш список. */
     var tmp = document.createElement('div');
     tmp.innerHTML = adviceHtml;
-    var items = tmp.querySelectorAll('li');
+    var adviceLis = tmp.querySelectorAll('li');
     adviceHost.innerHTML = '';
-    for (var ai = 0; ai < items.length; ai++) {
+    for (var ai = 0; ai < adviceLis.length; ai++) {
       var li = document.createElement('li');
-      li.textContent = items[ai].textContent;
+      li.textContent = adviceLis[ai].textContent;
       adviceHost.appendChild(li);
     }
   }
