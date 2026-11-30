@@ -329,13 +329,25 @@
     var st = document.createElement('style');
     st.id = CSS_ID;
     st.textContent =
-      '.gmc-wrap{margin:16px 0}' +
+      /* --- переключатель категорий --- */
+      '.gmc-tabs{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 0 10px;margin:0 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
+      '.gmc-tabs::-webkit-scrollbar{display:none}' +
+      '.gmc-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s,color .18s,border-color .18s;white-space:nowrap}' +
+      '.gmc-tab:hover{color:var(--text);border-color:var(--accent)}' +
+      '.gmc-tab.active{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}' +
+      '.gmc-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}' +
+      /* --- пустое состояние --- */
+      '.gmc-empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:40px 20px;border:1px dashed var(--border);border-radius:var(--radius);background:var(--surface)}' +
+      '.gmc-empty-ico{font-size:34px;opacity:.7;margin-bottom:4px}' +
+      '.gmc-empty b{font-size:15px;color:var(--text)}' +
+      '.gmc-empty p{font-size:13px;color:var(--text-muted);margin:0;line-height:1.5}' +
+      '.gmc-wrap{margin:0}' +
       '.gmc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}' +
-      '.gmc-head h3{font-size:15px;display:flex;align-items:center;gap:8px;margin:0}' +
-      '.gmc-head .gmc-count{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(139,92,246,.16);color:#c4b5fd;border:1px solid rgba(139,92,246,.3)}' +
+      '.gmc-head h3{font-size:15px;display:flex;align-items:center;gap:8px;margin:0;color:var(--text)}' +
+      '.gmc-head .gmc-count{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface-3);color:var(--accent);border:1px solid var(--border)}' +
       '.gmc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}' +
-      '.gmc-card{background:linear-gradient(160deg,#141b2d,#111827);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:16px;transition:transform .22s ease,box-shadow .22s ease,border-color .22s;box-shadow:0 10px 26px rgba(0,0,0,.22)}' +
-      '.gmc-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.4)}' +
+      '.gmc-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;transition:transform .22s ease,box-shadow .22s ease,border-color .22s;box-shadow:var(--shadow)}' +
+      '.gmc-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:var(--shadow)}' +
       '.gmc-card-top{display:flex;align-items:flex-start;gap:11px;margin-bottom:10px}' +
       '.gmc-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:0 0 auto;background:linear-gradient(135deg,rgba(139,92,246,.4),rgba(45,212,191,.3))}' +
       '.gmc-card.purple .gmc-ico{background:linear-gradient(135deg,rgba(139,92,246,.5),rgba(99,102,241,.35))}' +
@@ -345,48 +357,48 @@
       '.gmc-card.pink .gmc-ico{background:linear-gradient(135deg,rgba(244,114,182,.5),rgba(236,72,153,.35))}' +
       '.gmc-title{flex:1;min-width:0}' +
       '.gmc-title b{display:block;font-size:14px;font-weight:800;line-height:1.3;margin-bottom:3px}' +
-      '.gmc-title p{font-size:11.5px;color:#8b9ab5;line-height:1.5;margin:0}' +
-      '.gmc-tag{display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(139,92,246,.16);color:#c4b5fd;border:1px solid rgba(139,92,246,.3);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;flex:0 0 auto}' +
+      '.gmc-title p{font-size:11.5px;color:var(--text-muted);line-height:1.5;margin:0}' +
+      '.gmc-tag{display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--surface-3);color:var(--accent);border:1px solid var(--border);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;flex:0 0 auto}' +
       '.gmc-items{display:flex;flex-direction:column;gap:8px;margin-top:12px}' +
-      '.gmc-item{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);transition:.15s}' +
-      '.gmc-item:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}' +
+      '.gmc-item{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border);transition:.15s}' +
+      '.gmc-item:hover{background:var(--surface-3);border-color:var(--accent)}' +
       '.gmc-item.gmc-clickable{cursor:pointer}' +
       '.gmc-item.gmc-clickable:hover{background:rgba(139,92,246,.14);border-color:rgba(139,92,246,.45);transform:translateX(2px)}' +
       '.gmc-item.gmc-clickable:active{transform:scale(.99)}' +
-      '.gmc-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,14,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
+      '.gmc-modal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,8,14,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' +
       '.gmc-modal.open{display:flex}' +
-      '.gmc-modal-box{width:min(520px,100%);max-height:90vh;overflow-y:auto;background:linear-gradient(170deg,#141b2d,#0f1728);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:gmcFade .25s ease}' +
+      '.gmc-modal-box{width:min(520px,100%);max-height:90vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:gmcFade .25s ease}' +
       '@keyframes gmcFade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}' +
       '.gmc-modal-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}' +
       '.gmc-modal-ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:0 0 auto;background:linear-gradient(135deg,rgba(139,92,246,.5),rgba(45,212,191,.35))}' +
-      '.gmc-modal-head h3{font-size:16px;margin:0 0 4px;line-height:1.3}' +
-      '.gmc-modal-head p{font-size:12px;color:#8b9ab5;line-height:1.5;margin:0}' +
-      '.gmc-modal-close{margin-left:auto;width:32px;height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#e8eefc;font-size:14px;cursor:pointer;font-family:inherit;flex:0 0 auto}' +
-      '.gmc-modal-info{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.26);border-radius:13px;padding:12px 14px;margin-bottom:14px;font-size:12.5px;line-height:1.6;color:#dbe4f5}' +
-      '.gmc-modal-info b{color:#5eead4}' +
+      '.gmc-modal-head h3{font-size:16px;margin:0 0 4px;line-height:1.3;color:var(--text)}' +
+      '.gmc-modal-head p{font-size:12px;color:var(--text-muted);line-height:1.5;margin:0}' +
+      '.gmc-modal-close{margin-left:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;cursor:pointer;font-family:inherit;flex:0 0 auto}' +
+      '.gmc-modal-info{background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:12px 14px;margin-bottom:14px;font-size:12.5px;line-height:1.6;color:var(--text)}' +
+      '.gmc-modal-info b{color:var(--accent)}' +
       '.gmc-modal-list{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}' +
       '.gmc-modal-actions{display:flex;gap:9px;flex-wrap:wrap}' +
-      '.gmc-modal-actions button{flex:1 1 auto;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:#1a2236;color:#e8eefc;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s}' +
-      '.gmc-modal-actions button:hover{transform:translateY(-1px);background:#202b44}' +
-      '.gmc-modal-actions button.primary{background:linear-gradient(135deg,#8b5cf6,#6366f1);border-color:transparent;box-shadow:0 8px 22px rgba(139,92,246,.32)}' +
+      '.gmc-modal-actions button{flex:1 1 auto;min-height:44px;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s}' +
+      '.gmc-modal-actions button:hover{transform:translateY(-1px);background:var(--surface-3)}' +
+      '.gmc-modal-actions button.primary{background:var(--accent);border-color:transparent;color:var(--accent-contrast);box-shadow:0 8px 22px rgba(2,132,199,.28)}' +
       '.gmc-item .gmc-dot{width:6px;height:6px;border-radius:50%;background:#8b5cf6;flex:0 0 auto;margin-top:6px}' +
       '.gmc-card.teal .gmc-item .gmc-dot{background:#2dd4bf}' +
       '.gmc-card.amber .gmc-item .gmc-dot{background:#fbbf24}' +
       '.gmc-card.green .gmc-item .gmc-dot{background:#34d399}' +
       '.gmc-card.pink .gmc-item .gmc-dot{background:#f472b6}' +
       '.gmc-item-body{flex:1;min-width:0}' +
-      '.gmc-item-body b{display:block;font-size:12.5px;font-weight:700;line-height:1.3;margin-bottom:2px}' +
-      '.gmc-item-body span{display:block;font-size:11px;color:#8b9ab5;line-height:1.45}' +
-      '.gmc-item-tag{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.05);color:#94a3b8;border:1px solid rgba(255,255,255,.08);white-space:nowrap;flex:0 0 auto;text-transform:uppercase;letter-spacing:.3px}' +
+      '.gmc-item-body b{display:block;font-size:12.5px;font-weight:700;line-height:1.3;margin-bottom:2px;color:var(--text)}' +
+      '.gmc-item-body span{display:block;font-size:11px;color:var(--text-muted);line-height:1.45}' +
+      '.gmc-item-tag{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--surface-3);color:var(--text-muted);border:1px solid var(--border);white-space:nowrap;flex:0 0 auto;text-transform:uppercase;letter-spacing:.3px}' +
       /* упражнение в модалке */
-      '.gmc-ex{border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);overflow:hidden;transition:.2s}' +
-      '.gmc-ex.open{border-color:rgba(139,92,246,.45);background:rgba(139,92,246,.07)}' +
-      '.gmc-ex-head{display:flex;align-items:center;gap:9px;padding:11px 12px;cursor:pointer;user-select:none}' +
-      '.gmc-ex-head:hover{background:rgba(255,255,255,.03)}' +
-      '.gmc-ex-arrow{color:#8b5cf6;font-weight:800;font-size:11px;transition:transform .2s;flex:0 0 auto}' +
+      '.gmc-ex{border-radius:13px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden;transition:.2s}' +
+      '.gmc-ex.open{border-color:var(--accent);background:var(--surface-3)}' +
+      '.gmc-ex-head{display:flex;align-items:center;gap:9px;padding:11px 12px;min-height:44px;cursor:pointer;user-select:none}' +
+      '.gmc-ex-head:hover{background:var(--surface-3)}' +
+      '.gmc-ex-arrow{color:var(--accent);font-weight:800;font-size:11px;transition:transform .2s;flex:0 0 auto}' +
       '.gmc-ex.open .gmc-ex-arrow{transform:rotate(90deg)}' +
-      '.gmc-ex-name{flex:1;min-width:0;font-size:12.5px;font-weight:700;line-height:1.3}' +
-      '.gmc-ex-sets{font-size:10.5px;font-weight:800;color:#5eead4;white-space:nowrap;flex:0 0 auto}' +
+      '.gmc-ex-name{flex:1;min-width:0;font-size:12.5px;font-weight:700;line-height:1.3;color:var(--text)}' +
+      '.gmc-ex-sets{font-size:10.5px;font-weight:800;color:var(--accent);white-space:nowrap;flex:0 0 auto}' +
       '.gmc-ex-body{display:none;padding:0 12px 13px}' +
       '.gmc-ex.open .gmc-ex-body{display:block}' +
       '.gmc-ex-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}' +
@@ -394,15 +406,16 @@
       '.gmc-ex-gif{aspect-ratio:4/3;border-radius:11px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(45,212,191,.2));display:grid;place-items:center;position:relative}' +
       '.gmc-ex-gif img{width:100%;height:100%;object-fit:cover;display:block}' +
       '.gmc-ex-gif .gmc-gif-ph{font-size:34px;opacity:.85}' +
-      '.gmc-ex-gif .gmc-gif-lbl{position:absolute;left:6px;bottom:6px;font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(5,8,14,.8);color:#5eead4;text-transform:uppercase;letter-spacing:.4px}' +
+      '.gmc-ex-gif .gmc-gif-lbl{position:absolute;left:6px;bottom:6px;font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(5,8,14,.8);color:var(--accent);text-transform:uppercase;letter-spacing:.4px}' +
       '.gmc-ex-video{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:11px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.1);color:#fca5a5;font-size:11.5px;font-weight:800;text-decoration:none;transition:.2s;padding:10px;text-align:center}' +
       '.gmc-ex-video:hover{background:rgba(248,113,113,.18);transform:translateY(-1px)}' +
       '.gmc-ex-video .gmc-v-ico{font-size:22px}' +
-      '.gmc-ex-tip{font-size:11.5px;line-height:1.6;color:#dbe4f5;margin:0 0 8px}' +
-      '.gmc-ex-tip b{color:#5eead4}' +
+      '.gmc-ex-tip{font-size:11.5px;line-height:1.6;color:var(--text);margin:0 0 8px}' +
+      '.gmc-ex-tip b{color:var(--accent)}' +
       '.gmc-ex-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}' +
-      '.gmc-ex-steps li{font-size:11px;line-height:1.5;color:#c9d5ec;padding-left:14px;position:relative}' +
-      '.gmc-ex-steps li::before{content:"▸";position:absolute;left:0;color:#8b5cf6;font-weight:800}' +
+      '.gmc-ex-steps li{font-size:11px;line-height:1.5;color:var(--text-muted);padding-left:14px;position:relative}' +
+      '.gmc-ex-steps li::before{content:"▸";position:absolute;left:0;color:var(--accent);font-weight:800}' +
+      '@media(prefers-reduced-motion:reduce){.gmc-card,.gmc-item,.gmc-ex,.gmc-tab{transition:none!important}.gmc-card:hover{transform:none}.gmc-modal-box{animation:none}}' +
       '@media(max-width:560px){' +
         '.gmc-grid{grid-template-columns:1fr;gap:12px}' +
         '.gmc-card{padding:14px;border-radius:16px}' +
@@ -459,52 +472,99 @@
     '</div>';
   }
 
-  /* ==================== ВСТРАИВАНИЕ В МОДУЛИ ==================== */
-  var MOUNTS = [
-    { view: 'view-overview', key: 'overview', title: 'Подборки для старта', pos: 'append' },
-    { view: 'view-food', key: 'food', title: 'Подборки продуктов', pos: 'append' },
-    { view: 'view-workout', key: 'workout', title: 'Подборки тренировок', pos: 'append' },
-    { view: 'view-video', key: 'video', title: 'Подборки видео-уроков', pos: 'append' },
-    { view: 'view-progress', key: 'progress', title: 'Подборки по прогрессу', pos: 'append' },
-    { view: 'view-ach', key: 'ach', title: 'Подборки достижений', pos: 'append' }
+  /* ==================== ЕДИНЫЙ РАЗДЕЛ «ПОДБОРКИ» ====================
+     Раньше блоки подборок встраивались в конец шести вкладок (обзор, питание,
+     тренировки, видео, прогресс, достижения) — это дублировало контент и
+     раздувало каждую вкладку. Теперь все подборки живут в отдельном разделе
+     #view-collections, доступном из меню «Ещё», с переключателем категорий. */
+  var CATEGORIES = [
+    { key: 'overview', ico: '🚀', label: 'Старт',      title: 'Подборки для старта' },
+    { key: 'workout',  ico: '🏋️', label: 'Тренировки', title: 'Подборки тренировок' },
+    { key: 'food',     ico: '🥗', label: 'Питание',    title: 'Подборки продуктов' },
+    { key: 'supps',    ico: '💊', label: 'Добавки',    title: 'Подборки добавок' },
+    { key: 'recovery', ico: '🧬', label: 'Восстановление', title: 'Подборки восстановления' },
+    { key: 'video',    ico: '🎬', label: 'Видео',      title: 'Подборки видео-уроков' },
+    { key: 'progress', ico: '📈', label: 'Прогресс',   title: 'Подборки по прогрессу' },
+    { key: 'ach',      ico: '🏆', label: 'Достижения', title: 'Подборки достижений' }
   ];
+
+  var activeCategory = 'overview';
+  var CAT_STORE_KEY = 'gm_collections_cat';
+  try {
+    var savedCat = localStorage.getItem(CAT_STORE_KEY);
+    if (savedCat) activeCategory = savedCat;
+  } catch (e) {}
+
+  function availableCategories() {
+    return CATEGORIES.filter(function (c) {
+      var list = COLLECTIONS[c.key];
+      return !!(list && list.length);
+    });
+  }
+
+  function renderTabs() {
+    var tabs = document.getElementById('gmcTabs');
+    if (!tabs) return;
+    var cats = availableCategories();
+    if (!cats.length) { tabs.innerHTML = ''; return; }
+    if (!cats.some(function (c) { return c.key === activeCategory; })) {
+      activeCategory = cats[0].key;
+    }
+    tabs.innerHTML = cats.map(function (c) {
+      var on = c.key === activeCategory;
+      return '<button type="button" role="tab" class="gmc-tab' + (on ? ' active' : '') + '"' +
+        ' data-gmc-cat="' + esc(c.key) + '"' +
+        ' aria-selected="' + (on ? 'true' : 'false') + '">' +
+        '<span aria-hidden="true">' + c.ico + '</span>' + esc(c.label) +
+      '</button>';
+    }).join('');
+  }
+
+  function renderPane() {
+    var pane = document.getElementById('gmcPane');
+    if (!pane) return;
+    var cat = null;
+    for (var i = 0; i < CATEGORIES.length; i++) {
+      if (CATEGORIES[i].key === activeCategory) { cat = CATEGORIES[i]; break; }
+    }
+    var html = cat ? renderBlock(cat.key, cat.title) : '';
+    if (!html) {
+      pane.innerHTML = '<div class="gmc-empty">' +
+        '<div class="gmc-empty-ico" aria-hidden="true">📚</div>' +
+        '<b>Подборок пока нет</b>' +
+        '<p>Как только появятся материалы, они появятся здесь.</p>' +
+      '</div>';
+      return;
+    }
+    pane.innerHTML = html;
+  }
+
+  function renderSection() {
+    renderTabs();
+    renderPane();
+  }
 
   function mountAll() {
     injectCSS();
-    MOUNTS.forEach(function (m) {
-      var view = document.getElementById(m.view);
-      if (!view) return;
-      if (view.querySelector('[data-gmc="' + m.key + '"]')) return;
-      var html = renderBlock(m.key, m.title);
-      if (!html) return;
-      var wrap = document.createElement('div');
-      wrap.setAttribute('data-gmc', m.key);
-      wrap.innerHTML = html;
-      if (m.pos === 'after-banner') {
-        var banner = view.querySelector('.banner');
-        if (banner && banner.nextSibling) view.insertBefore(wrap, banner.nextSibling);
-        else view.insertBefore(wrap, view.firstChild);
-      } else {
-        view.appendChild(wrap);
-      }
-    });
-
-    /* доп. подборки в модуле питания — добавки и восстановление */
-    var foodView = document.getElementById('view-food');
-    if (foodView && !foodView.querySelector('[data-gmc="supps"]')) {
-      var sWrap = document.createElement('div');
-      sWrap.setAttribute('data-gmc', 'supps');
-      sWrap.innerHTML = renderBlock('supps', 'Подборки добавок');
-      foodView.appendChild(sWrap);
-    }
-    var workoutView = document.getElementById('view-workout');
-    if (workoutView && !workoutView.querySelector('[data-gmc="recovery"]')) {
-      var rWrap = document.createElement('div');
-      rWrap.setAttribute('data-gmc', 'recovery');
-      rWrap.innerHTML = renderBlock('recovery', 'Подборки восстановления');
-      workoutView.appendChild(rWrap);
-    }
+    var view = document.getElementById('view-collections');
+    if (!view) return;
+    renderSection();
   }
+
+  /* Переключение категории — делегирование, чтобы не плодить обработчики */
+  document.addEventListener('click', function (e) {
+    var tab = e.target.closest ? e.target.closest('[data-gmc-cat]') : null;
+    if (!tab) return;
+    var key = tab.getAttribute('data-gmc-cat');
+    if (!key || key === activeCategory) return;
+    activeCategory = key;
+    try { localStorage.setItem(CAT_STORE_KEY, key); } catch (err) {}
+    renderSection();
+    var pane = document.getElementById('gmcPane');
+    if (pane && pane.scrollIntoView) {
+      try { pane.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {}
+    }
+  });
 
   /* ==================== КЛИК ПО ТРЕНИРОВКЕ ==================== */
   var WORKOUT_PLANS = {
@@ -900,7 +960,7 @@
         '<div class="gmc-modal-info">' +
           '⏱ <b>' + plan.time + '</b> · ' + plan.ex.length + ' упражнений · ' + plan.sets + ' подхода × ' + plan.reps + ' повторов' +
         '</div>' +
-        '<h4 style="font-size:12px;color:#5eead4;margin:0 0 8px;letter-spacing:.3px">📋 План тренировки</h4>' +
+        '<h4 style="font-size:12px;color:var(--accent);margin:0 0 8px;letter-spacing:.3px">📋 План тренировки</h4>' +
         '<ul class="gmc-modal-list">' + exList + '</ul>' +
         '<div class="gmc-modal-actions">' +
           '<button class="primary" data-gmc-start="1">▶ Начать тренировку</button>' +
@@ -962,7 +1022,12 @@
   window.GymMindCollections = {
     data: COLLECTIONS,
     render: function (key, title) { injectCSS(); return renderBlock(key, title); },
-    mount: mountAll
+    mount: mountAll,
+    open: function (key) {
+      if (key) activeCategory = key;
+      if (typeof window.switchView === 'function') window.switchView('collections');
+      renderSection();
+    }
   };
 
   if (document.readyState === 'loading') {
