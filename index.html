@@ -972,28 +972,35 @@ html:not([data-theme="light"]) .plan-water-line{--water-grad:linear-gradient(90d
 @media (max-width:430px){
   .plan-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .plan-chip{padding:0 8px;font-size:12.5px}
-  .plan-chip.ghost{grid-column:1 / -1}
-}
-/* iPhone SE 375×667: карточка «План дня» короткая, чип «Другое» стоит
-   вплотную к нижней навигации и попадает под «выступ» FAB (56px при
-   margin-top:-22px). Пустая ячейка внутри сетки гарантирует запас. */
-.plan-quick-gap{display:none}
-/* Только на низких экранах (iPhone SE 375×667 и подобные): запас между
-   чипами воды и кнопкой «Записать еду», чтобы «Другое» не уходило под FAB. */
-@media (max-width:430px) and (max-height:700px){
-  .plan-quick-gap{
-    display:block;
-    grid-column:1 / -1;
-    height:calc(var(--nav-h,56px) + env(safe-area-inset-bottom,0px) + 26px);
-    pointer-events:none;
-  }
-  /* «Другое» занимает 2 из 3 колонок — правая остаётся под FAB,
-     поэтому даже при прокрутке чип не пересекается с кнопкой. */
+  /* «Другое» — только в левых колонках: центральная остаётся под FAB. */
   .plan-chip.ghost{grid-column:1 / span 2}
-  /* Запас снизу: на iPhone SE «План дня» — не последний блок, поэтому
-     padding-bottom у main.wrap не спасает. Отодвигаем чипы от панели. */
-  .plan-quick{padding-bottom:calc(var(--nav-h,56px) + env(safe-area-inset-bottom,0px) + 30px)}
-}/* Кнопка «Записать еду» — под быстрыми кнопками воды.
+}
+/* iPhone SE 375×667 и другие низкие экраны.
+   FAB нижней навигации (56px, margin-top:-22px) выступает НАД панелью
+   и перекрывает контент в центральной колонке. На низком экране карточка
+   «План дня» стоит вплотную к панели, поэтому чип «Другое» попадал под
+   кнопку. Отступы снизу не помогали — прокрутка подводила чип под FAB.
+   Решение: на низких экранах «Другое» занимает только левую колонку,
+   а две правые (включая центральную под FAB) остаются свободными. */
+@media (max-width:430px) and (max-height:700px){
+  .plan-chip.ghost{grid-column:1 / span 1}
+  /* Запас снизу под панель навигации: на низком экране карточка «План дня»
+     стоит вплотную к панели, и последний ряд чипов оказывается под ней.
+     Панель fixed, поэтому отступ нужен именно у контейнера чипов.
+     Высота панели ≈ 56px + safe-area + padding, плюс 20px воздуха.
+     !important — потому что базовое правило .plan-quick{padding-bottom:4px}
+     объявлено выше и при равной специфичности перебивало это. */
+  .plan-quick{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px) + 20px)!important}
+}
+/* Чипы воды и FAB нижней навигации.
+   Раньше здесь стояли распорки и padding-bottom, которые «отодвигали»
+   чип «Другое» от панели. Это не работало: FAB (56px, margin-top:-22px)
+   выступает НАД панелью и перекрывает контент в её центральной колонке
+   независимо от отступов снизу — прокрутка просто подводит чип под кнопку.
+   Правильное решение: «Другое» не занимает центральную колонку.
+   На узких экранах сетка 3 колонки, «Другое» растянуто на 1-2 колонки
+   слева, а правая (центральная) колонка остаётся пустой под FAB. */
+.plan-quick-gap{display:none}/* Кнопка «Записать еду» — под быстрыми кнопками воды.
    Полностью на токенах темы: в светлой теме — белая карточка,
    в тёмной/OLED — поверхность --surface-2. Никаких хардкод-цветов,
    поэтому кнопка не «вырывается» ни в одной из тем. */
@@ -1646,16 +1653,14 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
            в <style> могло быть перебито более поздним flex-объявлением.
            margin-bottom 56px — запас под «выступ» FAB (nav-fab, -22px),
            иначе второй ряд всё равно попадал под кнопку. -->
-      <div class="plan-quick" role="group" aria-label="Быстрое добавление воды"
-           style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:relative;z-index:2">
+      <div class="plan-quick" role="group" aria-label="Быстрое добавление воды">
         <button type="button" class="plan-chip" onclick="addWater(200)" aria-label="Добавить 200 миллилитров воды">💧 +200</button>
         <button type="button" class="plan-chip" onclick="addWater(250)" aria-label="Добавить 250 миллилитров воды">💧 +250</button>
         <button type="button" class="plan-chip" onclick="addWater(500)" aria-label="Добавить 500 миллилитров воды">💧 +500</button>
+        <!-- «Другое» занимает 2 из 3 колонок: правая (центральная) колонка
+             остаётся пустой под плавающую кнопку FAB, которая выступает
+             над панелью навигации и иначе перекрывает чип. -->
         <button type="button" class="plan-chip ghost" onclick="openWaterSheet()">Другое</button>
-        <!-- Распорка ВНУТРИ сетки: на iPhone SE карточка короткая и чип
-             «Другое» уходит под панель навигации. Ячейка на всю ширину
-             даёт запас снизу независимо от высоты контента выше. -->
-        <div class="plan-quick-gap" aria-hidden="true"></div>
       </div>
 
       <!-- Главное действие карточки: записать еду. Ведёт к встроенному блоку
