@@ -3415,3 +3415,236 @@ html[data-theme="light"] #appShell :is(
   overflow-wrap: anywhere;
   word-break: break-all;
 }
+
+/* ============================================================
+   32. КАЛЕНДАРЬ, КАРТА МЫШЦ И КАРТОЧКИ ПИТАНИЯ
+   ============================================================ */
+
+/* 32.1. Календарь: ячейки не распирают сетку и не сжимаются в точку */
+#appShell .cal-week,
+#appShell .cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+#appShell .cal-week > span,
+#appShell .cal-grid > * {
+  min-width: 0;
+  overflow: hidden;
+}
+
+#appShell .cal-cell {
+  aspect-ratio: 1 / 1;
+  min-height: 34px;
+  min-width: 0;
+  padding: 2px;
+  font-size: 12px;
+  line-height: 1.1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+#appShell .cal-cell > * {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#appShell .cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+#appShell .cal-head h3 {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* 32.2. Карта мышц: SVG всегда вписан в контейнер, тултип не обрезается */
+#appShell .rec-body {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+
+#appShell .muscle-map {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+#appShell .muscle-map .body-base {
+  fill: #1e293b;
+  stroke: #475569;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+#appShell .muscle-map .body-part {
+  fill: #334155;
+  stroke: #0f172a;
+  stroke-width: 1;
+  transition: fill .2s ease, opacity .2s ease;
+  cursor: pointer;
+}
+
+#appShell .muscle-map .body-part:hover {
+  fill: #38bdf8;
+  stroke: #e0f2fe;
+  stroke-width: 1.4;
+}
+
+#appShell .muscle-map .body-part.st-trained {
+  fill: #ef4444;
+  stroke: #fca5a5;
+}
+
+#appShell .muscle-map .body-part.st-recovering {
+  fill: #f59e0b;
+  stroke: #fcd34d;
+}
+
+#appShell .muscle-map .body-part.st-ready {
+  fill: #10b981;
+  stroke: #6ee7b7;
+}
+
+#appShell .muscle-map .body-part.st-new {
+  fill: #334155;
+  stroke: #0f172a;
+}
+
+#appShell .muscle-map .body-part.planned {
+  fill: #6366f1;
+  stroke: #a5b4fc;
+  stroke-width: 1.4;
+}
+
+#appShell .muscle-map .body-part.planned:hover {
+  fill: #818cf8;
+}
+
+#appShell .muscle-map .label {
+  fill: #64748b;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 11px;
+  text-anchor: middle;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Светлая тема: карта мышц на светлом фоне */
+html[data-theme="light"] #appShell .muscle-map .body-base {
+  fill: #cfe6f7;
+  stroke: #8fc4e6;
+}
+
+html[data-theme="light"] #appShell .muscle-map .body-part {
+  fill: #b6d8ee;
+  stroke: #8fc4e6;
+}
+
+html[data-theme="light"] #appShell .muscle-map .body-part.st-new {
+  fill: #b6d8ee;
+  stroke: #8fc4e6;
+}
+
+html[data-theme="light"] #appShell .muscle-map .label {
+  fill: #5b7391;
+}
+
+/* 32.3. Карточки макросов в разделе «Питание» */
+#appShell .food-macro-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+#appShell .food-macro-card .kpi-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+#appShell .food-macro-card .kpi {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+#appShell .food-macro-card .unit {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+#appShell .food-macro-card .kpi-sub {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+#appShell .food-macro-card .btn-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 32.4. Мобильные уточнения */
+@media (max-width: 640px) {
+  #appShell .cal-grid,
+  #appShell .cal-week {
+    gap: 4px;
+  }
+
+  #appShell .cal-cell {
+    border-radius: 9px;
+    font-size: 11px;
+    min-height: 30px;
+  }
+
+  #appShell .muscle-map {
+    max-width: 100%;
+  }
+
+  #appShell .rec-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 380px) {
+  #appShell .cal-grid,
+  #appShell .cal-week {
+    gap: 3px;
+  }
+
+  #appShell .cal-cell {
+    border-radius: 7px;
+    font-size: 10px;
+    min-height: 26px;
+  }
+
+  #appShell .cal-week > span {
+    font-size: 9.5px;
+  }
+}
