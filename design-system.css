@@ -90,7 +90,9 @@ html[data-theme="light"] {
   --line-height: 1.45;
 
   /* Навигация */
-  --nav-h: 64px;
+  /* 48px строка таба + 4px сверху + 4px снизу = 56px (без safe-area).
+     Значение перезаписывается из bottom-nav.js по фактической высоте. */
+  --nav-h: 56px;
   /* Вертикальные отступы нижней панели — единый источник истины.
      --nav-pad-b учитывает home indicator (safe-area-inset-bottom). */
   --nav-pad-t: 4px;
@@ -385,10 +387,14 @@ body {
   right: 0;
   bottom: 0;
   display: grid;
-  /* Центральная колонка ровно под FAB (56px) + воздух по 4px с каждой стороны.
+  /* 5 колонок: 2 таба · FAB · 2 таба. Центральная колонка ровно под FAB (56px).
      minmax(0,1fr) у табов — чтобы «Тренировка»/«Питание» не выдавливали «Ещё». */
   grid-template-columns: repeat(2, minmax(0, 1fr)) 64px repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  /* Явная строка: без неё grid-auto-rows:1fr в панели без заданной высоты
+     растягивал строку на всю доступную высоту и панель «улетала» вверх
+     на всю высоту экрана (баг со скроллом и пустотой над панелью). */
+  grid-template-rows: auto;
+  grid-auto-rows: auto;
   align-items: center;
   justify-items: stretch;
   gap: 0;
@@ -403,6 +409,11 @@ body {
   /* Страховка от переполнения: ни один таб не вылезает за панель */
   overflow: visible;
   box-sizing: border-box;
+  /* Панель не должна растягиваться по высоте контента/экрана */
+  height: auto;
+  max-height: 120px;
+  min-height: 0;
+  align-content: center;
 }
 
 /* Слот под FAB существует ТОЛЬКО как распорка для flex-fallback.
@@ -438,7 +449,10 @@ body {
   /* Тач-цель ≥44px по HIG, но не выше строки панели (иначе «Ещё» переносится) */
   min-width: 44px;
   min-height: 44px;
-  max-height: 100%;
+  /* Фиксированная высота строки: без неё кнопка растягивалась на всю
+     высоту панели, если та по какой-то причине стала высокой. */
+  height: 48px;
+  max-height: 48px;
   padding: var(--space-1) var(--space-2);
   border: 0;
   background: transparent;
@@ -1024,6 +1038,8 @@ body.sheet-locked {
   }
   #appShell .tb-btn {
     min-height: 40px;
+    height: 40px;
+    max-height: 40px;
     flex-direction: row;
     gap: 6px;
   }
