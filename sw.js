@@ -3,6 +3,9 @@ const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './style.css',
+  './mobile-ui.css',
+  './recovery-map.css',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png'
