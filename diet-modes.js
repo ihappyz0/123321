@@ -439,6 +439,21 @@
         '<button class="btn primary full" data-gmd="saveProfile">Сохранить и пересчитать</button>' +
       '</div>' +
     '</div>' +
+    '<div class="card gmd-card gmd-rec-card">' +
+      '<div class="gmd-rec-head">' +
+        '<h3><span class="ico">🍽</span> Рецепты под режим</h3>' +
+        '<span class="gmd-rec-count" id="gmdRecCount"></span>' +
+      '</div>' +
+      '<div class="gmd-mealchips" id="gmdMealSeg">' +
+        '<button class="on" data-gmd="meal" data-meal="all">Все</button>' +
+        '<button data-gmd="meal" data-meal="b">Завтрак</button>' +
+        '<button data-gmd="meal" data-meal="l">Обед</button>' +
+        '<button data-gmd="meal" data-meal="d">Ужин</button>' +
+        '<button data-gmd="meal" data-meal="s">Перекус</button>' +
+      '</div>' +
+      '<div class="gmd-rlist" id="gmdGrid"></div>' +
+      '<button class="gmd-more" id="gmdMore" data-gmd="recAll">Все рецепты и поиск ›</button>' +
+    '</div>' +
     '<div class="card gmd-card gmd-quick" id="gmdQuickCard">' +
       '<h3><span class="ico">➕</span> Что ты съел? Добавь за 5 секунд</h3>' +
       '<div class="gmd-sub">Четыре способа: найти блюдо, снять фото, отсканировать штрихкод или вписать вручную. Везде можно указать вес порции — калории и БЖУ пересчитаются.</div>' +
@@ -454,21 +469,6 @@
       '<h3><span class="ico">📋</span> Съедено сегодня</h3>' +
       '<div id="gmdLogList"></div>' +
       '<div class="gmd-hint" id="gmdLeftHint"></div>' +
-    '</div>' +
-    '<div class="card gmd-card gmd-rec-card">' +
-      '<div class="gmd-rec-head">' +
-        '<h3><span class="ico">🍽</span> Рецепты под режим</h3>' +
-        '<span class="gmd-rec-count" id="gmdRecCount"></span>' +
-      '</div>' +
-      '<div class="gmd-mealchips" id="gmdMealSeg">' +
-        '<button class="on" data-gmd="meal" data-meal="all">Все</button>' +
-        '<button data-gmd="meal" data-meal="b">Завтрак</button>' +
-        '<button data-gmd="meal" data-meal="l">Обед</button>' +
-        '<button data-gmd="meal" data-meal="d">Ужин</button>' +
-        '<button data-gmd="meal" data-meal="s">Перекус</button>' +
-      '</div>' +
-      '<div class="gmd-rlist" id="gmdGrid"></div>' +
-      '<button class="gmd-more" id="gmdMore" data-gmd="recAll">Все рецепты и поиск ›</button>' +
     '</div>';
 
   var CSS =
@@ -656,7 +656,11 @@
        Стало: плотный список строк. Слева эмодзи-плитка 34px, в центре
        название и одна строка метаданных, справа калории. Высота строки
        ~52px, на экран влезает 8–10 рецептов, прокрутка не нужна. --- */
-    '.gmd-rec-card{padding-bottom:14px}' +
+    '.gmd-rec-card{padding-bottom:14px;margin-top:0}' +
+    /* «Рецепты под режим» стоят ВЫШЕ «Что ты съел?». Чтобы блок не выглядел
+       «оторванным» от остальных карточек, верхний отступ у него такой же,
+       как у соседей по .gmd-host (gap:16px), а нижний — обычный. */
+    '.gmd-rec-card + .gmd-quick{margin-top:0}' +
     '.gmd-rec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}' +
     '.gmd-rec-head h3{margin:0}' +
     '.gmd-rec-count{font-size:11px;font-weight:700;color:#6b7a94;white-space:nowrap;font-variant-numeric:tabular-nums}' +
@@ -995,7 +999,11 @@
       more.textContent = 'Все рецепты и поиск ›';
     }
     var cnt = document.getElementById('gmdRecCount');
-    if (cnt) cnt.textContent = list.length + ' шт.';
+    if (cnt) {
+      /* Показываем «3 из 412» — так видно и размер превью, и размер выборки. */
+      var shownN = Math.min(PREVIEW_COUNT, list.length);
+      cnt.textContent = list.length ? (shownN + ' из ' + list.length) : '';
+    }
   }
 
   /* ==================== ОКНО КАТАЛОГА РЕЦЕПТОВ ==================== */
@@ -2865,10 +2873,14 @@
     host.innerHTML = HTML;
     var root = findRoot();
     if (root) {
-      /* Карточка «Добавки на сегодня» (#suppCard) должна стоять ПЕРВОЙ в
-         разделе «Питание» — выше карточки «Режим питания и калории на день».
-         Поэтому карточки модуля вставляем сразу ПОСЛЕ неё, а не перед ней.
-         Если карточки добавок нет — вставляем первым элементом контейнера. */
+      /* Порядок карточек в разделе «Питание»:
+           1. «Добавки на сегодня» (#suppCard) — статичная карточка из index.html;
+           2. «Режим питания и калории на день»;
+           3. «Рецепты под режим»  ← стоит ВЫШЕ «Что ты съел?»;
+           4. «Что ты съел? Добавь за 5 секунд»;
+           5. «Съедено сегодня».
+         Модуль вставляет весь свой хост сразу ПОСЛЕ карточки добавок, а
+         порядок карточек внутри хоста задан в HTML (см. выше). */
       var supp = document.getElementById('suppCard');
       if (supp && supp.parentNode === root) {
         root.insertBefore(host, supp.nextSibling);
