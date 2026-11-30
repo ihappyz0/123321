@@ -537,12 +537,18 @@
     /* Длительность отдыха настраивается в разделе «Профиль и настройки»,
        а сам отсчёт живёт в единой плавающей пилюле (rest-timer.js).
        Здесь оставляем только быстрый запуск — без дублирования настроек. */
-    var restSec = Number(GM.state().settings && GM.state().settings.defaultRest) || 90;
+    var restSec = (GM.rest && typeof GM.rest.defaultRest === 'function')
+      ? GM.rest.defaultRest()
+      : (Number(GM.state().settings && GM.state().settings.defaultRest) || 90);
     html += '<div class="card"><h3><span class="ico">😮‍💨</span> Отдых между подходами</h3>' +
       '<div class="kpi-sub" style="margin:4px 0 10px">Сейчас по умолчанию <b>' + restSec + ' с</b>. ' +
       'Таймер запускается автоматически при отметке подхода и показывается плавающей пилюлей над нижней панелью. ' +
       'Изменить длительность можно в разделе «Профиль и настройки».</div>' +
-      '<button class="btn" type="button" onclick="GM.ui.startRestNow()">▶ Запустить отдых сейчас</button>' +
+      '<div class="btn-row">' +
+        '<button class="btn" type="button" onclick="GM.ui.startRestNow()">▶ Запустить отдых сейчас</button>' +
+        '<button class="btn ghost" type="button" onclick="GM.ui.setDefaultRest(-15)" aria-label="Уменьшить отдых на 15 секунд">−15 с</button>' +
+        '<button class="btn ghost" type="button" onclick="GM.ui.setDefaultRest(15)" aria-label="Увеличить отдых на 15 секунд">+15 с</button>' +
+      '</div>' +
       '</div>';
 
     box.innerHTML = html;
@@ -1275,9 +1281,13 @@
     setDefaultRest: function (delta) {
       var S = GM.state();
       S.settings = S.settings || {};
-      S.settings.defaultRest = Math.max(15, Math.min(600, (Number(S.settings.defaultRest) || 90) + delta));
+      var base = (GM.rest && typeof GM.rest.defaultRest === 'function')
+        ? GM.rest.defaultRest()
+        : (Number(S.settings.defaultRest) || 90);
+      S.settings.defaultRest = Math.max(15, Math.min(600, base + (Number(delta) || 0)));
       GM.save();
       renderTimersPane();
+      if (typeof GM.toast === 'function') GM.toast('Отдых по умолчанию: ' + S.settings.defaultRest + ' с');
     },
     setDefaultRestTo: function (v) {
       var S = GM.state();
@@ -1289,7 +1299,9 @@
     /* Ручной запуск глобального таймера отдыха (единая пилюля rest-timer.js) */
     startRestNow: function () {
       var S = GM.state();
-      var sec = Number(S.settings && S.settings.defaultRest) || 90;
+      var sec = (GM.rest && typeof GM.rest.defaultRest === 'function')
+        ? GM.rest.defaultRest()
+        : (Number(S.settings && S.settings.defaultRest) || 90);
       if (GM.rest && typeof GM.rest.start === 'function') GM.rest.start(sec, 'Отдых');
       else T().startRest(sec, 'Отдых');
       GM.toast('Отдых ' + sec + ' с запущен');
