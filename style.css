@@ -3504,13 +3504,28 @@ html[data-theme="light"] #appShell .muscle-map .label {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   }
 
+  /* Лента калорий: 4 счётчика в ряд. На 390px ячейка ~78px —
+     цифра «3000» и подпись «Осталось» помещаются целиком. */
   #appShell .gmd-strip {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  /* Лента БЖУ: три макроса в ряд, всегда. */
+  #appShell .gmd-strip-macro {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
   #appShell :is(.plan-split, .food-progress, .rec-body) {
     grid-template-columns: minmax(0, 1fr) !important;
     flex-direction: column;
+  }
+}
+
+@media (max-width: 400px) {
+  /* Совсем узкие экраны (iPhone SE, mini): 2 колонки вместо 4,
+     иначе подписи ломаются посередине слова. */
+  #appShell .gmd-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
 
