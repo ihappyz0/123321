@@ -128,12 +128,26 @@
       }
     }
 
-    /* 3) ротация по умолчанию — PPL */
+    /* 3) ротация по умолчанию — PPL.
+       weekdayOfProgram() может вернуть null (день отдыха в программе
+       с фиксированными днями), поэтому подстраховываемся первым днём. */
     var fallback = P().getProgram('ppl');
-    var fday = P().weekdayOfProgram(fallback, new Date());
+    var fday = (fallback && P().weekdayOfProgram(fallback, new Date())) ||
+      (fallback && fallback.days && fallback.days[0]) || null;
+    if (!fallback || !fday) {
+      return {
+        source: 'rest',
+        programId: null,
+        title: 'День отдыха',
+        day: null,
+        exercises: [],
+        minutes: 0,
+        focus: []
+      };
+    }
     return {
       source: 'rotation',
-      programId: 'ppl',
+      programId: fallback.id || 'ppl',
       title: fallback.name + ' · ' + fday.name,
       day: fday,
       exercises: fday.exercises || [],
@@ -193,6 +207,22 @@
     }
 
     var done = weekCount >= target;
+    var isRest = tw.source === 'rest' || !tw.exercises || !tw.exercises.length;
+    if (isRest) {
+      box.innerHTML =
+        '<div class="gtc-body">' +
+        '<span class="gtc-kicker">☾ День отдыха</span>' +
+        '<h3>' + esc(tw.title || 'Восстановление') + '</h3>' +
+        '<div class="gtc-meta">' +
+        '<span>📅 ' + weekCount + '/' + target + ' за неделю</span>' +
+        '<span>💤 Сон и лёгкая активность</span>' +
+        '</div>' +
+        '</div>' +
+        '<div class="gtc-actions">' +
+        '<button class="btn ghost" onclick="GM.ui.openWorkoutTab(\'programs\')">📋 Программы</button>' +
+        '</div>';
+      return;
+    }
     box.innerHTML =
       '<div class="gtc-body">' +
       '<span class="gtc-kicker">' + (done ? '✓ Неделя закрыта' : 'Сегодня по плану') + '</span>' +
@@ -266,12 +296,6 @@
      2. АКТИВНАЯ ТРЕНИРОВКА
      ====================================================================== */
 
-  function ensureActive() {
-    var S = GM.state();
-    if (!S.activeWorkout) S.activeWorkout = null;
-    return S.activeWorkout;
-  }
-
   /* Возвращает активную тренировку, создавая её из сегодняшнего плана,
      если пользователь нажал «Начать» без явного выбора программы. */
   function ensureActiveOrStart() {
@@ -285,6 +309,10 @@
 
   function startWorkoutFrom(def) {
     var S = GM.state();
+    if (!def || typeof def !== 'object') {
+      GM.toast('Нет тренировки на сегодня — выберите программу');
+      return null;
+    }
     var now = new Date();
     var exercises = (def.exercises || []).map(function (ex) {
       var exId = ex.id || ex.exId || '';
@@ -318,6 +346,7 @@
     renderActive();
     renderTodayCard();
     GM.toast('Тренировка начата — поехали!');
+    return S.activeWorkout;
   }
 
   /** Автозаполнение весов/повторов из прошлого раза */
@@ -852,8 +881,11 @@
     todayWorkout: todayWorkout,
     weekWorkouts: weekWorkouts,
     startToday: function () {
-      var tw = todayWorkout();
-      startWorkoutFrom(tw);
+      var aw = ensureActiveOrStart();
+      if (!aw) {
+        GM.toast('Нет тренировки на сегодня — выберите программу');
+        return;
+      }
       GM.ui.openWorkoutTab('active');
     },
     _checkinDraft: null,
