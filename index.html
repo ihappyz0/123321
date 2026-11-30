@@ -1395,6 +1395,44 @@ function loadWorkoutDraft() {
   } catch (e) { return null; }
 }
 
+/* ---------- Черновик запланированной тренировки ----------
+   Парная пара к loadPlanDraft(): сохраняет недозаполненный план,
+   чтобы пользователь не терял введённые упражнения при переключении вкладок. */
+function savePlanDraft() {
+  try {
+    var rows = document.getElementById('planExRows');
+    if (!rows) return;
+    var dateEl = document.getElementById('planDate');
+    var draft = {
+      rows: $$('#planExRows .exf').map(function (row) {
+        return {
+          name: row.querySelector('.e-name').value,
+          sets: row.querySelector('.e-sets').value,
+          reps: row.querySelector('.e-reps').value,
+          weight: row.querySelector('.e-w').value
+        };
+      }),
+      groups: typeof planPickedGroups === 'undefined' ? [] : Object.keys(planPickedGroups).filter(function (key) { return planPickedGroups[key]; }),
+      date: (dateEl && dateEl.value) || ''
+    };
+    var hasData = draft.rows.some(function (row) {
+      return row.name.trim() || row.sets || row.reps || row.weight;
+    }) || draft.groups.length;
+    if (hasData) sessionStorage.setItem('gymmind_plan_draft', JSON.stringify(draft));
+    else sessionStorage.removeItem('gymmind_plan_draft');
+  } catch (e) {}
+}
+
+function loadPlanDraft() {
+  try {
+    var raw = sessionStorage.getItem('gymmind_plan_draft');
+    if (!raw) return null;
+    var draft = JSON.parse(raw);
+    if (!draft || !Array.isArray(draft.rows) || !Array.isArray(draft.groups)) return null;
+    return draft;
+  } catch (e) { return null; }
+}
+
 /* ---------- расчёты ---------- */
 /* Единый источник истины для режима питания — localStorage['gm_diet_mode'].
    Его пишет diet-modes.js (кнопки режима) и diet-mode-sync.js (смена цели в профиле).
@@ -1815,6 +1853,7 @@ window.togglePlanGroup = function (k) {
   planPickedGroups[k] = !planPickedGroups[k];
   var el = $('.gchip[data-pm="' + k + '"]');
   if (el) el.classList.toggle('on', !!planPickedGroups[k]);
+  savePlanDraft();
 };
 
 window.addPlanExRow = function (prefill) {
@@ -1828,7 +1867,8 @@ window.addPlanExRow = function (prefill) {
     '<input class="e-reps" type="number" inputmode="numeric" placeholder="8" />' +
     '<input class="e-w" type="number" inputmode="decimal" placeholder="кг" />' +
     '<button class="del" type="button">×</button>';
-  row.querySelector('.del').addEventListener('click', function () { row.remove(); });
+  row.querySelector('.del').addEventListener('click', function () { row.remove(); savePlanDraft(); });
+  row.addEventListener('input', savePlanDraft);
   if (prefill) {
     row.querySelector('.e-name').value = prefill.name || '';
     row.querySelector('.e-sets').value = prefill.sets || '';
@@ -1910,6 +1950,7 @@ window.savePlannedWorkout = function () {
 
   $('#planExRows').innerHTML = '';
   planPickedGroups = {};
+  try { sessionStorage.removeItem('gymmind_plan_draft'); } catch (e) {}
   $$('.gchip[data-pm]').forEach(function (el) { el.classList.remove('on'); });
   addPlanExRow();
   toast('Тренировка запланирована на ' + date);
