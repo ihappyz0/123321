@@ -63,9 +63,20 @@
     }
     fn(v);
   };
-  GM.openModal = function (html) {
+  /* БАГ (исправлено): gym-workout.js вызывает GM.openModal(title, html)
+     с ДВУМЯ аргументами, а обёртка принимала один — второй отбрасывался,
+     и в модалку уходил только заголовок. Листы «Записать прошедшую
+     тренировку» / «Добавить упражнение» открывались пустыми.
+     Теперь оба аргумента пробрасываются в ядро. */
+  GM.openModal = function (html, maybeHtml) {
     var fn = coreFn('openModal');
-    if (fn) fn(html);
+    if (!fn && typeof global.openModal === 'function') fn = global.openModal;
+    if (!fn) {
+      if (global.console) console.warn('GM.openModal: ядро ещё не опубликовало openModal');
+      return;
+    }
+    if (typeof maybeHtml === 'string') fn(html, maybeHtml);
+    else fn(html);
   };
   GM.closeModal = function () {
     var fn = coreFn('closeModal');
