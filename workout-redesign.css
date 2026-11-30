@@ -393,6 +393,29 @@
 .gm-detail-warn li::marker { color: var(--danger, #dc2626); }
 .gm-detail-alts { display: flex; flex-wrap: wrap; gap: 6px; }
 
+/* ---------- Кнопки активной тренировки ---------- */
+/* «Завершить» — основное действие, «Отменить» — третья кнопка в ряду.
+   На узких экранах три кнопки не влезают в строку: разрешаем перенос
+   и растягиваем их на всю ширину, чтобы тап-зона не сжималась. */
+.gm-active-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 11px;
+}
+.gm-active-actions .btn { min-height: 44px; }
+.gm-active-actions .btn-danger {
+  color: var(--danger, #dc2626);
+  border-color: rgba(220, 38, 38, 0.35);
+  background: transparent;
+}
+.gm-active-actions .btn-danger:hover {
+  background: rgba(220, 38, 38, 0.08);
+}
+@media (max-width: 430px) {
+  .gm-active-actions .btn { flex: 1 1 100%; justify-content: center; }
+}
+
 /* ---------- Пустые состояния ---------- */
 /* Кнопки внутри пустого состояния: вертикальный стек, крупные тач-зоны. */
 .gm-empty-actions {
