@@ -888,6 +888,25 @@
 .gm-active-actions .btn-danger:hover {
   background: rgba(220, 38, 38, 0.08);
 }
+
+/* Компактная сводка упражнения в разделе «Тренировка».
+   Ввод веса/повторов здесь намеренно отсутствует — он только
+   в полноэкранном режиме, чтобы не дублировать одни и те же поля. */
+.gm-ex-summary { padding-bottom: 12px; }
+.gm-ex-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--accent-soft, rgba(2, 132, 199, 0.12));
+  color: var(--accent, #0284c7);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 @media (max-width: 430px) {
   .gm-active-actions .btn { flex: 1 1 100%; justify-content: center; }
 }
