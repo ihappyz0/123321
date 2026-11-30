@@ -306,9 +306,11 @@
       box.innerHTML =
         '<div class="gm-checkin-done">✓ Чек-ин за сегодня заполнен</div>' +
         '<div class="gm-checkin">' +
-        '<div class="gm-checkin-row"><label>Сон</label><div style="font-size:13px;font-weight:700">' + (c.sleep || '—') + ' ч</div></div>' +
-        '<div class="gm-checkin-row"><label>Энергия</label><div style="font-size:13px;font-weight:700">' + (c.energy || '—') + ' / 5</div></div>' +
-        '<div class="gm-checkin-row"><label>Восстановление</label><div style="font-size:13px;font-weight:700">' + (c.recovery || '—') + ' / 5</div></div>' +
+        /* `|| '—'` превращал честный 0 часов сна в прочерк — используем
+           проверку на null/undefined. */
+        '<div class="gm-checkin-row"><label>Сон</label><div style="font-size:13px;font-weight:700">' + (c.sleep == null ? '—' : c.sleep) + ' ч</div></div>' +
+        '<div class="gm-checkin-row"><label>Энергия</label><div style="font-size:13px;font-weight:700">' + (c.energy == null ? '—' : c.energy) + ' / 5</div></div>' +
+        '<div class="gm-checkin-row"><label>Восстановление</label><div style="font-size:13px;font-weight:700">' + (c.recovery == null ? '—' : c.recovery) + ' / 5</div></div>' +
         (c.note ? '<div class="gm-checkin-row"><label>Заметка</label><div style="font-size:12px;color:var(--muted)">' + esc(c.note) + '</div></div>' : '') +
         '<button class="btn ghost" onclick="GM.ui.editCheckin()">Изменить</button>' +
         '</div>';
@@ -1038,6 +1040,18 @@
       openCheckinSheet();
     },
     openCheckinSheet: openCheckinSheet,
+    /* Кнопка «Заполнить» в разметке (index.html:1418) вызывает
+       GM.ui.openCheckinSheet() напрямую, минуя editCheckin(). Тот метод
+       подготавливает черновик из сохранённого чек-ина и перерисовывает
+       карточку — без этого шторка открывалась с пустыми значениями по
+       умолчанию, даже если чек-ин уже был заполнен. */
+    openCheckin: function () {
+      /* openCheckinSheet сам подхватывает сохранённый чек-ин из состояния
+         (строка ~350), поэтому здесь достаточно сбросить черновик, чтобы
+         шторка не открывалась со старыми правками. */
+      GM.ui._checkinDraft = null;
+      openCheckinSheet();
+    },
 
     /* Единая точка входа при смене основного раздела.
        Ядро (window.switchView в index.html) вызывает её после переключения
@@ -1079,11 +1093,14 @@
         p.classList.toggle('active', p.getAttribute('data-pane') === tab);
       });
       var tabs = document.querySelectorAll('#appShell .gm-subtab');
-      Array.prototype.forEach.call(tabs, function (t) { t.classList.remove('active'); });
-      if (btn) btn.classList.add('active');
-      else {
-        var target = document.querySelector('#appShell .gm-subtab[data-subtab="' + tab + '"]');
-        if (target) target.classList.add('active');
+      Array.prototype.forEach.call(tabs, function (t) {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      var target = btn || document.querySelector('#appShell .gm-subtab[data-subtab="' + tab + '"]');
+      if (target) {
+        target.classList.add('active');
+        target.setAttribute('aria-selected', 'true');
       }
       if (tab === 'active') renderActive();
       if (tab === 'programs') renderProgramsPane();
@@ -1426,13 +1443,27 @@
 
     /* прогресс */
     showProgressTab: function (tab, btn) {
-      var panes = document.querySelectorAll('#appShell #view-progress .gm-pane');
+      /* Панели вкладок «Прогресс» лежат в #view-progress, но селектор был
+         привязан к #appShell — если разметку отрисуют вне оболочки (или
+         оболочку пересоздадут), переключение молча не срабатывало.
+         Ищем по data-pane в пределах вкладки, а не по жёсткому пути. */
+      var root = document.getElementById('view-progress') || document;
+      var panes = root.querySelectorAll('.gm-pane[data-pane]');
       Array.prototype.forEach.call(panes, function (p) {
         p.classList.toggle('active', p.getAttribute('data-pane') === tab);
       });
-      var tabs = document.querySelectorAll('#appShell [data-ptab]');
-      Array.prototype.forEach.call(tabs, function (t) { t.classList.remove('active'); });
-      if (btn) btn.classList.add('active');
+      var tabs = root.querySelectorAll('[data-ptab]');
+      Array.prototype.forEach.call(tabs, function (t) {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      var active = btn || root.querySelector('[data-ptab="' + tab + '"]');
+      /* Вызов без кнопки (bottom-nav.js:122) раньше оставлял все табы
+         неактивными — подсвечиваем нужный вручную. */
+      if (active) {
+        active.classList.add('active');
+        active.setAttribute('aria-selected', 'true');
+      }
       if (tab === 'analytics') renderProgressPane();
     },
     selectExercise: function (key) {
