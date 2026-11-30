@@ -2164,13 +2164,28 @@ function macroGoal() {
 }
 function waterGoal() { return Math.round(S.profile.weight * 35); }
 
+/* Приёмы пищи, записанные модулем режимов питания (diet-modes.js).
+   Модуль хранит свой журнал в localStorage под ключом 'gm_diet_v2'
+   в виде { log: { 'YYYY-MM-DD': [ { n, k, p, f, c, ts } ] } }.
+   Читаем его на каждый вызов: модуль пишет в localStorage напрямую и
+   не уведомляет ядро, поэтому кэшировать нельзя. */
 function externalFoodToday() {
   try {
     var o = JSON.parse(localStorage.getItem('gm_diet_v2') || '{}');
     var k = iso();
     var arr = (o && o.log && o.log[k]) || [];
-    return arr.map(function (x) {
-      return { id: 'ext' + x.ts, date: k, name: x.n || 'Приём пищи', kcal: +x.k || 0, p: +x.p || 0, f: +x.f || 0, c: +x.c || 0, meal: 'Перекус' };
+    if (!Array.isArray(arr)) return [];
+    return arr.map(function (x, i) {
+      return {
+        id: 'ext' + (x && x.ts != null ? x.ts : i),
+        date: k,
+        name: (x && x.n) || 'Приём пищи',
+        kcal: +(x && x.k) || 0,
+        p: +(x && x.p) || 0,
+        f: +(x && x.f) || 0,
+        c: +(x && x.c) || 0,
+        meal: 'Перекус'
+      };
     });
   } catch (e) { return []; }
 }
@@ -2534,6 +2549,15 @@ function renderWater() {
     renderWater._inPlan = true;
     try { renderPlanRing(); } finally { renderWater._inPlan = false; }
   }
+  /* БАГ (исправлено): кольцо «Питание» и карточки макросов в разделе
+     «Питание» тоже зависят от воды, но обновлялись только из addWater/
+     resetWater. Любой другой путь изменения воды оставлял их на старом
+     значении. renderFoodProgress/renderFoodHost воды не меняют, поэтому
+     рекурсии здесь нет. */
+  if (typeof renderFoodProgress === 'function' && !renderWater._inFood) {
+    renderWater._inFood = true;
+    try { renderFoodProgress(); renderFoodHost(); } finally { renderWater._inFood = false; }
+  }
 
   var days = [];
   for (var i = 6; i >= 0; i--) {
@@ -2775,6 +2799,10 @@ function renderPlanRing(force) {
   }
 
   if (typeof renderFoodProgress === 'function') renderFoodProgress();
+  /* БАГ (исправлено): карточки макросов в разделе «Питание» (#foodHost)
+     не перерисовывались при изменении еды — renderPlanRing обновлял только
+     «Обзор». Теперь оба экрана идут в одной цепочке. */
+  if (typeof renderFoodHost === 'function') renderFoodHost();
 }
 window.renderPlanRing = renderPlanRing;
 
@@ -2814,6 +2842,29 @@ var localRenderers = {};
 /* Часть рендереров ядро публикует и как window.* (см. строки 2953, 2995,
    3702). Модули (diet-modes.js, gym-ui.js) ищут их через coreFn(), который
    смотрит сначала GM.core, потом window — обёртки выше закрывают оба пути. */
+
+/* ---------- Мост «Питание» → «Обзор» ----------
+   БАГ (исправлено): приём пищи, добавленный в разделе «Питание»
+   (diet-modes.js пишет свой журнал в localStorage под ключом gm_diet_v2),
+   не обновлял «Обзор»: модуль живёт в своей IIFE и не знает про ядро,
+   а ядро не узнаёт о записи, пока не перерисуется. Теперь модуль после
+   каждой записи зовёт этот мост, и все зависимые экраны пересчитываются
+   из одного места. */
+function refreshFoodViews() {
+  /* Порядок важен: renderPlanRing сам синхронизирует подпись, строки
+     калорий/воды, БЖУ и советы тренера, а в конце — кольцо «Питание»
+     и карточки макросов. renderOverview обновляет шапку «Обзора». */
+  try { renderOverview(); } catch (e) {}
+  try { renderPlanRing(true); } catch (e) {}
+  try { renderFoodProgress(); } catch (e) {}
+  try { renderFoodHost(); } catch (e) {}
+  try { renderAch(); } catch (e) {}
+}
+window.refreshFoodViews = refreshFoodViews;
+window.GM = window.GM || {};
+window.GM.core = window.GM.core || {};
+window.GM.core.refreshFoodViews = refreshFoodViews;
+
 /* ---------- Шторка ввода (bottom sheet) ---------- */
 var _sheet = null;
 function closeSheet() {
@@ -5066,9 +5117,15 @@ function renderOverview() {
   }
   var plan = S.profile.plan || 4;
 
-  $('#streakChip').textContent = '🔥 ' + computeStreak();
-  $('#goalChip').textContent = S.profile.goal;
-  $('#greeting').textContent = (S.profile.name || 'Атлет') + ' · ' + S.profile.goal;
+  /* БАГ (исправлено): три записи шли без проверки на null — если хотя бы
+     один узел отсутствовал, функция падала ДО обновления баннера и
+     подсказок, и «Обзор» оставался с устаревшими данными. */
+  var streakChip = $('#streakChip');
+  if (streakChip) streakChip.textContent = '🔥 ' + computeStreak();
+  var goalChip = $('#goalChip');
+  if (goalChip) goalChip.textContent = S.profile.goal;
+  var greeting = $('#greeting');
+  if (greeting) greeting.textContent = (S.profile.name || 'Атлет') + ' · ' + S.profile.goal;
 
   var b = $('#bannerTitle'), bt = $('#bannerText');
   if (!b || !bt) return;
@@ -5129,10 +5186,9 @@ function renderAll() {
   renderOverview();
   renderFoodProgress();
   renderFoodHost();
-  /* renderWater обновляет карточку воды и сам синхронизирует «План дня»,
-     поэтому отдельный renderPlanRing здесь не нужен. */
+  /* renderWater обновляет карточку воды и сам синхронизирует «План дня»
+     и кольцо «Питание», поэтому отдельный renderPlanRing здесь не нужен. */
   renderWater();
-  renderPlanRing(true);
   renderWorkout();
   renderRecovery();
   renderMuscles();
