@@ -802,9 +802,9 @@ html[data-theme="oled"] #appShell .mobile-more-menu button.active {
   min-width: 0;
 }
 
-/* Левая колонка с барами должна ужиматься, иначе flex-строка
-   «Калории 0 / 3010 ккал · 0%» ломается по одному символу. */
-#appShell .plan-split > #planBars {
+/* Левая колонка карточки плана должна ужиматься: кольцо и строки
+   калорий/воды живут в одной колонке и не должны распирать карточку. */
+#appShell .plan-split > .plan-ring-wrap {
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -849,6 +849,87 @@ html[data-theme="oled"] #appShell .mobile-more-menu button.active {
   transition: background 0.5s var(--ease);
 }
 
+/* Кольцо «План дня» рисуется SVG-дугами (прогресс + отдельная дуга воды),
+   поэтому коническая заливка и внутренняя «дырка» ему не нужны. */
+#appShell .score-ring.plan-ring {
+  background: none;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+}
+
+#appShell .score-ring.plan-ring::after {
+  content: none;
+}
+
+#appShell .score-ring.plan-ring .ring-center {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+#appShell .score-ring.plan-ring .ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 0;
+}
+
+#appShell .score-ring.plan-ring .ring-svg circle {
+  fill: none;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+}
+
+#appShell .score-ring.plan-ring .ring-track {
+  stroke: rgba(2, 132, 199, 0.12);
+  stroke-width: 9;
+}
+
+#appShell .score-ring.plan-ring .ring-fill {
+  stroke-width: 9;
+  stroke-dasharray: 314.16;
+  stroke-dashoffset: 314.16;
+  opacity: 0;
+  transition: stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+#appShell .score-ring.plan-ring.has-progress .ring-fill {
+  opacity: 1;
+}
+
+#appShell .score-ring.plan-ring .ring-water-track {
+  stroke: rgba(2, 132, 199, 0.1);
+  stroke-width: 3.4;
+}
+
+#appShell .score-ring.plan-ring .ring-water {
+  stroke-width: 3.4;
+  stroke-dasharray: 351.86;
+  stroke-dashoffset: 351.86;
+  opacity: 0;
+  transition: stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+#appShell .score-ring.plan-ring.has-water .ring-water {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #appShell .score-ring.plan-ring .ring-fill,
+  #appShell .score-ring.plan-ring .ring-water {
+    transition: none;
+  }
+}
+
 #appShell .score-ring span {
   font-size: 21px;
   font-weight: 800;
@@ -859,6 +940,13 @@ html[data-theme="oled"] #appShell .mobile-more-menu button.active {
 
 /* Центр кольца плана дня: процент + мелкая подпись «план» */
 #appShell .plan-card-top .score-ring {
+  grid-auto-rows: min-content;
+  align-content: center;
+  row-gap: 2px;
+}
+
+/* Внутренний центр SVG-кольца: та же типографика, что была у конического */
+#appShell .plan-card-top .score-ring.plan-ring .ring-center {
   grid-auto-rows: min-content;
   align-content: center;
   row-gap: 2px;
@@ -891,6 +979,17 @@ html[data-theme="oled"] #appShell .mobile-more-menu button.active {
       #06b6d4 208deg, #3b82f6 260deg, #8b5cf6 312deg, #ef4444 360deg) 0 0 / 100% 100% no-repeat,
     conic-gradient(from -90deg, transparent var(--p, 0%), rgba(2, 132, 199, 0.12) var(--p, 0%) 360deg);
   box-shadow: 0 6px 22px rgba(56, 189, 248, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+/* Радужное кольцо плана дня теперь на SVG-градиенте — коническую заливку
+   и свечение ::before для него отключаем, чтобы не было двойного слоя. */
+#appShell .score-ring.plan-ring.is-rainbow {
+  background: none;
+  box-shadow: none;
+}
+
+#appShell .score-ring.plan-ring.is-rainbow::before {
+  content: none;
 }
 
 /* Радужное свечение повторяет дугу прогресса (видно только заполненную часть) */
@@ -2238,6 +2337,16 @@ html[data-theme="light"] #appShell .gm-subtab.active {
     font-size: 19px;
   }
 
+  /* Кольцо плана дня держим крупнее: внутри две дуги и процент */
+  #appShell .plan-card-top .score-ring.plan-ring {
+    width: 104px;
+    height: 104px;
+  }
+
+  #appShell .plan-card-top .score-ring.plan-ring span {
+    font-size: 24px;
+  }
+
   #appShell .food-ring {
     width: 104px;
     height: 104px;
@@ -2253,10 +2362,6 @@ html[data-theme="light"] #appShell .gm-subtab.active {
 
   #appShell .plan-split {
     gap: 14px;
-    min-width: 0;
-  }
-
-  #appShell .plan-split > #planBars {
     min-width: 0;
   }
 
@@ -2354,6 +2459,15 @@ html[data-theme="light"] #appShell .gm-subtab.active {
 
   #appShell .score-ring span {
     font-size: 17px;
+  }
+
+  #appShell .plan-card-top .score-ring.plan-ring {
+    width: 96px;
+    height: 96px;
+  }
+
+  #appShell .plan-card-top .score-ring.plan-ring span {
+    font-size: 22px;
   }
 
   #appShell .food-ring {
@@ -3127,15 +3241,14 @@ html[data-theme="light"] #appShell :is(
   word-break: normal;
 }
 
-/* Исключение: ячейки горизонтальных лент метрик (.gmd-cell, .plan-metric).
+/* Исключение: ячейки горизонтальных лент метрик (.gmd-cell).
    Там подпись и значение обязаны оставаться в одну строку — иначе
    «УГЛЕВОДЫ» рвётся на «УГЛЕ / ВОД / Ы», а «0 / 135 г» на три строки.
    Специфичность (1,2,1) выше, чем у правила выше (1,1,1).
    ВАЖНО: white-space:nowrap здесь не должен перебивать ellipsis —
    на узких колонках длинное значение обрезается многоточием, а не
    выезжает за пределы карточки. */
-#appShell .gmd-cell :is(span, b, em),
-#appShell .plan-metric :is(span, b, em) {
+#appShell .gmd-cell :is(span, b, em) {
   overflow-wrap: normal;
   word-break: keep-all;
   white-space: nowrap;
@@ -3302,20 +3415,14 @@ html[data-theme="light"] #appShell :is(
 }
 
 /* 31.5. Узкие экраны: план дня в одну колонку, кольцо по центру.
-   Колонки ленты метрик (.plan-metrics) здесь НЕ переопределяем —
-   их задаёт index.html, иначе 5 колонок не влезали в 390px и цифры
-   («0/3 010 ккал») обрезались по краям. */
+   Ленты метрик в карточке больше нет — калории показаны строкой над
+   кольцом, поэтому колонка всегда одна и цифры не обрезаются. */
 @media (max-width: 640px) {
   #appShell .plan-split {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 14px !important;
     align-items: stretch !important;
-  }
-
-  #appShell .plan-split > #planBars {
-    width: 100%;
-    min-width: 0;
   }
 
   #appShell .plan-ring-wrap {
