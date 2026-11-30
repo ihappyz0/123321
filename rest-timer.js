@@ -204,9 +204,20 @@
     ensurePill();
     sync();
     if (!rafId) loop();
+    /* Идемпотентность: gym-ui.js тоже зовёт GM.rest.init() при старте.
+       Повторная подписка на события создала бы двойные обработчики. */
+    if (init._done) return;
+    init._done = true;
     /* Перерисовка при возврате из фона — таймер мог уйти вперёд. */
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) sync();
+    });
+    /* Очистка таймера при выгрузке страницы: без утечек setInterval. */
+    global.addEventListener('pagehide', function () {
+      if (rafId) { global.clearTimeout(rafId); rafId = 0; }
+    });
+    global.addEventListener('pageshow', function () {
+      if (!rafId) loop();
     });
   }
 
