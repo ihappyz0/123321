@@ -454,24 +454,27 @@
        вдвое больше ширины: на узких экранах цифры и подписи не режутся.
        Отличие от «Плана дня»: там лента-шкала с полосами под каждой
        метрикой, здесь — счётчики с градиентными цифрами. --- */
-    '.gmd-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start;margin-bottom:8px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}' +
-    '.gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}' +
-    '.gmd-cell{display:flex;flex-direction:column;gap:2px;min-width:0}' +
-    /* Подпись: не обрезается точкой-многоточием, а переносится —
-       иначе на узких экранах «Осталось» превращалось в «Остал…». */
-    '.gmd-cell>span{font-size:9px;font-weight:700;color:#8b9ab5;text-transform:uppercase;letter-spacing:.3px;line-height:1.25;overflow-wrap:break-word;hyphens:auto}' +
+    '.gmd-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;margin-bottom:8px;padding:9px 11px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}' +
+    '.gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}' +
+    /* Ячейка: подпись сверху, значение, единица. content-center убирает
+       пустой провал снизу, который появлялся из-за align-items:stretch. */
+    '.gmd-cell{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}' +
+    /* Подпись: строго в одну строку. Перенос по слогам рвал «УГЛЕВОДЫ»
+       на «УГЛЕ / ВОД / Ы» — на Pro Max это выглядело как обрезанный текст.
+       Уменьшенный letter-spacing даёт запас по ширине. */
+    '.gmd-cell>span{font-size:9px;font-weight:700;color:#8b9ab5;text-transform:uppercase;letter-spacing:0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}' +
     '.gmd-cell>b{display:block;font-size:17px;font-weight:800;letter-spacing:-.4px;line-height:1.2;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,#c4b5fd,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}' +
     '.gmd-cell>em{font-style:normal;font-size:8.5px;font-weight:700;color:#6b7a94;letter-spacing:.3px;line-height:1.2}' +
     '.gmd-cell.amber>b{background:linear-gradient(135deg,#fde68a,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}' +
     '.gmd-cell.pink>b{background:linear-gradient(135deg,#f9a8d4,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}' +
-    /* Ячейка общего прогресса: процент сверху, полоса под ним */
-    '.gmd-cell-bar{justify-content:flex-start}' +
-    '.gmd-progress-track{width:100%;height:5px;border-radius:99px;background:#0d1424;overflow:hidden;margin-top:5px}' +
+    /* Ячейка общего прогресса: процент на линии цифр, полоса под ним */
+    '.gmd-cell-bar{justify-content:center}' +
+    '.gmd-progress-track{width:100%;height:4px;border-radius:99px;background:#0d1424;overflow:hidden;margin-top:4px;flex:0 0 auto}' +
     '.gmd-progress-track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#2dd4bf);transition:width .45s}' +
-    '.gmd-progress-cap{font-size:17px!important;font-weight:800;color:#5eead4!important;font-variant-numeric:tabular-nums;background:none!important;-webkit-text-fill-color:#5eead4;line-height:1.2;letter-spacing:-.4px}' +
+    '.gmd-progress-cap{font-size:17px!important;font-weight:800;color:#5eead4!important;font-variant-numeric:tabular-nums;background:none!important;-webkit-text-fill-color:#5eead4;line-height:1.2;letter-spacing:-.4px;display:block}' +
     /* Ячейки БЖУ: значение и мини-полоса */
-    '.gmd-cell.macro>b{font-size:12px;letter-spacing:-.1px;background:none;-webkit-text-fill-color:#dbe4f5;color:#dbe4f5;white-space:nowrap}' +
-    '.gmd-mb{height:3px;border-radius:99px;background:#0d1424;overflow:hidden;margin-top:5px}' +
+    '.gmd-cell.macro>b{font-size:12.5px;letter-spacing:-.1px;background:none;-webkit-text-fill-color:#dbe4f5;color:#dbe4f5;white-space:nowrap}' +
+    '.gmd-mb{height:3px;border-radius:99px;background:#0d1424;overflow:hidden;margin-top:4px;flex:0 0 auto}' +
     '.gmd-mb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#2dd4bf);transition:width .45s}' +
     /* --- аккордеон советов: свёрнут по умолчанию, экономит экран --- */
     '.gmd-advice{display:flex;flex-direction:column;gap:8px;margin-top:12px}' +
@@ -501,14 +504,16 @@
        («Осталось», «Углеводы») не ломались посередине слова.
        БЖУ всегда остаётся в 3 колонки — там короткие значения. */
     '@media(max-width:400px){' +
-      '.gmd-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px;padding:10px}' +
-      '.gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}' +
+      '.gmd-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:9px}' +
+      '.gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}' +
       '.gmd-cell>b{font-size:16px}' +
       '.gmd-cell.macro>b{font-size:11px}' +
+      '.gmd-cell>span{font-size:8.5px}' +
     '}' +
     '@media(max-width:340px){' +
       '.gmd-cell>b{font-size:15px}' +
       '.gmd-cell.macro>b{font-size:10px}' +
+      '.gmd-cell>span{font-size:8px}' +
     '}' +
     '.gmd-form{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}' +
     '.gmd-hint{margin-top:12px;font-size:12px;line-height:1.65;color:#c9d5ec;background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.24);border-radius:14px;padding:11px 13px}' +
