@@ -659,10 +659,50 @@ html[data-theme="oled"] #appShell .mobile-more-menu button.active {
   box-shadow: 0 0 0 4px var(--ring), inset 0 1px 2px rgba(12, 42, 61, 0.03);
 }
 
+/* Тёмные темы: белый фон инпута при фокусе оставлял светлый текст на белом —
+   введённые символы становились невидимыми. Возвращаем тёмную поверхность. */
+html:not([data-theme="light"]) #appShell input:focus,
+html:not([data-theme="light"]) #appShell select:focus,
+html:not([data-theme="light"]) #appShell textarea:focus {
+  background: var(--surface-2);
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
+}
+
+/* Автозаполнение Safari/Chrome: жёлто-белая заливка + светлый текст = невидимый
+   ввод. Перекрываем фоном темы и принудительным цветом текста. */
+#appShell input:-webkit-autofill,
+#appShell input:-webkit-autofill:hover,
+#appShell input:-webkit-autofill:focus,
+#appShell textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--accent);
+  box-shadow: 0 0 0 1000px var(--surface) inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 #appShell input::placeholder,
 #appShell textarea::placeholder {
   color: var(--muted-2);
   font-weight: 500;
+}
+
+/* На тёмных темах браузерный color-scheme:dark сам перекрашивает фон полей,
+   из-за чего светлый текст оказывался на светлом фоне. Фиксируем пару
+   «фон + текст» явно для всех полей ввода приложения. */
+html:not([data-theme="light"]) #appShell input,
+html:not([data-theme="light"]) #appShell select,
+html:not([data-theme="light"]) #appShell textarea {
+  background: var(--surface-2);
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--accent);
+}
+
+html:not([data-theme="light"]) #appShell input::placeholder,
+html:not([data-theme="light"]) #appShell textarea::placeholder {
+  color: var(--muted-2);
+  -webkit-text-fill-color: var(--muted-2);
 }
 
 #appShell .field label {
