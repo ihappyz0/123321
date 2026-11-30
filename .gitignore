@@ -17,3 +17,8 @@ Thumbs.db
 .idea/
 *.log
 .env
+
+# Временные файлы отладки и аудита
+tmp_*
+*.tmp
+*.bak
