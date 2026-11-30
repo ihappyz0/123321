@@ -461,39 +461,38 @@
        перебивали наши стили: подписи рвались по слогам и теряли цвет.
        Все правила ниже пишем с префиксом `#appShell` (1,2,1) — этого
        достаточно, чтобы выиграть каскад без !important. --- */
-    '#appShell .gmd-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:stretch;margin-bottom:8px;padding:10px 6px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}' +
-    '#appShell .gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-bottom:10px;padding:10px 6px}' +
+    '#appShell .gmd-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:start;margin-bottom:8px;padding:9px 6px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}' +
+    '#appShell .gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-bottom:10px;padding:9px 6px}' +
     /* Ячейка: подпись / значение / единица / шкала.
-       align-items:stretch + justify-content:flex-start + шкала с
-       margin-top:auto — все шкалы в ряду встают на одну линию,
-       а тексты выровнены по левому краю без пустот.
-       padding:0 8px даёт равные внутренние отступы у всех ячеек,
+       align-self:start + align-items:start у ленты — ячейка занимает
+       ровно свою высоту по контенту, а не растягивается на всю строку
+       сетки. Именно растяжение давало пустую полосу сверху над
+       «БЕЛКИ / ЖИРЫ / УГЛЕВОДЫ» на высоких экранах.
+       padding:0 10px даёт равные внутренние отступы у всех ячеек,
        поэтому левый край первой совпадает с краем карточки. */
-    '#appShell .gmd-cell{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0;overflow:hidden;padding:0 10px;text-align:left}' +
+    '#appShell .gmd-cell{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0;overflow:hidden;padding:0 10px;text-align:left;align-self:start}' +
     /* Подпись: строго в одну строку. Перенос по слогам рвал «УГЛЕВОДЫ»
        на «УГЛЕ / ВОД / Ы» — на Pro Max это выглядело как обрезанный текст.
        letter-spacing:0 даёт запас по ширине. */
-    '#appShell .gmd-cell>span{display:block;font-size:9px;font-weight:700;color:#8b9ab5;text-transform:uppercase;letter-spacing:0;line-height:1.15;margin:0 0 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:keep-all}' +
+    '#appShell .gmd-cell>span{display:block;font-size:9px;font-weight:700;color:#8b9ab5;text-transform:uppercase;letter-spacing:0;line-height:1.1;margin:0 0 3px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:keep-all}' +
     '#appShell .gmd-cell>b{display:block;font-size:17px;font-weight:800;letter-spacing:-.4px;line-height:1.15;margin:0;text-align:left;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,#c4b5fd,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:keep-all}' +
-    '#appShell .gmd-cell>em{display:block;font-style:normal;font-size:8.5px;font-weight:700;color:#6b7a94;letter-spacing:.3px;line-height:1.15;margin:2px 0 0;text-align:left;white-space:nowrap}' +
+    '#appShell .gmd-cell>em{display:block;font-style:normal;font-size:8.5px;font-weight:700;color:#6b7a94;letter-spacing:.3px;line-height:1.1;margin:1px 0 0;text-align:left;white-space:nowrap}' +
     '#appShell .gmd-cell.amber>b{background:linear-gradient(135deg,#fde68a,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}' +
     '#appShell .gmd-cell.pink>b{background:linear-gradient(135deg,#f9a8d4,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}' +
     /* Ячейка общего прогресса: процент на линии цифр, полоса под ним */
     '#appShell .gmd-cell-bar{justify-content:flex-start}' +
     '#appShell .gmd-progress-cap{display:block;font-size:17px;font-weight:800;color:#5eead4;-webkit-text-fill-color:#5eead4;font-variant-numeric:tabular-nums;background:none;line-height:1.15;margin:0;text-align:left;letter-spacing:-.4px;white-space:nowrap}' +
-    /* Шкала: margin-top:auto прижимает её к низу ячейки — все полосы
-       в ряду встают на одну линию независимо от высоты текста.
-       flex:0 0 auto не даёт полосе схлопнуться в 0px. */
-    '#appShell .gmd-mb{width:100%;height:3px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:8px;flex:0 0 auto}' +
+    /* Шкала: фиксированный margin-top:6px — одинаковый зазор от текста
+       во всех ячейках. flex:0 0 auto не даёт полосе схлопнуться в 0px. */
+    '#appShell .gmd-mb{width:100%;height:3px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:6px;flex:0 0 auto}' +
     '#appShell .gmd-mb-main{height:4px}' +
     '#appShell .gmd-mb i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#2dd4bf);transition:width .45s}' +
     /* Ячейки БЖУ: значение и мини-полоса.
-       padding-top выравнивает высоту ячейки БЖУ с ячейками калорий:
-       у калорий 3 строки текста (подпись/значение/единица), у БЖУ те же
-       3 строки — поэтому шкалы встают на одну линию. */
+       У калорий и у БЖУ по 3 строки текста (подпись/значение/единица),
+       поэтому при одинаковом margin-top шкалы встают на одну линию. */
     '#appShell .gmd-cell.macro>b{font-size:12.5px;letter-spacing:-.1px;background:none;-webkit-text-fill-color:#dbe4f5;color:#dbe4f5;white-space:nowrap}' +
     '#appShell .gmd-cell.macro{padding-top:0}' +
-    '#appShell .gmd-cell.macro .gmd-mb{margin-top:9px}' +
+    '#appShell .gmd-cell.macro .gmd-mb{margin-top:6px}' +
     /* --- аккордеон советов: свёрнут по умолчанию, экономит экран --- */
     '.gmd-advice{display:flex;flex-direction:column;gap:8px;margin-top:12px}' +
     '.gmd-acc{background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.22);border-radius:13px;overflow:hidden;transition:border-color .2s,background .2s}' +
@@ -529,7 +528,7 @@
     '@media(max-width:400px){' +
       /* 2×2: между рядами нужен вертикальный зазор — задаём его
          row-gap, а горизонтальные отступы остаются у ячеек. */
-      '#appShell .gmd-strip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px;padding:10px 6px}' +
+      '#appShell .gmd-strip{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;padding:9px 6px}' +
       '#appShell .gmd-strip-macro{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:0}' +
       '#appShell .gmd-cell{padding:0 9px}' +
       '#appShell .gmd-cell>b{font-size:16px}' +
@@ -538,7 +537,7 @@
       '#appShell .gmd-cell>span{font-size:8.5px}' +
     '}' +
     '@media(max-width:340px){' +
-      '#appShell .gmd-strip{padding:9px 5px;row-gap:12px}' +
+      '#appShell .gmd-strip{padding:8px 5px;row-gap:10px}' +
       '#appShell .gmd-cell{padding:0 8px}' +
       '#appShell .gmd-cell>b{font-size:15px}' +
       '#appShell .gmd-progress-cap{font-size:15px}' +
