@@ -961,7 +961,7 @@ html[data-theme="oled"] #appShell .mobile-more-menu button.active {
 
 #appShell .gm-subtab {
   flex: 0 0 auto;
-  min-height: 40px;
+  min-height: 44px;
   padding: 9px 15px;
   border: 0;
   border-radius: var(--r-pill);
@@ -985,6 +985,14 @@ html[data-theme="oled"] #appShell .mobile-more-menu button.active {
   background: var(--grad-primary);
   color: #fff;
   box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
+}
+
+/* Светлая тема: активный подраздел — тёмный текст на светлой подложке.
+   Раньше белый текст на белом фоне был нечитаем. */
+html[data-theme="light"] #appShell .gm-subtab.active {
+  background: rgba(2, 132, 199, 0.14);
+  color: #0369a1;
+  box-shadow: none;
 }
 
 #appShell .gm-subtab:active {
