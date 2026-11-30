@@ -88,7 +88,11 @@
     if (!e.bar) return;
     if (e.time) e.time.textContent = mmss(rest.left);
     if (e.label) e.label.textContent = rest.label || 'Отдых';
-    e.bar.classList.toggle('show', rest.running || rest.left > 0);
+    var visible = !!(rest.running || rest.left > 0);
+    e.bar.classList.toggle('show', visible);
+    /* резерв места под пилюлю, чтобы она не закрывала последнюю карточку */
+    var shell = document.getElementById('appShell');
+    if (shell) shell.classList.toggle('gm-rest-open', visible);
   }
 
   function mmss(sec) {
@@ -126,6 +130,8 @@
     rest.left = 0;
     var e = restEls();
     if (e.bar) e.bar.classList.remove('show');
+    var shell = document.getElementById('appShell');
+    if (shell) shell.classList.remove('gm-rest-open');
     if (!silent) paintRest();
   }
 
