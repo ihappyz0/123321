@@ -593,15 +593,19 @@ body.nav-open .nav-overlay{opacity:1}
 /* Чек-ин: свёрнутая карточка-кнопка */
 .gm-checkin-collapsed{padding:12px 14px}
 .gm-checkin-summary{display:flex;align-items:center;gap:12px;min-width:0}
-.gm-checkin-summary-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
-.gm-checkin-summary-text b{font-size:14px;font-weight:800;color:var(--text)}
-.gm-checkin-summary-text small{font-size:12px;color:var(--text-muted);line-height:1.35}
-.gm-checkin-summary .btn{flex:0 0 auto;min-height:44px}
+.gm-checkin-summary-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
+.gm-checkin-summary-text > b{display:block;font-size:14px;font-weight:800;color:var(--text);line-height:1.3;letter-spacing:-.1px}
+.gm-ci-ico{display:inline-block;margin-right:6px;font-size:15px;line-height:1;vertical-align:-1px}
+.gm-checkin-summary-text small{display:block;font-size:12px;color:var(--text-muted);line-height:1.4}
+/* Цифры в сводке — табличные, чтобы не «прыгали» и читались как метрика */
+.gm-checkin-summary-text small b,
+.gm-checkin-summary-text small .num{display:inline;font-size:inherit;font-variant-numeric:tabular-nums;font-weight:800;color:var(--text);letter-spacing:0}
+.gm-checkin-summary .btn{flex:0 0 auto;min-height:44px;white-space:nowrap}
 
 /* Компактная статистика внизу Обзора */
 .overview-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:16px}
 .ov-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
-.ov-stat b{display:block;font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.3px;line-height:1.2}
+.ov-stat b{display:block;font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.3px;line-height:1.2;font-variant-numeric:tabular-nums}
 .ov-stat span{display:block;font-size:10.5px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Универсальная шторка ввода (bottom sheet) */
@@ -999,8 +1003,8 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <div class="card gm-checkin-card gm-checkin-collapsed" id="gmCheckinCard">
       <div class="gm-checkin-summary">
         <div class="gm-checkin-summary-text">
-          <b>🌙 Ежедневный чек-ин</b>
-          <small id="gmCheckinSummary">Сон, энергия, восстановление — 10 секунд</small>
+          <b><span class="gm-ci-ico" aria-hidden="true">🌙</span>Ежедневный чек-ин</b>
+          <small id="gmCheckinSummary">Сон, энергия, восстановление — <b>10</b> секунд</small>
         </div>
         <button type="button" class="btn sm" id="gmCheckinOpenBtn" onclick="GM.ui.openCheckinSheet()">Заполнить</button>
       </div>
