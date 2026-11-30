@@ -2276,12 +2276,28 @@
   }
 
   /* ==================== ДЕЙСТВИЯ ==================== */
+  /* Мост в ядро: журнал питания живёт в localStorage этого модуля, а
+     «Обзор» и карточки макросов считает index.html. Без явного сигнала
+     добавленная еда не появлялась в «Обзоре» до перезагрузки страницы.
+     Вызов защищён: если ядро ещё не смонтировано (или модуль подключён
+     отдельно), ничего не ломается. */
+  function notifyCore() {
+    try {
+      if (window.GM && window.GM.core && typeof window.GM.core.refreshFoodViews === 'function') {
+        window.GM.core.refreshFoodViews();
+      } else if (typeof window.refreshFoodViews === 'function') {
+        window.refreshFoodViews();
+      }
+    } catch (e) {}
+  }
+
   function addFood(name, k, p, f, c) {
     var list = todayLog();
     list.push({ n: String(name).slice(0, 60), k: Math.round(+k || 0), p: Math.round(+p || 0), f: Math.round(+f || 0), c: Math.round(+c || 0), ts: Date.now() + Math.random() });
     save();
     renderKpi();
     renderLog();
+    notifyCore();
     toast('Добавлено: ' + name + ' · ' + Math.round(+k || 0) + ' ккал');
   }
 
@@ -2400,6 +2416,7 @@
       save();
       renderKpi();
       renderLog();
+      notifyCore();
       toast('Удалено из дневника');
       return;
     }
@@ -2409,6 +2426,7 @@
       save();
       renderKpi();
       renderLog();
+      notifyCore();
       toast('Дневник дня очищен');
       return;
     }
