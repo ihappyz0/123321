@@ -468,7 +468,7 @@
         '<button data-gmd="meal" data-meal="s">Перекус</button>' +
       '</div>' +
       '<div class="gmd-rlist" id="gmdGrid"></div>' +
-      '<button class="gmd-more" id="gmdMore" data-gmd="more">Показать ещё</button>' +
+      '<button class="gmd-more" id="gmdMore" data-gmd="recAll">Все рецепты и поиск ›</button>' +
     '</div>';
 
   var CSS =
@@ -678,6 +678,28 @@
     '.gmd-kcalbadge em{font-style:normal;font-size:9px;font-weight:700;color:#6b7a94;margin-left:2px}' +
     '.gmd-more{width:100%;margin-top:10px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);color:#8b9ab5;font-family:inherit;font-size:11.5px;font-weight:700;padding:9px;border-radius:11px;cursor:pointer;transition:.16s}' +
     '.gmd-more:hover{color:#dbe4f5;border-color:rgba(139,92,246,.4);background:rgba(139,92,246,.1)}' +
+    /* --- Каталог рецептов в модальном окне ---
+       В разделе показываем ровно 3 блюда, остальное — по кнопке «Все рецепты».
+       Окно: липкая шапка (поиск + чипы) и прокручиваемый список под ней.
+       Липкую шапку делаем через position:sticky внутри .gmd-modal — она уже
+       overflow-y:auto, поэтому sticky работает без доп. обёрток. --- */
+    '.gmd-cat-modal{max-height:92vh;display:flex;flex-direction:column;padding:0;overflow:hidden}' +
+    '.gmd-cat-head{flex:0 0 auto;padding:18px 16px 10px;background:linear-gradient(170deg,#141b2d,#111a2b);border-bottom:1px solid rgba(255,255,255,.07);position:relative;z-index:2}' +
+    '.gmd-cat-head h3{margin:0 0 10px;font-size:15px;padding-right:38px}' +
+    '.gmd-cat-search{position:relative;display:flex;align-items:center;gap:8px}' +
+    '.gmd-cat-search input{flex:1 1 auto;min-width:0;width:100%;box-sizing:border-box;border:1px solid rgba(139,92,246,.35);background:#0d1524;color:#e8eefc;-webkit-text-fill-color:#e8eefc;caret-color:#a78bfa;border-radius:12px;padding:11px 34px 11px 12px;font-family:inherit;font-size:13px;outline:none;transition:border-color .16s,box-shadow .16s}' +
+    '.gmd-cat-search input::placeholder{color:#6b7a94;opacity:1}' +
+    '.gmd-cat-search input:focus{border-color:rgba(139,92,246,.75);box-shadow:0 0 0 3px rgba(139,92,246,.16)}' +
+    '.gmd-cat-search input::-webkit-search-cancel-button{display:none}' +
+    '.gmd-cat-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:9px;border:none;background:rgba(255,255,255,.07);color:#8b9ab5;font-size:11px;cursor:pointer;font-family:inherit;display:none}' +
+    '.gmd-cat-search.has-q .gmd-cat-clear{display:block}' +
+    '.gmd-cat-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:10.5px;font-weight:700;color:#6b7a94;font-variant-numeric:tabular-nums}' +
+    '.gmd-cat-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 10px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}' +
+    '.gmd-cat-body .gmd-rc{padding:9px 8px}' +
+    '.gmd-cat-empty{padding:26px 14px;text-align:center;font-size:12.5px;line-height:1.6;color:#8b9ab5}' +
+    '.gmd-cat-empty b{display:block;color:#dbe4f5;margin-bottom:4px;font-size:13px}' +
+    '.gmd-cat-sec{font-size:10px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#6b7a94;padding:12px 8px 5px}' +
+    '.gmd-cat-foot{flex:0 0 auto;padding:8px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.07);background:#111a2b;font-size:10.5px;color:#6b7a94;text-align:center}' +
     '.gmd-rowright{display:flex;align-items:center;gap:8px}' +
     '.gmd-x{width:26px;height:26px;border-radius:9px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.12);color:#fca5a5;font-size:11px;cursor:pointer;font-family:inherit;flex:0 0 auto}' +
     '.gmd-overlay{position:fixed;inset:0;z-index:120;background:rgba(5,8,14,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0}' +
@@ -766,10 +788,15 @@
 
   /* ==================== ЛОГИКА РЕЦЕПТОВ ==================== */
   var mealFilter = 'all';
-  /* Компактный список: строка ~52px, поэтому стартуем с 8 позиций
-     (раньше 4 крупные карточки занимали столько же места). */
-  var visible = 8;
-  var VISIBLE_STEP = 12;
+  /* В разделе «Питание» показываем РОВНО 3 блюда под текущий режим и приём
+     пищи — остальное живёт в модальном окне каталога (кнопка «Все рецепты
+     и поиск»). Так карточка рецептов занимает ~200px вместо полутора
+     экранов, а полный список из 4000+ позиций не тормозит прокрутку. */
+  var PREVIEW_COUNT = 3;
+  /* Состояние окна каталога: запрос, приём пищи и сколько строк отрисовано
+     (докрутка порциями — 4000 узлов разом вешают мобильный WebView). */
+  var cat = { q: '', meal: 'all', shown: 60 };
+  var CAT_STEP = 60;
 
   function recipesFor(mode, meal) {
     var out = [];
@@ -936,35 +963,127 @@
     el.innerHTML = h;
   }
 
+  /* Одна строка списка рецепта. Используется и в превью раздела, и в окне
+     каталога — разметка обязана совпадать, иначе стили расходятся. */
+  function recipeRow(r) {
+    return '<div class="gmd-rc" data-gmd="open" data-i="' + R.indexOf(r) + '">' +
+      '<div class="gmd-cover" aria-hidden="true">' + r.e + '</div>' +
+      '<div class="gmd-rb"><b>' + esc(r.n) + '</b>' +
+        '<span class="gmd-rmeta">' + MEALS[r.m] + ' · ' + r.t + ' мин · Б ' + r.p + ' Ж ' + r.f + ' У ' + r.c + '</span>' +
+      '</div>' +
+      '<span class="gmd-kcalbadge">' + r.k + '<em>ккал</em></span>' +
+    '</div>';
+  }
+
   function renderGrid() {
     var el = document.getElementById('gmdGrid');
     if (!el) return;
     var list = recipesFor(state.mode, mealFilter);
-    var shown = list.slice(0, visible);
+    var shown = list.slice(0, PREVIEW_COUNT);
     var h = '';
-    for (var i = 0; i < shown.length; i++) {
-      var r = shown[i];
-      /* Строка списка: эмодзи-плитка · название + метаданные · калории.
-         Режим в строке не подписываем — блок и так называется «под режим»,
-         а бейдж «универсально» на половине карточек был визуальным шумом. */
-      h += '<div class="gmd-rc" data-gmd="open" data-i="' + R.indexOf(r) + '">' +
-        '<div class="gmd-cover" aria-hidden="true">' + r.e + '</div>' +
-        '<div class="gmd-rb"><b>' + esc(r.n) + '</b>' +
-          '<span class="gmd-rmeta">' + MEALS[r.m] + ' · ' + r.t + ' мин · Б ' + r.p + ' Ж ' + r.f + ' У ' + r.c + '</span>' +
-        '</div>' +
-        '<span class="gmd-kcalbadge">' + r.k + '<em>ккал</em></span>' +
-      '</div>';
+    for (var i = 0; i < shown.length; i++) h += recipeRow(shown[i]);
+    if (!h) {
+      h = '<div class="gmd-cat-empty"><b>Под этот фильтр ничего нет</b>' +
+        'Смени приём пищи или открой полный каталог — там 4000+ блюд.</div>';
     }
     el.innerHTML = h;
+    /* Кнопка ведёт в окно каталога. Счётчик показывает, сколько всего
+       доступно, чтобы было понятно: три строки — это превью, а не всё. */
     var more = document.getElementById('gmdMore');
-    if (list.length > visible) {
+    if (more) {
       more.style.display = '';
-      more.textContent = 'Показать ещё ' + Math.min(visible, list.length - visible) + ' из ' + (list.length - visible);
-    } else {
-      more.style.display = 'none';
+      more.textContent = 'Все рецепты и поиск ›';
     }
     var cnt = document.getElementById('gmdRecCount');
     if (cnt) cnt.textContent = list.length + ' шт.';
+  }
+
+  /* ==================== ОКНО КАТАЛОГА РЕЦЕПТОВ ==================== */
+  /* Список для окна: тот же каталог R, но с поиском по названию/синонимам
+     и фильтром по приёму пищи. Режим здесь НЕ фильтруем — в окне человек
+     ищет конкретное блюдо, а не «что разрешено режимом». */
+  function catList() {
+    var idx = dishList(cat.q);
+    if (cat.meal === 'all') return idx;
+    var out = [];
+    for (var i = 0; i < idx.length; i++) {
+      if (R[idx[i]].m === cat.meal) out.push(idx[i]);
+    }
+    return out;
+  }
+
+  function catBodyHtml(list) {
+    if (!list.length) {
+      return '<div class="gmd-cat-empty"><b>Ничего не нашлось</b>' +
+        'Попробуй короче: «суп», «курица», «творог». Или добавь продукт вручную — вкладка «✍️ Вручную» в блоке «Что ты съел?».</div>';
+    }
+    var n = Math.min(cat.shown, list.length), h = '';
+    for (var i = 0; i < n; i++) h += recipeRow(R[list[i]]);
+    if (list.length > n) {
+      h += '<button class="gmd-more" data-gmd="catMore">Показать ещё ' +
+        Math.min(CAT_STEP, list.length - n) + ' из ' + (list.length - n) + '</button>';
+    }
+    return h;
+  }
+
+  function catMetaHtml(list) {
+    var n = Math.min(cat.shown, list.length);
+    return '<span>' + (list.length ? 'Показано ' + n + ' из ' + list.length : 'Нет совпадений') + '</span>' +
+      '<span>' + (cat.q ? 'поиск: «' + esc(cat.q) + '»' : 'весь каталог') + '</span>';
+  }
+
+  function renderCatBody() {
+    var body = document.getElementById('gmdCatBody');
+    if (!body) return;
+    var list = catList();
+    body.innerHTML = catBodyHtml(list);
+    var meta = document.getElementById('gmdCatMeta');
+    if (meta) meta.innerHTML = catMetaHtml(list);
+  }
+
+  function openCatalog() {
+    cat.q = '';
+    cat.meal = 'all';
+    cat.shown = CAT_STEP;
+    var h =
+      '<div class="gmd-cat-head">' +
+        '<h3>🍽 Все рецепты</h3>' +
+        '<div class="gmd-cat-search" id="gmdCatSearchWrap">' +
+          '<input id="gmdCatSearch" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"' +
+          ' autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Найти блюдо: борщ, пицца, творог…">' +
+          '<button class="gmd-cat-clear" data-gmd="catClear" aria-label="Очистить поиск">✕</button>' +
+        '</div>' +
+        '<div class="gmd-mealchips" id="gmdCatMeal">' +
+          '<button class="on" data-gmd="catMeal" data-meal="all">Все</button>' +
+          '<button data-gmd="catMeal" data-meal="b">Завтрак</button>' +
+          '<button data-gmd="catMeal" data-meal="l">Обед</button>' +
+          '<button data-gmd="catMeal" data-meal="d">Ужин</button>' +
+          '<button data-gmd="catMeal" data-meal="s">Перекус</button>' +
+        '</div>' +
+        '<div class="gmd-cat-meta" id="gmdCatMeta"></div>' +
+      '</div>' +
+      '<div class="gmd-cat-body" id="gmdCatBody"></div>' +
+      '<div class="gmd-cat-foot">Нажми на блюдо — откроется состав, шаги и кнопка «Я это съел»</div>';
+    showModal(h, 'gmd-cat-modal');
+    var inp = document.getElementById('gmdCatSearch');
+    if (inp) {
+      inp.addEventListener('input', function () {
+        cat.q = this.value;
+        cat.shown = CAT_STEP;
+        var wrap = document.getElementById('gmdCatSearchWrap');
+        if (wrap) wrap.classList.toggle('has-q', !!this.value);
+        renderCatBody();
+      });
+      inp.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); this.blur(); }
+      });
+      /* Автофокус только на десктопе: на iPhone программный фокус
+         выдвигает клавиатуру и перекрывает половину списка. */
+      if (!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '')) {
+        setTimeout(function () { try { inp.focus(); } catch (e) {} }, 240);
+      }
+    }
+    renderCatBody();
   }
 
   function renderAll() {
@@ -980,17 +1099,21 @@
     var ov = document.getElementById('gmdOverlay');
     if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
   }
-  function showModal(inner) {
+  /* extraClass нужен окну каталога: оно фиксированной высоты с собственной
+     прокруткой внутри (.gmd-cat-modal), а не общим скроллом .gmd-modal. */
+  function showModal(inner, extraClass) {
     closeModal();
     var ov = document.createElement('div');
     ov.id = 'gmdOverlay';
     ov.className = 'gmd-overlay';
-    ov.innerHTML = '<div class="gmd-modal"><button class="gmd-close" data-gmd="close">✕</button>' + inner + '</div>';
+    ov.innerHTML = '<div class="gmd-modal' + (extraClass ? ' ' + extraClass : '') + '">' +
+      '<button class="gmd-close" data-gmd="close">✕</button>' + inner + '</div>';
     ov.addEventListener('click', function (e) {
       if (e.target === ov) closeModal();
     });
     document.body.appendChild(ov);
-    ov.querySelector('.gmd-modal').scrollTop = 0;
+    var box = ov.querySelector('.gmd-modal');
+    if (box && !extraClass) box.scrollTop = 0;
   }
 
   function openRecipe(idx) {
@@ -2537,7 +2660,6 @@
       if (MODES[m]) {
         state.mode = m;
         save();
-        visible = 8;
         var boxM = document.getElementById('gmdModes');
         if (boxM) boxM.classList.remove('open');
         renderModes();
@@ -2549,15 +2671,36 @@
     }
     if (act === 'meal') {
       mealFilter = btn.getAttribute('data-meal');
-      visible = 8;
       var segs = document.querySelectorAll('#gmdMealSeg button');
       for (var i = 0; i < segs.length; i++) segs[i].classList.toggle('on', segs[i] === btn);
       renderGrid();
       return;
     }
-    if (act === 'more') {
-      visible += VISIBLE_STEP;
-      renderGrid();
+    if (act === 'recAll') {
+      openCatalog();
+      return;
+    }
+    if (act === 'catMeal') {
+      cat.meal = btn.getAttribute('data-meal') || 'all';
+      cat.shown = CAT_STEP;
+      var cm = document.querySelectorAll('#gmdCatMeal button');
+      for (var ci = 0; ci < cm.length; ci++) cm[ci].classList.toggle('on', cm[ci] === btn);
+      renderCatBody();
+      return;
+    }
+    if (act === 'catMore') {
+      cat.shown += CAT_STEP;
+      renderCatBody();
+      return;
+    }
+    if (act === 'catClear') {
+      cat.q = '';
+      cat.shown = CAT_STEP;
+      var ci2 = document.getElementById('gmdCatSearch');
+      if (ci2) { ci2.value = ''; try { ci2.focus(); } catch (e) {} }
+      var w2 = document.getElementById('gmdCatSearchWrap');
+      if (w2) w2.classList.remove('has-q');
+      renderCatBody();
       return;
     }
     if (act === 'open') {
