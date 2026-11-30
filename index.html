@@ -330,6 +330,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .card:hover{transform:none}
   .main-secondary{display:none}
 }
+/* Планшет и десктоп: верхняя панель sticky, поэтому при программной
+   прокрутке к якорю (switchView → scrollIntoView) её содержимое
+   перекрывало первые плитки раздела. Резервируем высоту панели. */
+@media(min-width:821px){
+  html{scroll-padding-top:calc(84px + env(safe-area-inset-top))}
+  #appShell .view{scroll-margin-top:calc(84px + env(safe-area-inset-top))}
+}
 @media(max-width:380px){
   .quick-grid{gap:8px}
   .quick-action{padding:10px 9px;gap:8px}
@@ -933,7 +940,7 @@ html:not([data-theme="light"]) .plan-water-line{--water-grad:linear-gradient(90d
    блок где-то остался, он не занимает места в интерфейсе. */
 .plan-metrics{display:none!important}
 
-.plan-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.plan-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-bottom:4px}
 .plan-chip{flex:1 1 auto;min-width:0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s,border-color .18s,transform .12s}
 .plan-chip:hover{border-color:var(--accent);color:var(--accent)}
 .plan-chip:active{transform:scale(.96)}
@@ -979,7 +986,7 @@ html:not([data-theme="light"]) .plan-ring-rows .row-water b{color:#7dd3fc}
 
 /* Чек-ин: свёрнутая карточка-кнопка */
 .gm-checkin-collapsed{padding:10px 12px}
-.gm-checkin-summary{display:flex;align-items:center;gap:10px;min-width:0}
+.gm-checkin-summary{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
 .gm-checkin-summary-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
 .gm-checkin-summary-text > b{display:block;font-size:13px;font-weight:750;color:var(--text);line-height:1.25;letter-spacing:-.1px}
 .gm-ci-ico{display:inline-block;margin-right:6px;font-size:13px;line-height:1;vertical-align:-1px}
@@ -1369,7 +1376,7 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <p>Функции ИИ-анализа техники и рекомендаций помечены в интерфейсе значком <strong>✨ ИИ</strong>. Они работают на устройстве на основе введённых вами данных. Если вы подключаете внешний сервис, приложение запрашивает отдельное согласие и указывает провайдера. Без согласия ИИ-функции не активируются.</p>
 
     <h3>4. Передача третьим лицам</h3>
-    <p>Мы не продаём и не передаём ваши персональные данные третьим лицам. Приложение не содержит рекламных SDK и сторонних трекеров.</p>
+    <p>Мы не продаём и не передаём ваши персональные данные третьим лицам. Приложение не содержит рекламных SDK, аналитики и сторонних трекеров.</p>
 
     <h3>4.1. Внешние сервисы (по вашему согласию)</h3>
     <p>Две функции могут обращаться к открытой базе <strong>Open Food Facts</strong> (Франция, некоммерческий проект, лицензия ODbL):</p>
@@ -1389,10 +1396,16 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <h3>7. Покупки и подписки</h3>
     <p>Приложение не содержит платных подписок и встроенных покупок. Все функции доступны без оплаты и без регистрации. Если в будущих версиях появится подписка, она будет оформляться <strong>только через официальный биллинг магазина</strong> (App Store / Google Play), а на экране оплаты до подтверждения будут показаны: цена, период автопродления, условия отмены, кнопка «Восстановить покупки» и ссылки на настоящие Условия и Политику.</p>
 
-    <h3>8. Дети</h3>
-    <p>Приложение не предназначено для детей младше 13 лет и не собирает данные о них осознанно.</p>
+    <h3>8. Дети и возрастные ограничения</h3>
+    <p>Приложение не предназначено для детей младше 13 лет и не собирает данные о них осознанно: регистрации нет, возраст не запрашивается, рекламы и профилирования нет. Если вы родитель и считаете, что ребёнок ввёл данные, удалите их через <strong>Настройки → Конфиденциальность и данные → Удалить все данные</strong> — запись исчезнет с устройства безвозвратно.</p>
 
-    <h3>9. Контакты</h3>
+    <h3>9. Ваши права (GDPR / CCPA)</h3>
+    <p>Поскольку данные не покидают устройство, вы реализуете все права самостоятельно и мгновенно: <strong>доступ</strong> — экран «Прогресс» и экспорт JSON; <strong>исправление</strong> — редактирование любой записи; <strong>удаление</strong> — «Удалить все данные»; <strong>переносимость</strong> — экспорт JSON/CSV; <strong>отзыв согласия</strong> — переключатель сетевого поиска. Запросы по адресу <strong>privacy@gymmind.app</strong> обрабатываются в течение 30 дней.</p>
+
+    <h3>10. Изменения политики</h3>
+    <p>Актуальная редакция всегда доступна на этом экране; дата обновления указана в начале. Существенные изменения сопровождаются уведомлением при запуске приложения.</p>
+
+    <h3>11. Контакты</h3>
     <p>По вопросам приватности: <strong>privacy@gymmind.app</strong></p>
   </div>
 </div>
@@ -1432,7 +1445,13 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <h3>7. Изменения условий</h3>
     <p>Условия могут обновляться вместе с версией приложения. Актуальная редакция всегда доступна на этом экране.</p>
 
-    <h3>8. Контакты</h3>
+    <h3>8. Возрастные ограничения</h3>
+    <p>Приложение предназначено для пользователей <strong>13 лет и старше</strong>. Лицам младше 18 лет рекомендуется использовать приложение с согласия родителей или опекуна. Приложение не является медицинским изделием и не заменяет наблюдение врача.</p>
+
+    <h3>9. ИИ-функции и их маркировка</h3>
+    <p>Функции, отмеченные в интерфейсе значком <strong>✨ ИИ</strong> (распознавание блюда по фото, подбор рекомендаций), используют автоматические алгоритмы. Вы всегда видите, что результат получен автоматически, и можете его отредактировать или отклонить — ни одно действие не выполняется без вашего подтверждения. Внешний сервис подключается только после отдельного согласия с указанием провайдера.</p>
+
+    <h3>10. Контакты</h3>
     <p>По вопросам условий: <strong>support@gymmind.app</strong></p>
   </div>
 </div>
