@@ -5,12 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="theme-color" content="#0b0f19" />
+<meta name="theme-color" content="#0b1220" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="GymMind" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="description" content="GymMind — ИИ-тренер, дневник тренировок, питание, видео-уроки и анализ техники." />
 <link rel="manifest" href="manifest.webmanifest" />
+<!-- Тема применяется ДО первой отрисовки: без вспышки светлого фона. -->
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('gm.theme') || 'system';
+    var dark = pref === 'dark' || pref === 'midnight' || pref === 'oled';
+    if (pref === 'system') {
+      dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+    var actual = pref === 'system' ? (dark ? 'dark' : 'light') : pref;
+    var root = document.documentElement;
+    root.setAttribute('data-theme', actual);
+    root.setAttribute('data-theme-pref', pref);
+    root.style.colorScheme = (actual === 'light') ? 'light' : 'dark';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', actual === 'light' ? '#f0f9ff' : actual === 'oled' ? '#000000' : '#0b1220');
+  } catch (e) { /* приватный режим — остаёмся на дефолте из CSS */ }
+})();
+</script>
+<script src="theme.js" defer></script>
 <script src="video-library.js" defer></script>
 <script src="diet-mode-sync.js" defer></script>
 <script src="diet-modes.js" defer></script>
@@ -19,11 +39,15 @@
 <link rel="stylesheet" href="recovery-map.css" />
 <link rel="stylesheet" href="mobile-ui.css" />
 <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="design-system.css" />
 <script src="gym-programs.js" defer></script>
 <script src="gym-timers.js" defer></script>
 <script src="gym-analytics.js" defer></script>
 <script src="gym-settings.js" defer></script>
 <script src="gym-ui.js" defer></script>
+<script src="rest-timer.js" defer></script>
+<script src="bottom-nav.js" defer></script>
+<script src="github-view.js" defer></script>
 <style id="gymmind-mobile-navigation-fixes">
 #appShell{--bg:#0b0f19;--tile:#141b2d;--tile2:#1a2236;--line:rgba(255,255,255,.08);--text:#e8eefc;--muted:#8b9ab5;--teal:#2dd4bf;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;width:100%;overflow-x:hidden;background:#0b0f19}
 #appShell .topbar-in{max-width:1120px;margin:auto}#appShell main.wrap{flex:1 1 auto;width:min(100%,1120px);margin:0 auto;padding:18px}#appShell .view{min-width:0}#appShell .view.active{display:block}#appShell .view:not(.active){display:none}#appShell .view.active>*,#appShell .bento>*{min-width:0}#appShell .bento{grid-template-columns:repeat(2,minmax(0,1fr))}#appShell .page-heading h2{font-size:25px}#appShell .quick-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}#appShell .template-grid,#appShell .exercise-library-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}#appShell .exercise-tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px}#appShell .exercise-tools .field{flex:1 1 180px;margin:0}#appShell .timer-widget{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;padding:12px;border:1px solid rgba(45,212,191,.25);border-radius:14px;background:rgba(45,212,191,.07)}#appShell .timer-time{font-variant-numeric:tabular-nums;font-size:23px}#appShell [hidden]{display:none!important}#appShell .tab-bar{display:none}
@@ -818,6 +842,9 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <div class="top-actions">
       <span class="chip" id="streakChip">🔥 0</span>
       <span class="chip grad" id="goalChip">Масса</span>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему оформления" title="Тема: системная" onclick="GMTheme.toggle()">
+        <span id="themeToggleIco" aria-hidden="true">🌗</span>
+      </button>
       <button class="hamburger" id="menuBtn" aria-label="Меню" aria-expanded="false" onclick="toggleNav()">
         <i></i><i></i><i></i>
       </button>
@@ -840,6 +867,7 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <button type="button" class="tab" data-view="progress">📈 Прогресс</button>
     <button type="button" class="tab" data-view="video">🎬 Видео</button>
     <button type="button" class="tab" data-view="ach">🏆 Достижения</button>
+    <button type="button" class="tab" data-view="about">ℹ️ О проекте</button>
   </div>
 </nav>
 
@@ -1425,6 +1453,11 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
     <div id="gmSettingsPane"></div>
   </section>
 
+  <section class="view" id="view-about">
+    <div class="page-heading"><h2>О проекте</h2><p>Исходный код, обратная связь и обновления.</p></div>
+    <div id="githubMount"></div>
+  </section>
+
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1432,23 +1465,19 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
   <div class="modal-box" id="modalBox"></div>
 </div>
 
-<!-- Нижняя навигация (Tab Bar) как в нативных приложениях -->
+<!-- Нижняя навигация (Tab Bar) как в нативных приложениях.
+     Раскладка: 2 таба · FAB (вставляется bottom-nav.js) · 2 таба + «Ещё».
+     FAB занимает центральную ячейку, поэтому табы не сжимаются на 360px. -->
 <nav class="tab-bar" id="tabBar" role="tablist" aria-label="Основная навигация">
   <button class="tb-btn active" type="button" role="tab" aria-selected="true" data-view="overview" aria-label="Обзор"><span class="tb-ico" aria-hidden="true">🏠</span><span class="tb-lbl">Обзор</span></button>
   <button class="tb-btn" type="button" role="tab" aria-selected="false" data-view="workout" aria-label="Тренировки"><span class="tb-ico" aria-hidden="true">🏋️</span><span class="tb-lbl">Тренировка</span></button>
+  <span class="tb-fab-slot" aria-hidden="true"></span>
   <button class="tb-btn" type="button" role="tab" aria-selected="false" data-view="food" aria-label="Питание"><span class="tb-ico" aria-hidden="true">🍽</span><span class="tb-lbl">Питание</span></button>
-  <button class="tb-btn" type="button" role="tab" aria-selected="false" data-view="progress" aria-label="Прогресс"><span class="tb-ico" aria-hidden="true">📈</span><span class="tb-lbl">Прогресс</span></button>
-  <div class="tb-more-wrap" id="mobileMoreWrap"><button class="tb-btn" id="mobileMoreButton" type="button" aria-label="Все остальные разделы" aria-haspopup="true" aria-expanded="false" onclick="window.toggleMobileMore()"><span class="tb-ico">☰</span><span class="tb-lbl">Ещё</span></button><div class="mobile-more-menu" id="mobileMoreMenu" hidden><button type="button" data-view="calendar"><span>📅</span>Календарь</button><button type="button" data-view="video"><span>🎬</span>Видео-уроки</button><button type="button" data-view="ach"><span>🏆</span>Достижения</button><button type="button" data-view="programs"><span>📋</span>Программы</button><button type="button" data-view="recovery"><span>🧬</span>Восстановление</button><button type="button" data-view="exercises"><span>⌕</span>Упражнения</button><button type="button" data-view="settings"><span>⚙️</span>Профиль и настройки</button></div></div>
+  <div class="tb-more-wrap" id="mobileMoreWrap"><button class="tb-btn" id="mobileMoreButton" type="button" aria-label="Все остальные разделы" aria-haspopup="true" aria-expanded="false" onclick="window.toggleMobileMore()"><span class="tb-ico">☰</span><span class="tb-lbl">Ещё</span></button><div class="mobile-more-menu" id="mobileMoreMenu" hidden><button type="button" data-view="progress"><span>📈</span>Прогресс</button><button type="button" data-view="calendar"><span>📅</span>Календарь</button><button type="button" data-view="video"><span>🎬</span>Видео-уроки</button><button type="button" data-view="ach"><span>🏆</span>Достижения</button><button type="button" data-view="programs"><span>📋</span>Программы</button><button type="button" data-view="recovery"><span>🧬</span>Восстановление</button><button type="button" data-view="exercises"><span>⌕</span>Упражнения</button><button type="button" data-view="settings"><span>⚙️</span>Профиль и настройки</button><button type="button" data-view="about"><span>ℹ️</span>О проекте</button></div></div>
 </nav>
 
-<!-- Плавающая панель таймера отдыха -->
-<div class="gm-rest-bar" id="gmRestBar" role="status" aria-live="polite">
-  <div class="rb-time" id="gmRestTime">01:30</div>
-  <div class="rb-label" id="gmRestLabel">Отдых</div>
-  <button class="rb-btn" type="button" onclick="GM.timers.adjustRest(-15)">−15</button>
-  <button class="rb-btn" type="button" onclick="GM.timers.adjustRest(15)">+15</button>
-  <button class="rb-btn skip" type="button" onclick="GM.timers.stopRest()">Пропустить</button>
-</div>
+<!-- Плавающая панель таймера отдыха удалена: единый индикатор —
+     пилюля #restPill из rest-timer.js (создаётся динамически). -->
 
 <!-- Полноэкранный таймер -->
 <div class="gm-fullscreen-timer" id="gmFullTimer" role="dialog" aria-modal="true" aria-label="Таймер">
@@ -4203,6 +4232,25 @@ document.addEventListener('gm:mode', function () {
 restoreView();
 renderAll();
 restoreScroll();
+
+/* ---------- Синхронизация иконки переключателя темы в шапке ---------- */
+(function () {
+  var ICONS = { light: '☀️', dark: '🌙', system: '🌗', midnight: '🌙', oled: '⚫' };
+  var LABELS = { light: 'Светлая', dark: 'Тёмная', system: 'Системная', midnight: 'Тёмная', oled: 'OLED' };
+  function syncThemeButton() {
+    var btn = document.getElementById('themeToggle');
+    var ico = document.getElementById('themeToggleIco');
+    if (!btn || !window.GMTheme) return;
+    var pref = GMTheme.current();
+    var actual = GMTheme.actual();
+    if (ico) ico.textContent = ICONS[pref] || ICONS[actual] || '🌗';
+    btn.setAttribute('title', 'Тема: ' + (LABELS[pref] || pref));
+    btn.setAttribute('aria-label', 'Тема: ' + (LABELS[pref] || pref) + '. Нажмите, чтобы переключить');
+  }
+  window.addEventListener('gm:themechange', syncThemeButton);
+  document.addEventListener('DOMContentLoaded', syncThemeButton);
+  syncThemeButton();
+})();
 })();
 </script>
 </body>
