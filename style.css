@@ -269,6 +269,15 @@
   letter-spacing: 0.01em;
 }
 
+/* На узких экранах подпись «Тренировка» не влезает в колонку панели
+   при 10.5px и обрезается многоточием. Уменьшаем трекинг — этого
+   достаточно, чтобы слово уместилось без потери читаемости. */
+@media (max-width: 430px) {
+  #appShell .tb-btn .tb-lbl {
+    letter-spacing: -0.3px;
+  }
+}
+
 #appShell .tb-more-wrap {
   position: relative;
   display: flex;
