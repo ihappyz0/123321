@@ -304,9 +304,13 @@ html[data-theme="light"] .gm-privacy-close:hover { background: #dceefb; }
     /* --nav-h публикуется из bottom-nav.js по фактической высоте панели,
        поэтому контент никогда не уезжает под неё.
        +34px — запас под «выступ» плавающей кнопки (nav-fab, margin-top:-22px),
-       иначе последний ряд кнопок в карточке уходил под FAB на 375px. */
-    padding-bottom: calc(var(--nav-h) + 34px) !important;
-    scroll-padding-bottom: calc(var(--nav-h) + 28px);
+       иначе последний ряд кнопок в карточке уходил под FAB на 375px.
+       +52px — дополнительный запас: FAB выступает над панелью на 22px и
+       имеет диаметр 56px, то есть перекрывает контент ещё на ~34px выше
+       кромки панели. Без этого запаса чип «Другое» (iPhone SE) и кнопка
+       «Записать еду» (iPhone 15) попадали ровно под FAB. */
+    padding-bottom: calc(var(--nav-h) + 52px) !important;
+    scroll-padding-bottom: calc(var(--nav-h) + 52px);
   }
   /* Панель: отступы и высоту задаёт design-system.css (--nav-pad-b).
      Здесь НЕ переопределяем padding-bottom/min-height — это ломало высоту
