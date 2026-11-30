@@ -8,7 +8,7 @@
     "web": "node scripts/build-web.mjs",
     "add:android": "npx cap add android",
     "add:ios": "npx cap add ios",
-    "assets": "npx @capacitor/assets generate --iconBackgroundColor \"#0b0f19\" --iconBackgroundColorDark \"#0b0f19\" --splashBackgroundColor \"#0b0f19\" --splashBackgroundColorDark \"#0b0f19\"",
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor \"#f0f9ff\" --iconBackgroundColorDark \"#0b0d10\" --splashBackgroundColor \"#f0f9ff\" --splashBackgroundColorDark \"#0b0d10\"",
     "sync": "npm run web && npx cap sync",
     "android": "npm run sync && npx cap open android",
     "ios": "npm run sync && npx cap open ios",
@@ -16,6 +16,7 @@
     "ios:run": "npm run sync && cd ios/App && pod install && open App.xcworkspace"
   },
   "dependencies": {
+    "@capacitor/browser": "^6.0.3",
     "@capacitor/core": "^6.1.2",
     "react": "^18.3.1",
     "react-body-highlighter": "^2.0.3",
