@@ -333,6 +333,45 @@
 .gm-progress-link { width: 100%; min-height: 44px; }
 
 /* ---------- Модалка записи тренировки ---------- */
+/* Шапка модалки с заголовком и кнопкой закрытия.
+   Появляется, когда openModal вызывают с двумя аргументами
+   (title, html) — см. index.html, функция openModal. */
+.gm-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+}
+.gm-modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text, #0f172a);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gm-modal-x {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-2, #f1f5f9);
+  color: var(--text-muted, #64748b);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gm-modal-x:active { background: var(--border, #e2e8f0); }
 .gm-modal-body { padding: 4px 0; }
 .gm-modal-foot {
   display: flex;
@@ -344,6 +383,24 @@
   flex-wrap: wrap;
 }
 .gm-ql-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+/* На узких экранах строка подхода не влезает в 5 колонок —
+   переводим в две строки: название сверху, поля ниже. */
+@media (max-width: 430px) {
+  .gm-ql-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 36px;
+    grid-template-areas:
+      "name name name del"
+      "sets reps weight weight";
+    row-gap: 6px;
+  }
+  .gm-ql-name { grid-area: name; }
+  .gm-ql-row input:nth-of-type(1) { grid-area: sets; }
+  .gm-ql-row input:nth-of-type(2) { grid-area: reps; }
+  .gm-ql-row input:nth-of-type(3) { grid-area: weight; }
+  .gm-ql-del { grid-area: del; }
+  .gm-modal-foot { flex-direction: column-reverse; }
+  .gm-modal-foot .btn { width: 100%; min-height: 44px; }
+}
 .gm-ql-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 56px 64px 64px 36px;
