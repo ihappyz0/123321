@@ -11,6 +11,7 @@
   var GM = global.GM = global.GM || {};
 
   /* ---------- Мост к ядру ---------- */
+  GM.core = GM.core || {};
   GM.state = function () { return global.S || {}; };
   GM.save = function () { if (typeof global.save === 'function') global.save(); };
   GM.toast = function (m) { if (typeof global.toast === 'function') global.toast(m); };
@@ -853,7 +854,14 @@
       if (tab === 'programs') renderProgramsPane();
       if (tab === 'timers') renderTimersPane();
       if (tab === 'recovery') mountRecovery();
-      if (tab === 'history' && typeof global.renderWorkout === 'function') global.renderWorkout();
+      if (tab === 'history') {
+        /* renderWorkout объявлена как function declaration внутри IIFE ядра index.html
+           и НЕ попадает в window — вызываем через мост GM.core, иначе вкладка «История» пустая */
+        var rw = (GM.core && typeof GM.core.renderWorkout === 'function')
+          ? GM.core.renderWorkout
+          : (typeof global.renderWorkout === 'function' ? global.renderWorkout : null);
+        if (rw) { try { rw(); } catch (e) { if (global.console) console.warn('renderWorkout:', e); } }
+      }
     },
     startProgram: function (id) {
       var p = P().getProgram(id);
