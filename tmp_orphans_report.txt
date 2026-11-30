@@ -1,0 +1,41 @@
+=== 1. КНОПКИ data-* без обработчика ===
+   итого атрибутов без JS-читателя: 0
+
+=== 2. inline-обработчики onclick/onchange в HTML ===
+   найдено: 88
+   onclick    GMTheme.toggle()
+   onclick    toggleNav()
+   onclick    closeNav()
+   onclick    window.startWorkout()
+   onclick    switchView('programs')
+   onclick    switchView('exercises')
+   onclick    switchView('recovery')
+   onclick    addWater(200)
+   onclick    addWater(250)
+   onclick    addWater(500)
+   onclick    resetWater()
+   onclick    addWater(200)
+   onclick    addWater(250)
+   onclick    addWater(500)
+   onclick    resetWater()
+   onclick    GM.ui.showSubtab('active', this)
+   onclick    GM.ui.showSubtab('programs', this)
+   onclick    GM.ui.showSubtab('timers', this)
+   onclick    GM.ui.showSubtab('recovery', this)
+   onclick    GM.ui.showSubtab('history', this)
+   onclick    window.startWorkout()
+   onclick    switchView('programs')
+   onclick    switchView('exercises')
+   onclick    switchView('recovery')
+   oninput    exSearchInput(this.value)
+
+=== 3. НЕВЫЗЫВАЕМЫЕ функции (объявлены, но нет вызовов) ===
+   collections.js -> mountAll
+   diet-modes.js -> onPhotoChosen, onClick
+   gym-analytics.js -> trackedExercises, exerciseHistory, personalRecords, checkPR, weeklyVolume, muscleSets, weightSeries, lineChart, barChart, photoAdd, photoAll, photoDelete, challenges
+   gym-programs.js -> getExercise, exName, muscleName, getProgram, alternatives, nextTarget, epley, strengthLevel, weekdayOfProgram
+   gym-settings.js -> applyTheme, toggleModule, savePass, openPassFullscreen, closePass, exportJSON, exportCSV, importCSV, importJSON, resetAll
+   gym-timers.js -> speak, startRest, adjustRest, openFull, closeFull, toggleFull
+   gym-ui.js -> ensureActive, ensureActiveOrStart
+   rest-timer.js -> start, stop, adjust, isRunning
+   theme.js -> toggle, current, actual
