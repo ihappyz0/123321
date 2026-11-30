@@ -2557,14 +2557,18 @@
     host.innerHTML = HTML;
     var root = findRoot();
     if (root) {
-      /* Карточка «Добавки на сегодня» живёт в том же контейнере, но должна
-         идти сразу за карточкой «Режим питания и калории на день», а не
-         перед ней. Поэтому вставляем блок режима перед карточкой добавок,
-         если она есть, иначе — первым элементом контейнера. */
+      /* Карточка «Добавки на сегодня» (#suppCard) должна стоять ПЕРВОЙ в
+         разделе «Питание» — выше карточки «Режим питания и калории на день».
+         Поэтому карточки модуля вставляем сразу ПОСЛЕ неё, а не перед ней.
+         Если карточки добавок нет — вставляем первым элементом контейнера. */
       var supp = document.getElementById('suppCard');
-      if (supp && supp.parentNode === root) root.insertBefore(host, supp);
-      else if (root.firstChild) root.insertBefore(host, root.firstChild);
-      else root.appendChild(host);
+      if (supp && supp.parentNode === root) {
+        root.insertBefore(host, supp.nextSibling);
+      } else if (root.firstChild) {
+        root.insertBefore(host, root.firstChild);
+      } else {
+        root.appendChild(host);
+      }
     } else {
       document.body.appendChild(host);
     }
