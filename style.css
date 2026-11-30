@@ -813,6 +813,11 @@ html[data-theme="oled"] #appShell .mobile-more-menu button.active {
 }
 
 #appShell .plan-ring-rows .row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
   padding: 7px 10px;
   border: 1px solid var(--line);
   border-radius: var(--r-xs);
@@ -821,8 +826,27 @@ html[data-theme="oled"] #appShell .mobile-more-menu button.active {
 }
 
 #appShell .plan-ring-rows .row b {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
   font-weight: 800;
+}
+
+/* Скрытые контейнеры плана дня не должны «протекать» через display:flex/grid */
+#appShell .plan-details[hidden],
+#appShell .plan-ring-rows[hidden] {
+  display: none !important;
+}
+
+/* В раскрытом режиме полосы скрыты — детали не дублируют те же цифры */
+#appShell .plan-card-top.plan-expanded .plan-split {
+  display: none !important;
+}
+
+#appShell .plan-ring-rows {
+  display: grid;
+  gap: 6px;
 }
 
 #appShell .plan-row {
