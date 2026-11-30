@@ -210,6 +210,22 @@
     }
   })();
 
+  /* Индекс объекта рецепта в массиве R.
+     Раньше recipeRow() вызывал R.indexOf(r) — линейный поиск по 4000+
+     записям на КАЖДУЮ отрисованную строку. В превью из трёх строк это
+     незаметно, но в окне каталога при «Показать ещё» до конца списка
+     превращалось в квадратичный обход. Кэш заполняется один раз после
+     слияния баз и переживает перерисовки. */
+  var R_INDEX = new WeakMap();
+  function recipeIndex(r) {
+    if (!r || typeof r !== 'object') return -1;
+    var i = R_INDEX.get(r);
+    if (i !== undefined && R[i] === r) return i;
+    i = R.indexOf(r);
+    if (i >= 0) R_INDEX.set(r, i);
+    return i;
+  }
+
   /* ==================== СОВЕТЫ ПО ЕДЕ И ВОДЕ ==================== */
   var FOOD_TIPS = {
     bulk: [
@@ -325,7 +341,10 @@
     return 1.45;
   }
   function targets() {
-    var m = MODES[state.mode];
+    /* Тот же фолбэк, что и в renderModes: устаревший ключ режима в
+       localStorage иначе ронял расчёт норм с TypeError, и весь блок
+       «Режим питания и калории» оставался без цифр. */
+    var m = MODES[state.mode] || MODES[MODE_ORDER[0]];
     var p = activeProfile();
     var kcal;
     if (p && p.weight && p.height && p.age) {
@@ -444,12 +463,12 @@
         '<h3><span class="ico">🍽</span> Рецепты под режим</h3>' +
         '<span class="gmd-rec-count" id="gmdRecCount"></span>' +
       '</div>' +
-      '<div class="gmd-mealchips" id="gmdMealSeg">' +
-        '<button class="on" data-gmd="meal" data-meal="all">Все</button>' +
-        '<button data-gmd="meal" data-meal="b">Завтрак</button>' +
-        '<button data-gmd="meal" data-meal="l">Обед</button>' +
-        '<button data-gmd="meal" data-meal="d">Ужин</button>' +
-        '<button data-gmd="meal" data-meal="s">Перекус</button>' +
+      '<div class="gmd-mealchips" id="gmdMealSeg" role="tablist" aria-label="Приём пищи">' +
+        '<button class="on" role="tab" aria-selected="true" data-gmd="meal" data-meal="all">Все</button>' +
+        '<button role="tab" aria-selected="false" data-gmd="meal" data-meal="b">Завтрак</button>' +
+        '<button role="tab" aria-selected="false" data-gmd="meal" data-meal="l">Обед</button>' +
+        '<button role="tab" aria-selected="false" data-gmd="meal" data-meal="d">Ужин</button>' +
+        '<button role="tab" aria-selected="false" data-gmd="meal" data-meal="s">Перекус</button>' +
       '</div>' +
       '<div class="gmd-rlist" id="gmdGrid"></div>' +
       '<button class="gmd-more" id="gmdMore" data-gmd="recAll">Все рецепты и поиск ›</button>' +
@@ -815,7 +834,11 @@
     var out = [];
     for (var i = 0; i < R.length; i++) {
       var r = R[i];
-      if (r.md.indexOf(mode) < 0) continue;
+      /* md (список режимов) есть не у всех записей: продукты, добавленные
+         пользователем через «Сохранить в базу», и часть позиций food-db
+         приходят без него. r.md.indexOf(...) на undefined ронял всю
+         отрисовку блока рецептов. */
+      if (!r.md || r.md.indexOf(mode) < 0) continue;
       if (meal !== 'all' && r.m !== meal) continue;
       out.push(r);
     }
@@ -834,7 +857,7 @@
     if (left <= 0) return null;
     var best = null, diff = 1e9;
     for (var i = 0; i < R.length; i++) {
-      if (R[i].md.indexOf(state.mode) < 0) continue;
+      if (!R[i].md || R[i].md.indexOf(state.mode) < 0) continue;
       var d = Math.abs(R[i].k - left);
       if (d < diff) { diff = d; best = R[i]; }
     }
@@ -845,7 +868,11 @@
   function renderModes() {
     var box = document.getElementById('gmdModes');
     if (!box) return;
-    var cur = MODES[state.mode];
+    /* Фолбэк обязателен: state.mode читается из localStorage и после
+       переименования режима в новой версии может указывать на ключ,
+       которого в MODES больше нет. Без него cur.ico ниже падал с
+       TypeError, и панель режимов оставалась пустой. */
+    var cur = MODES[state.mode] || MODES[MODE_ORDER[0]];
     var h = '<button class="gmd-mode-trigger" data-gmd="modeToggle">' +
       '<span class="gmd-mt-left"><b>' + cur.ico + '</b>' + esc(cur.name) + '</span>' +
       '<span class="gmd-mt-arrow">▼</span>' +
@@ -856,10 +883,8 @@
     }
     h += '</div>';
     box.innerHTML = h;
-    /* БАГ (исправлено): MODES[state.mode] мог не существовать (режим из
-       старой версии localStorage после переименования), и обращение к
-       .desc падало с TypeError — панель режимов оставалась пустой. */
-    var cur = MODES[state.mode] || MODES[MODE_ORDER[0]];
+    /* cur уже вычислен выше с фолбэком — повторное объявление через var
+       было безвредным, но дублировало логику и путало при чтении. */
     var descEl = document.getElementById('gmdDesc');
     if (descEl) descEl.textContent = cur.desc;
     var tips = cur.tips || [], th = '';
@@ -979,10 +1004,16 @@
   /* Одна строка списка рецепта. Используется и в превью раздела, и в окне
      каталога — разметка обязана совпадать, иначе стили расходятся. */
   function recipeRow(r) {
-    return '<div class="gmd-rc" data-gmd="open" data-i="' + R.indexOf(r) + '">' +
+    /* У продуктов из food-db.js нет поля t (время готовки) — раньше в
+       строке каталога выводилось «undefined мин». Собираем метаданные
+       по частям: показываем только то, что реально задано. */
+    var meta = [MEALS[r.m] || 'Приём пищи'];
+    if (r.t) meta.push(r.t + ' мин');
+    meta.push('Б ' + r.p + ' Ж ' + r.f + ' У ' + r.c);
+    return '<div class="gmd-rc" data-gmd="open" data-i="' + recipeIndex(r) + '">' +
       '<div class="gmd-cover" aria-hidden="true">' + r.e + '</div>' +
       '<div class="gmd-rb"><b>' + esc(r.n) + '</b>' +
-        '<span class="gmd-rmeta">' + MEALS[r.m] + ' · ' + r.t + ' мин · Б ' + r.p + ' Ж ' + r.f + ' У ' + r.c + '</span>' +
+        '<span class="gmd-rmeta">' + meta.join(' · ') + '</span>' +
       '</div>' +
       '<span class="gmd-kcalbadge">' + r.k + '<em>ккал</em></span>' +
     '</div>';
@@ -1136,6 +1167,13 @@
   function openRecipe(idx) {
     var r = R[idx];
     if (!r) return;
+    /* Записи из food-db.js содержат только КБЖУ (n/e/m/md/k/p/f/c/al/g) —
+       полей ing (состав) и st (шаги) у них нет. Раньше r.ing.map(...)
+       падал с TypeError, и клик по любому продукту из базы в окне
+       каталога не открывал карточку вообще. Показываем блоки только
+       когда данные реально есть. */
+    var ing = Array.isArray(r.ing) ? r.ing : null;
+    var st = Array.isArray(r.st) ? r.st : null;
     var h = '<div class="gmd-mcover">' + r.e + '</div>' +
       '<h3>' + esc(r.n) + '</h3>' +
       '<div class="gmd-mmeta">' +
@@ -1143,13 +1181,15 @@
         '<span class="tag green">Б ' + r.p + ' г</span>' +
         '<span class="tag red">Ж ' + r.f + ' г</span>' +
         '<span class="tag teal">У ' + r.c + ' г</span>' +
-        '<span class="tag">⏱ ' + r.t + ' мин</span>' +
-        '<span class="tag">' + MEALS[r.m] + '</span>' +
+        '<span class="tag">⏱ ' + (r.t || 0) + ' мин</span>' +
+        '<span class="tag">' + (MEALS[r.m] || 'Приём пищи') + '</span>' +
       '</div>' +
-      '<div class="gmd-h4">Что взять (на 1 порцию)</div>' +
-      '<ul class="gmd-ul">' + r.ing.map(li).join('') + '</ul>' +
-      '<div class="gmd-h4">Как готовить — по шагам</div>' +
-      '<ol class="gmd-ol">' + r.st.map(li).join('') + '</ol>' +
+      (ing ? '<div class="gmd-h4">Что взять (на 1 порцию)</div>' +
+        '<ul class="gmd-ul">' + ing.map(li).join('') + '</ul>' : '') +
+      (st ? '<div class="gmd-h4">Как готовить — по шагам</div>' +
+        '<ol class="gmd-ol">' + st.map(li).join('') + '</ol>' : '') +
+      (!ing && !st ? '<div class="gmd-note">Это продукт из базы КБЖУ: состав и шаги приготовления для него не заданы. Указан вес порции' +
+        (r.g ? ' — ' + r.g + ' г' : '') + ', калории и БЖУ на неё.</div>' : '') +
       '<div class="btn-row">' +
         '<button class="btn primary full" data-gmd="eat" data-i="' + idx + '">✓ Я это съел</button>' +
         '<button class="btn full" data-gmd="video" data-i="' + idx + '">▶ Видео, как готовить</button>' +
@@ -1290,7 +1330,10 @@
     if (!words.length) {
       var own = [], other = [];
       for (i = 0; i < R.length; i++) {
-        if (R[i].md.indexOf(state.mode) >= 0) own.push(i);
+        /* Записи без md (пользовательские продукты) не относятся ни к
+           одному режиму — раньше R[i].md.indexOf(...) падал с TypeError
+           и поиск по каталогу не открывался вовсе. */
+        if (R[i].md && R[i].md.indexOf(state.mode) >= 0) own.push(i);
         else other.push(i);
       }
       return own.concat(other);
@@ -2441,6 +2484,14 @@
       return;
     }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+      /* Пока пользователь ждал разрешения на камеру, он мог уйти с
+         вкладки «Штрихкод» — stopBarcode() уже отработал и обнулил
+         bcStream. Тогда новый поток нужно сразу погасить, иначе камера
+         остаётся включённой до перезагрузки страницы. */
+      if (!document.getElementById('gmdBcVideo')) {
+        try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        return;
+      }
       bcStream = s;
       video.srcObject = s;
       try { video.play(); } catch (e) {}
@@ -2554,8 +2605,8 @@
       '<div class="field" style="margin-top:4px"><label>Название блюда</label><input id="gmdMn" placeholder="Шаурма с курицей"></div>' +
       '<div class="field"><label>Вес порции, г</label><input id="gmdMg" type="number" inputmode="numeric" placeholder="250"></div>' +
       '<div class="gmd-tabs gmd-tabs-2" id="gmdManualMode" style="margin:4px 0 10px">' +
-        '<button class="on" data-gmd="manmode" data-m="portion">КБЖУ на всю порцию</button>' +
-        '<button data-gmd="manmode" data-m="100">КБЖУ на 100 г</button>' +
+        '<button class="' + (manMode === 'portion' ? 'on' : '') + '" data-gmd="manmode" data-m="portion" aria-selected="' + (manMode === 'portion' ? 'true' : 'false') + '">КБЖУ на всю порцию</button>' +
+        '<button class="' + (manMode === '100' ? 'on' : '') + '" data-gmd="manmode" data-m="100" aria-selected="' + (manMode === '100' ? 'true' : 'false') + '">КБЖУ на 100 г</button>' +
       '</div>' +
       '<div class="grid2">' +
         '<div class="field"><label>Ккал</label><input id="gmdMk" type="number" inputmode="numeric" placeholder="450"></div>' +
@@ -2700,9 +2751,15 @@
       return;
     }
     if (act === 'meal') {
-      mealFilter = btn.getAttribute('data-meal');
+      mealFilter = btn.getAttribute('data-meal') || 'all';
       var segs = document.querySelectorAll('#gmdMealSeg button');
-      for (var i = 0; i < segs.length; i++) segs[i].classList.toggle('on', segs[i] === btn);
+      for (var i = 0; i < segs.length; i++) {
+        var isOnSeg = segs[i] === btn;
+        segs[i].classList.toggle('on', isOnSeg);
+        /* aria-selected синхронизируем вместе с классом — раньше он
+           оставался на первой кнопке при любом переключении. */
+        segs[i].setAttribute('aria-selected', isOnSeg ? 'true' : 'false');
+      }
       renderGrid();
       return;
     }
@@ -2866,7 +2923,13 @@
     if (act === 'manmode') {
       manMode = btn.getAttribute('data-m') === '100' ? '100' : 'portion';
       var mmB = document.querySelectorAll('#gmdManualMode button');
-      for (var mi = 0; mi < mmB.length; mi++) mmB[mi].classList.toggle('on', mmB[mi] === btn);
+      for (var mi = 0; mi < mmB.length; mi++) {
+        var isOnM = mmB[mi] === btn;
+        mmB[mi].classList.toggle('on', isOnM);
+        /* aria-selected синхронизируем вместе с классом: раньше он
+           оставался «true» на первой кнопке при любом переключении. */
+        mmB[mi].setAttribute('aria-selected', isOnM ? 'true' : 'false');
+      }
       manualCalc();
       return;
     }
