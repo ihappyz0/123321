@@ -2,7 +2,7 @@
    Офлайн-режим: precache всего приложения при установке,
    мгновенная отдача из кэша, фоновая догрузка обновлений. */
 
-const VERSION = 'gymmind-v53';
+const VERSION = 'gymmind-v54';
 const CACHE = VERSION;
 
 /* Ядро приложения — обязательный precache.
