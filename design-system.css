@@ -99,6 +99,16 @@ html[data-theme="light"] {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Карта восстановления (SVG): светлая тема */
+  --rec-idle: #cbd5e1;
+  --rec-base: #e2e8f0;
+  --rec-base-edge: #94a3b8;
+  --rec-trained: #ef4444;
+  --rec-trained-edge: #fca5a5;
+  --rec-recovering: #f59e0b;
+  --rec-recovering-edge: #fcd34d;
+  --rec-ready: #10b981;
 }
 
 /* ---------- 2. Тёмная тема ---------- */
@@ -157,6 +167,17 @@ html[data-theme="midnight"] {
   --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.42), 0 14px 32px rgba(0, 0, 0, 0.38);
   --shadow-3: 0 10px 26px rgba(0, 0, 0, 0.5), 0 28px 64px rgba(0, 0, 0, 0.52);
   --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  /* Карта восстановления (SVG): тёмная тема */
+  /* (значения ниже переопределяют светлые токены) */
+  --rec-idle: #334155;
+  --rec-base: #1e293b;
+  --rec-base-edge: #475569;
+  --rec-trained: #ef4444;
+  --rec-trained-edge: #fca5a5;
+  --rec-recovering: #f59e0b;
+  --rec-recovering-edge: #fcd34d;
+  --rec-ready: #10b981;
 }
 
 /* OLED — чистый чёрный */
@@ -298,14 +319,18 @@ body {
 }
 
 /* ---------- 5. Контейнер и сетки ---------- */
-#appShell main,
-#appShell .view {
+/* Отступы и ширину задаёт main.wrap (см. gymmind-app-shell-base в index.html).
+   Здесь НЕ дублируем padding у .view — иначе получается двойной отступ
+   и контент «съезжает» на мобиле. */
+#appShell main {
   width: 100%;
   max-width: 1200px;
   margin-inline: auto;
-  padding-left: max(var(--space-4), var(--safe-left));
-  padding-right: max(var(--space-4), var(--safe-right));
-  padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + var(--space-6));
+  box-sizing: border-box;
+}
+#appShell .view {
+  width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
 }
 
