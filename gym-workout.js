@@ -67,8 +67,8 @@
         title: 'Сегодня уже тренировались 💪',
         sub: 'Отличная работа! Можно сделать лёгкую растяжку или отдохнуть.',
         actions: [
-          { label: 'Растяжка 10 мин', fn: 'GM.workout.startPreset("stretch")' },
-          { label: 'Записать ещё одну', fn: 'GM.workout.openQuickLog()' }
+          { label: 'Растяжка 10 мин', action: 'preset-stretch' },
+          { label: 'Записать ещё одну', action: 'quick-log' }
         ]
       };
     }
@@ -77,8 +77,8 @@
         title: 'Начнём с первого шага',
         sub: 'У вас пока нет тренировок. Предлагаю короткую тренировку дома — 20 минут, без инвентаря.',
         actions: [
-          { label: 'Дом 20 мин', fn: 'GM.workout.startPreset("home20")' },
-          { label: 'Выбрать программу', fn: 'GM.workout.openPrograms()' }
+          { label: 'Дом 20 мин', action: 'preset-home20' },
+          { label: 'Выбрать программу', action: 'programs' }
         ]
       };
     }
@@ -99,8 +99,8 @@
         title: 'Пора поработать над ногами',
         sub: 'Последние тренировки были в основном на верх тела. Предлагаю день ног.',
         actions: [
-          { label: 'Зал — низ тела', fn: 'GM.workout.startPreset("legs")' },
-          { label: 'Дом — ноги', fn: 'GM.workout.startPreset("home20")' }
+          { label: 'Зал — низ тела', action: 'preset-legs' },
+          { label: 'Дом — ноги', action: 'preset-home20' }
         ]
       };
     }
@@ -109,8 +109,8 @@
         title: 'Пора поработать над верхом',
         sub: 'Ноги получали нагрузку чаще. Предлагаю тренировку на верх тела.',
         actions: [
-          { label: 'Зал — верх тела', fn: 'GM.workout.startPreset("upper")' },
-          { label: 'Дом — верх', fn: 'GM.workout.startPreset("home20")' }
+          { label: 'Зал — верх тела', action: 'preset-upper' },
+          { label: 'Дом — верх', action: 'preset-home20' }
         ]
       };
     }
@@ -124,8 +124,8 @@
         title: 'Давно не тренировались',
         sub: 'Прошло ' + daysSince + ' дн. Начните с умеренной нагрузки, чтобы вернуться в ритм.',
         actions: [
-          { label: 'Дом 20 мин', fn: 'GM.workout.startPreset("home20")' },
-          { label: 'Растяжка 10 мин', fn: 'GM.workout.startPreset("stretch")' }
+          { label: 'Дом 20 мин', action: 'preset-home20' },
+          { label: 'Растяжка 10 мин', action: 'preset-stretch' }
         ]
       };
     }
@@ -133,8 +133,8 @@
       title: 'Продолжайте в том же духе',
       sub: 'Баланс нагрузки в порядке. Можно повторить последнюю тренировку или взять программу.',
       actions: [
-        { label: 'Повторить последнюю', fn: 'GM.workout.continueLast()' },
-        { label: 'Из программы', fn: 'GM.workout.openPrograms()' }
+        { label: 'Повторить последнюю', action: 'continue-last' },
+        { label: 'Из программы', action: 'programs' }
       ]
     };
   }
@@ -148,11 +148,44 @@
     var titleEl = host.querySelector('.gm-today-title');
     if (titleEl) titleEl.textContent = r.title;
     if (sub) sub.textContent = r.sub;
+    bindTodayActions();
     if (acts) {
+      /* БАГ (исправлено): действия рендерились как onclick="GM.workout.startPreset("stretch")"
+         — двойные кавычки внутри атрибута рвали HTML, кнопка теряла обработчик
+         и становилась не кликабельной. Теперь пишем действие в data-action
+         (без кавычек) и ловим его делегированием ниже. */
       acts.innerHTML = r.actions.map(function (a) {
-        return '<button type="button" class="gm-today-btn" onclick="' + a.fn + '">' + esc(a.label) + '</button>';
+        return '<button type="button" class="gm-today-btn" data-action="' + esc(a.action) + '">' +
+          esc(a.label) + '</button>';
       }).join('');
     }
+  }
+
+  /* Делегирование кликов по кнопкам карточки «Что делать сегодня?».
+     Один обработчик на контейнер — работает и после перерисовки innerHTML. */
+  var TODAY_ACTIONS = {
+    'preset-home20': function () { startPreset('home20'); },
+    'preset-legs': function () { startPreset('legs'); },
+    'preset-upper': function () { startPreset('upper'); },
+    'preset-stretch': function () { startPreset('stretch'); },
+    'preset-outdoor': function () { startPreset('outdoor'); },
+    'quick-log': function () { openQuickLog(); },
+    'continue-last': function () { continueLast(); },
+    'programs': function () { openPrograms(); },
+    'blank': function () { startBlank(); }
+  };
+
+  function bindTodayActions() {
+    var acts = el('gmTodayActions');
+    if (!acts || acts.getAttribute('data-bound') === '1') return;
+    acts.setAttribute('data-bound', '1');
+    acts.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+      if (!btn) return;
+      var key = btn.getAttribute('data-action');
+      var fn = TODAY_ACTIONS[key];
+      if (fn) { e.preventDefault(); fn(); }
+    });
   }
 
   /* ---------- Пресеты ---------- */
@@ -246,7 +279,16 @@
   }
 
   function openPrograms() {
-    if (typeof global.switchView === 'function') global.switchView('programs');
+    /* БАГ (исправлено): раньше здесь вызывался switchView('programs'), но
+       раздела с таким id нет — «Программы» это ПОДТАБ внутри «Тренировки».
+       switchView молча ничего не делал, и кнопка «Программы» в карточке
+       рекомендации была не кликабельной. Теперь открываем подтаб. */
+    if (GM.ui && typeof GM.ui.openWorkoutTab === 'function') {
+      GM.ui.openWorkoutTab('programs');
+      return;
+    }
+    if (typeof global.switchView === 'function') global.switchView('workout');
+    if (GM.ui && typeof GM.ui.showSubtab === 'function') GM.ui.showSubtab('programs');
   }
 
   /* ---------- Запись прошедшей тренировки ---------- */
