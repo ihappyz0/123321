@@ -2693,6 +2693,7 @@ body.nav-open #appShell .nav-overlay {
   flex: 0 0 auto;
 }
 
+
 /* --- График-столбцы (waterChart / suppChart / weightChart) --- */
 #appShell .chart .c {
   display: flex;
