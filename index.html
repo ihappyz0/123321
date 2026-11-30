@@ -489,6 +489,12 @@ body.nav-open .nav-overlay{opacity:1}
 .steps li{font-size:12.5px;line-height:1.7;color:var(--text);margin-bottom:3px}
 .gchip{padding:8px 12px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:.18s}
 .gchip.on{background:linear-gradient(135deg,var(--accent-soft),var(--accent-soft));color:var(--text);border-color:var(--border-strong)}
+/* Чип добавки + кнопка справки «?» рядом. Обёртка держит их в одной
+   строке и не даёт flex-контейнеру чипов разорвать пару при переносе. */
+.gchip-wrap{display:inline-flex;align-items:stretch;gap:4px}
+.gchip-info{width:30px;min-width:30px;padding:0;border-radius:11px;border:1px solid var(--border);background:var(--surface-2);color:var(--accent);font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;transition:.18s;line-height:1}
+.gchip-info:hover{background:var(--accent-soft);border-color:var(--border-strong)}
+.gchip-info:active{transform:scale(.94)}
 .chips-row{display:flex;gap:7px;flex-wrap:wrap}
 .exf{display:grid;grid-template-columns:1.6fr .6fr .6fr .8fr auto;gap:7px;margin-bottom:8px;align-items:center}
 @media(max-width:560px){.exf{grid-template-columns:1fr 1fr 1fr;gap:6px}.exf .e-name{grid-column:1/-1}}
@@ -1905,6 +1911,7 @@ main.wrap{padding-left:calc(18px + env(safe-area-inset-left));padding-right:calc
         <h3><span class="ico">⚖️</span> Вес</h3>
         <div class="field"><label>Текущий вес, кг</label><input id="pWeight" type="number" inputmode="decimal" placeholder="75" /></div>
         <button class="btn primary full" onclick="addWeight()">Записать вес</button>
+        <button class="btn ghost full" style="margin-top:8px" onclick="openWeightModal()">📈 История веса и прогресс</button>
         <div class="kpi-sub" id="weightHint">—</div>
       </div>
       <div class="card col-2">
@@ -3431,15 +3438,9 @@ var SPLITS = [
     ex: ['Отжимания от пола', 'Приседания с гантелью (габлет)', 'Выпады с гантелями', 'Планка', 'Подъём ног лёжа'] }
 ];
 var splitCurrent = 'fullbody';
-var splitVariant = 0;
 
 window.pickSplit = function (id) {
   splitCurrent = id;
-  splitVariant = 0;
-  renderSplit();
-};
-window.pickSplitVariant = function (i) {
-  splitVariant = i;
   renderSplit();
 };
 
@@ -4556,6 +4557,18 @@ var SUPP_INFO = {
   }
 };
 
+/* Карта «подпись из renderSuppPersonal» → id в SUPP_INFO.
+   Нужна, чтобы кнопка «?» в персональных дозах открывала справку
+   по правильной добавке. Ключи совпадают с r.n из renderSuppPersonal. */
+var SUPP_INFO_BY_NAME = {
+  'Креатин': 'creatine',
+  'Протеин': 'protein',
+  'Омега-3': 'omega',
+  'Витамин D3': 'd3',
+  'Магний': 'mag',
+  'Витамин C': 'c'
+};
+
 window.openSuppInfo = function (id) {
   var info = SUPP_INFO[id];
   if (!info) return;
@@ -4583,7 +4596,12 @@ function renderSupps() {
   var arr = S.supps[iso()] || [];
   var chips = $('#suppChips');
   if (chips) chips.innerHTML = SUPPS.map(function (s) {
-    return '<button class="gchip' + (arr.indexOf(s.id) >= 0 ? ' on' : '') + '" onclick="toggleSupp(\'' + s.id + '\')">' + s.ico + ' ' + s.n + '</button>';
+    /* Чип отмечает приём, соседняя «?» открывает справку openSuppInfo(id).
+       Без неё функция справки была недостижима из интерфейса. */
+    var info = SUPP_INFO[s.id]
+      ? '<button class="gchip-info" onclick="event.stopPropagation();openSuppInfo(\'' + s.id + '\')" aria-label="Подробнее: ' + esc(s.n) + '">?</button>'
+      : '';
+    return '<span class="gchip-wrap"><button class="gchip' + (arr.indexOf(s.id) >= 0 ? ' on' : '') + '" onclick="toggleSupp(\'' + s.id + '\')">' + s.ico + ' ' + s.n + '</button>' + info + '</span>';
   }).join('');
   var hint = $('#suppHint');
   if (hint) hint.textContent = 'Принято сегодня: ' + arr.length + ' из ' + SUPPS.length + '.';
@@ -4627,8 +4645,13 @@ function renderSuppPersonal() {
     { ico: '🍊', n: 'Витамин C', v: d.c + ' мг', why: '≈ 6 мг на кг веса' }
   ];
   host.innerHTML = rows.map(function (r) {
+    /* id добавки нужен для открытия справки openSuppInfo(id) */
+    var sid = SUPP_INFO_BY_NAME[r.n];
+    var btn = sid
+      ? '<button class="btn sm ghost" style="margin-left:8px" onclick="openSuppInfo(\'' + sid + '\')" aria-label="Подробнее о ' + esc(r.n) + '">?</button>'
+      : '';
     return '<div class="row"><div><b>' + r.ico + ' ' + r.n + '</b><div class="tiny muted">' + r.why + '</div></div>' +
-      '<span class="tag teal">' + r.v + '</span></div>';
+      '<span class="tag teal">' + r.v + '</span>' + btn + '</div>';
   }).join('');
 }
 
