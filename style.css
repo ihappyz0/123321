@@ -3052,7 +3052,8 @@ body.nav-open #appShell .nav-overlay {
   color: var(--text);
   font-size: 12.5px;
   font-weight: 750;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 #appShell .w {
@@ -3215,15 +3216,18 @@ html[data-theme="light"] #appShell :is(
 }
 
 #appShell :is(.card, .vcard, .rec-item, .rec-body, .supp-block, .modal-box) :is(p, li, b, strong, span, h1, h2, h3, h4) {
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
-/* Длинные слова и ссылки не распирают контейнер */
+/* Длинные слова и ссылки не распирают контейнер.
+   ВАЖНО: только break-word — anywhere ломает слова по буквам и
+   схлопывает flex-строки до ширины одного символа. */
 #appShell a,
 #appShell code,
 #appShell pre {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 /* --- 30.4. Мобильные: тач-цели и safe-area --- */
@@ -3407,7 +3411,8 @@ html[data-theme="light"] #appShell :is(
   }
 }
 
-/* 31.7. Длинные URL/коды — только в специально отведённых местах */
+/* 31.7. Длинные URL/коды — только в специально отведённых местах.
+   Это единственные селекторы с правом на разрыв по символам. */
 #appShell .pf-code,
 #appShell .gm-pass-full .pf-code,
 #appShell .code-block,
@@ -3646,5 +3651,185 @@ html[data-theme="light"] #appShell .muscle-map .label {
 
   #appShell .cal-week > span {
     font-size: 9.5px;
+  }
+}
+
+/* ==========================================================================
+   33. ГЛОБАЛЬНАЯ ЗАЩИТА ОТ РАЗРЫВА СЛОВ ПО БУКВАМ
+   --------------------------------------------------------------------------
+   Причина бага «Калории / 0 / 3010 / ккал / 0%» столбиком:
+   где-то в каскаде оставался overflow-wrap:anywhere / word-break:break-all
+   на строчных элементах внутри flex-строк. Браузер считал минимальную
+   ширину текста равной ширине одного символа, flex-элемент сжимался до
+   ~10px и каждая буква падала на новую строку.
+
+   Здесь мы принудительно возвращаем нормальный перенос по словам для всех
+   текстовых элементов внутри #appShell. Исключения (коды, URL, длинные
+   технические строки) перечислены явно и сохраняют break-all.
+   ========================================================================== */
+
+#appShell :is(p, span, b, strong, em, i, small, label, li, td, th, h1, h2, h3, h4, h5, h6, div, a, button) {
+  overflow-wrap: break-word;
+  word-break: normal;
+  -webkit-hyphens: none;
+  hyphens: none;
+}
+
+/* Исключения: там разрыв по символам действительно нужен.
+   Только эти селекторы имеют право на break-all — коды абонемента,
+   длинные URL и блоки кода. */
+#appShell :is(.pf-code, .code-block, .url-text, .gm-pass-full .pf-code) {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* Числа и короткие метки никогда не рвутся и не переносятся */
+#appShell :is(.kpi, .kpi-sub b, .dur, .val, .num, .pct, .score-ring span, .food-ring .pct) {
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Все flex-строки «подпись + значение»: подпись сжимается и переносится
+   по словам, значение держит свою ширину и не рвётся. */
+#appShell :is(
+    .plan-row, .plan-row-top, .kpi-row, .stat-row, .metric-row,
+    .food-macro-card .kpi-row, .gmd-qrow, .gm-set-row, .cal-cell
+  ) {
+  min-width: 0;
+}
+
+#appShell :is(
+    .plan-row, .plan-row-top, .kpi-row, .stat-row, .metric-row,
+    .food-macro-card .kpi-row
+  ) > :is(span, small, label, .lbl, .unit) {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
+}
+
+#appShell :is(
+    .plan-row, .plan-row-top, .kpi-row, .stat-row, .metric-row,
+    .food-macro-card .kpi-row
+  ) > :is(b, strong, .val, .num, .kpi) {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ни один блок не должен вылезать за пределы вьюпорта */
+#appShell :is(.card, .vcard, .bento, .grid, .grid2, .grid3, .grid4, .col-2, .rec-item, .rec-body, .supp-block, .modal-box, .gmd-card, .gmd-host, .gmc-card, .gmv-card) {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Мобильные: принудительно одна колонка для плотных сеток */
+@media (max-width: 640px) {
+  #appShell :is(.grid3, .grid4, .col-2, .gmd-kpis, .gmd-macros, .gmd-advice, .gmd-guess, .gmc-ex-media) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #appShell :is(.plan-split, .food-progress, .rec-body) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 380px) {
+  #appShell :is(.kpi, .kpi-sub b, .dur, .val, .num, .pct) {
+    font-size: 12px;
+  }
+}
+
+/* ==========================================================================
+   34. СТРОКА БЛЮДА В ПОИСКЕ ПИТАНИЯ (.gmd-qrow)
+   --------------------------------------------------------------------------
+   Симптом: название блюда выстраивалось в столбик по одной букве
+   («О в с я н к а»), а справа растягивался инпут веса.
+
+   Причина: style.css содержал правила вида
+     #appShell :is(...) > :is(span, small, label, ...) { flex: 1 1 auto }
+   Специфичность #appShell (1,1,0) выше, чем у .gmd-qrow > div (0,1,1),
+   который вставляет diet-modes.js. Поэтому текстовый блок получал
+   flex:1 1 auto + overflow-wrap:break-word ПОВЕРХ собственных правил,
+   сжимался до ширины одного символа, а инпут с flex:0 0 auto забирал
+   всё освободившееся место.
+
+   Здесь геометрия строки зафиксирована окончательно. Селекторы идут
+   после раздела 33 и перекрывают его по порядку.
+   ========================================================================== */
+
+#appShell .gmd-qrow {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Текстовый блок: занимает всё свободное место, но не схлопывается */
+#appShell .gmd-qrow > div {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
+}
+
+#appShell .gmd-qrow > div > b,
+#appShell .gmd-qrow > div > .tiny {
+  display: block;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
+}
+
+/* Инпут веса: строго фиксированная ширина, не растягивается */
+#appShell .gmd-qrow > input.gmd-g {
+  flex: 0 0 62px;
+  width: 62px;
+  min-width: 62px;
+  max-width: 62px;
+  box-sizing: border-box;
+}
+
+/* Кнопка «＋»: не сжимается, не переносится */
+#appShell .gmd-qrow > .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-width: 38px;
+}
+
+/* Узкие экраны: чуть плотнее, но структура строки та же */
+@media (max-width: 380px) {
+  #appShell .gmd-qrow {
+    gap: 7px;
+  }
+
+  #appShell .gmd-qrow > input.gmd-g {
+    flex: 0 0 54px;
+    width: 54px;
+    min-width: 54px;
+    max-width: 54px;
+  }
+
+  #appShell .gmd-qrow > div > b {
+    font-size: 12px;
+  }
+
+  #appShell .gmd-qrow > div > .tiny {
+    font-size: 10.5px;
   }
 }
