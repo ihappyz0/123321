@@ -333,7 +333,7 @@
       '.gmc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}' +
       '.gmc-head h3{font-size:15px;display:flex;align-items:center;gap:8px;margin:0}' +
       '.gmc-head .gmc-count{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(139,92,246,.16);color:#c4b5fd;border:1px solid rgba(139,92,246,.3)}' +
-      '.gmc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}' +
+      '.gmc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}' +
       '.gmc-card{background:linear-gradient(160deg,#141b2d,#111827);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:16px;transition:transform .22s ease,box-shadow .22s ease,border-color .22s;box-shadow:0 10px 26px rgba(0,0,0,.22)}' +
       '.gmc-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.4)}' +
       '.gmc-card-top{display:flex;align-items:flex-start;gap:11px;margin-bottom:10px}' +
@@ -389,7 +389,7 @@
       '.gmc-ex-sets{font-size:10.5px;font-weight:800;color:#5eead4;white-space:nowrap;flex:0 0 auto}' +
       '.gmc-ex-body{display:none;padding:0 12px 13px}' +
       '.gmc-ex.open .gmc-ex-body{display:block}' +
-      '.gmc-ex-media{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}' +
+      '.gmc-ex-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}' +
       '@media(max-width:480px){.gmc-ex-media{grid-template-columns:1fr}}' +
       '.gmc-ex-gif{aspect-ratio:4/3;border-radius:11px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(45,212,191,.2));display:grid;place-items:center;position:relative}' +
       '.gmc-ex-gif img{width:100%;height:100%;object-fit:cover;display:block}' +
