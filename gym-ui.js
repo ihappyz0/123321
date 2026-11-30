@@ -489,7 +489,13 @@
     GM.save();
     renderActive();
     renderTodayCard();
-    GM.toast('Тренировка начата — поехали!');
+    /* Перекидываем в полноэкранный режим активной тренировки:
+       подходы в реальном времени + таймер отдыха. */
+    if (GM.activeSession && typeof GM.activeSession.open === 'function') {
+      GM.activeSession.open();
+    } else {
+      GM.toast('Тренировка начата — поехали!');
+    }
     return S.activeWorkout;
   }
 
