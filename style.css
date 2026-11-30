@@ -3505,12 +3505,14 @@ html[data-theme="light"] #appShell .muscle-map .label {
   }
 
   /* Лента калорий: 4 счётчика в ряд. На 390px ячейка ~78px —
-     цифра «3000» и подпись «Осталось» помещаются целиком. */
+     цифра «3000» и подпись «Осталось» помещаются целиком.
+     На Pro Max (430px) ячейка ~92px — с запасом. */
   #appShell .gmd-strip {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 
-  /* Лента БЖУ: три макроса в ряд, всегда. */
+  /* Лента БЖУ: три макроса в ряд, всегда. На 430px ячейка ~120px —
+     подпись «УГЛЕВОДЫ» (9 знаков) влезает в одну строку. */
   #appShell .gmd-strip-macro {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
@@ -3526,6 +3528,12 @@ html[data-theme="light"] #appShell .muscle-map .label {
      иначе подписи ломаются посередине слова. */
   #appShell .gmd-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* БЖУ остаётся в 3 колонки: значения короткие («0 / 135 г»),
+     а подпись «УГЛЕВОДЫ» при 9px влезает и в 100px. */
+  #appShell .gmd-strip-macro {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 }
 
