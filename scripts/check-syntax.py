@@ -189,8 +189,13 @@ def expand(args):
 def main(argv):
     files = expand(argv[1:])
     if not files:
-        print('Нечего проверять: передайте пути или маску, например *.js')
-        return 1
+        # Без аргументов проверяем весь проект: это самый частый сценарий
+        # после точечных правок, и заставлять вспоминать маску незачем.
+        files = sorted(glob.glob('*.js')) + sorted(glob.glob('*.html'))
+        if not files:
+            print('Нечего проверять: в текущей папке нет .js/.html')
+            return 1
+        print('Аргументы не переданы — проверяю все .js и .html в папке')
     bad = 0
     for path in files:
         if not os.path.isfile(path):
@@ -209,4 +214,11 @@ def main(argv):
 
 
 if __name__ == '__main__':
+    # На Windows консоль по умолчанию cp1251/cp866 и кириллица в отчёте
+    # превращается в кракозябры. Переключаем поток на UTF-8, если он это
+    # поддерживает; при неудаче молча работаем как раньше.
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except (AttributeError, ValueError):
+        pass
     sys.exit(main(sys.argv))
